@@ -323,8 +323,22 @@ VOID evremove(P(EVB *) e, P(uint16_t) ret)
 PP(register EVB *e;)
 PP(uint16_t ret;)
 {
+#if TOSVERSION == 0x102
+	int16_t clicks;
+
+	/* decrement counting semaphore if one of the multi-click guys was satisfied */
+	clicks = LHIWD(e->e_parm) & 0x00ffL;
+	if (clicks > 1)
+	{
+		if (gl_bpend > 1)
+			gl_bpend--;
+	}
+	/* unlinked this EVB, and aret() */
+	e->e_return |= (uint16_t) ret;			/* will remove and free the EVB */
+#else
 	/* unlinked this EVB, and aret() */
 	e->e_return = (uint16_t) ret;			/* will remove and free the EVB */
+#endif
 	e->e_pred->e_link = e->e_link;
 	if (e->e_link)
 		e->e_link->e_pred = e->e_pred;
@@ -453,10 +467,12 @@ PP(register int16_t clks;)
 		{
 			/* decrement counting semaphore if one of the multi-click guys was satisfied */
 			clicks = LHIWD(e->e_parm) & 0x00ffL;
+#if TOSVERSION != 0x102 /* 1.02 does that in evremove */
 			if (clicks > 1)
 				gl_bpend--;
+#endif
 
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 			e->e_return = HW(new);		/* changed */
 #endif
 			evremove(e, (clks > clicks) ? clicks : clks);
@@ -489,7 +505,7 @@ PP(register int16_t ry1;)
 	/* xrat, yrat hold true */
 	xrat = rx;
 	yrat = ry;
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	/* post the event   */
 	if (gl_play)						/* KLUDGE 3/11/86   */
 	{

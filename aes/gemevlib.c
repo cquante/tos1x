@@ -71,7 +71,7 @@ PP(int16_t *lrets;)
 		lrets[1] = yrat;
 	}
 
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 	lrets[2] = tbutton;
 #else
 	lrets[2] = button;
@@ -281,7 +281,7 @@ PP(int16_t *prets;)
 		{
 			if ((mtrans > 1) && (downorup(pr_button, buparm)))
 			{
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 				tbutton = pr_button;	/* changed */
 #endif
 				what |= MU_BUTTON;
@@ -290,7 +290,7 @@ PP(int16_t *prets;)
 			{
 				if (downorup(button, buparm))
 				{
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 					tbutton = button;	/* changed */
 #endif
 					what |= MU_BUTTON;
@@ -390,7 +390,7 @@ PP(int16_t *prets;)
 		if (which & bumsk)
 		{
 			prets[5] = (uint16_t) aret(bumsk);
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 			prets[2] = tbutton;
 #endif
 			/* otherwise BUG: prets[2] not set at all */

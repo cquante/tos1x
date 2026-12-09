@@ -37,7 +37,7 @@
 #include "aes.h"
 #include "gemlib.h"
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 int16_t tbutton;
 #endif
 #if AESVERSION >= 0x200
@@ -206,7 +206,7 @@ PP(register EVSPEC mask;)
 	erret = LLOWD(p->e_return);
 	p->e_nextp = eul;
 	eul = p;
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	tbutton = LHIWD(p->e_return);
 #endif
 	return erret;

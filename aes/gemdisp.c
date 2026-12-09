@@ -48,7 +48,11 @@
 #include "gsxdefs.h"
 
 
+#if TOSVERSION >= 0x102
+#define KEYSTOP 0x2b1c0000L				/* control backslash    */
+#else
 #define KEYSTOP 0x00002b1cL				/* control backslash    */
+#endif
 
 #if AESVERSION >= 0x200
 PD *dpd;								/* critical error process   */
@@ -169,7 +173,11 @@ VOID forker(NOTHING)
 		if (gl_recd)
 		{
 			/* check for stop key */
+#if TOSVERSION >= 0x102
+			if ((f->f_code == kchange) && ((f->f_data & 0xffff0000L) == KEYSTOP))
+#else
 			if ((f->f_code == kchange) && ((f->f_data & 0xffffL) == KEYSTOP))
+#endif
 				gl_recd = FALSE;
 			/* if still recording then handle event */
 			if (gl_recd)
@@ -180,7 +188,7 @@ VOID forker(NOTHING)
 				 * else record the event
 				 * BUG: may access memory before gl_rbuf if first recorded event is time event
 				 */
-#if (AESVERSION >= 0x140) | !BINEXACT
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102) | !BINEXACT
 				if ((f->f_code == tchange) && (LLGET(gl_rbuf - sizeof(FPD)) == (intptr_t)tchange))
 #else
 				/* BUG: comparing only word, and also generates buggy code */

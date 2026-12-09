@@ -97,10 +97,10 @@ AESDESK_102_OBJS = \
 ../aes/jbind.o,\
 ../aes/gemaints.o,\
 ../aes/gemasync.o,\
-../aes104/gemcli.o,\
+../aes/gemcli.o,\
 ../aes/gemctrl.o,\
 ../aes/gemdisp.o,\
-../aes104/gemflag.o,\
+../aes/gemflag.o,\
 ../aes/geminput.o,\
 ../aes/gemqueue.o,\
 ../aes/gemwrect.o,\

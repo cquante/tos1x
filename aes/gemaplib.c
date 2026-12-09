@@ -52,7 +52,7 @@ int16_t gl_bvhard;
 int16_t gl_recd;
 int16_t gl_rlen;
 intptr_t gl_rbuf;
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 int16_t gl_play;				/* 3/11/86  */
 VOIDPTR gl_store;				/* 3/11/86  */
 int16_t gl_mx;					/* 3/12/86  */
@@ -217,7 +217,7 @@ PP(int16_t scale;)
 	FPD *ad_f;
 
 	ad_f = &f;							/* old x86 relict */
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 	dsptch();							/* dispatch everybody   */
 	gl_play = FALSE;
 	gl_mx = xrat;
@@ -238,7 +238,7 @@ PP(int16_t scale;)
 			f.f_code = 0;
 			break;
 		case MCHNG:
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 			if (!gl_play)
 			{
 				/* disconnect the cursor from VDI until the playing is done */
@@ -278,7 +278,7 @@ PP(int16_t scale;)
 		dsptch();
 	}
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	if (gl_play)						/* connect back the mouse */
 	{
 		i_lptr1(drwaddr);

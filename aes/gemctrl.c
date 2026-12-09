@@ -435,11 +435,19 @@ VOID ctlmgr(NOTHING)
 		/* button down over area ctrl mgr owns  */
 		if (ev_which & MU_BUTTON)
 		{
+#if TOSVERSION == 0x102
+			if (gl_bpend > 1)
+				gl_bpend--;
+#endif
 			hctl_button(lrets[0], lrets[1]);
 		}
 		/* mouse over menu bar */
 		if (ev_which & MU_M1)
 		{
+#if TOSVERSION == 0x102
+			if (gl_bpend > 1)
+				gl_bpend--;
+#endif
 			hctl_rect(lrets[0], lrets[1]);
 		}
 
@@ -499,13 +507,13 @@ PP(BOOLEAN mon;)
 		gl_moff = 0;					/* reset the flag to make bbset */
 	} else
 	{
-		gsx_ncode(HIDE_CUR, 0L);		/* turn off the mouse anyway    */
+		gsx_ncode(HIDE_CUR, 0, 0);		/* turn off the mouse anyway    */
 		putmouse();						/* put the mouse back to the    */
 		gl_mouse = FALSE;				/* way it was           */
 
 		if (tmpmon)						/* the mouse was on     */
 		{
-			gsx_ncode(SHOW_CUR, 0L);
+			gsx_ncode(SHOW_CUR, 0);
 			gl_mouse = TRUE;
 		}
 
