@@ -202,7 +202,11 @@ char *save_sstr(P(char *)pcurr, P(const char *)pstr)
 PP(register char *pcurr;)
 PP(register const char *pstr;)
 {
+#if TOSVERSION >= 0x102
+	while (*pstr && pstr)
+#else
 	while (*pstr)
+#endif
 		*pcurr++ = *pstr++;
 	*pcurr++ = '@';
 	*pcurr++ = ' ';

@@ -442,6 +442,10 @@ VOID gem_main(NOTHING)
 	LWSET(OB_HEIGHT(1), (gl_hchar + 2));
 	LWSET(OB_HEIGHT(2), (gl_hchar + 3));
 
+#if TOSVERSION >= 0x102
+	indisp = FALSE;						/* init in dispatch semaphore to not indisp        */
+#endif
+
 #if DOWARNING
 	if (!dowarn)
 	{
@@ -642,12 +646,21 @@ int16_t pred_dinf(NOTHING)
 				{
 					temp += 5;
 					scan_2(temp, &res);
-#if (TOSVERSION >= 0x102)
-					{					/* turn on the bit ?        */
-						Blitmode(((res & 0xF0) >> 4) ? 1 : 0);
+#if TOSVERSION >= 0x102
+					/* 1.02 keeps the upper bits, but does not yet set the blitter mode */
+					if (gl_rschange)	/* if we've been here before    */
+					{
+						save_2(temp, (res & 0xF0) | (gl_restype - 1));
+					} else
+					{
+						res &= 3;
+						res += 1;
+						gl_rschange = FALSE;
+						if (!app_reschange(res))
+							change = FALSE;	/* NO no res change     */
+						cont = FALSE;
 					}
-#endif
-
+#else
 					{
 						res &= 3;
 						res += 1;
@@ -662,6 +675,7 @@ int16_t pred_dinf(NOTHING)
 							cont = FALSE;
 						}
 					}
+#endif
 				}
 			}
 		}

@@ -120,11 +120,15 @@ Similarity of 1.02de (instruction sequences, addresses masked):
   jdispa, gemevlib; everything else from aes104/. function.c is replaced
   by the assembler version optimize.S, like in 1.04 (1.02 has no fs_ssget,
   the desktop calls fs_sget directly).
-- **1.02 ran the AES (and desktop) through the optimizer**, 1.00 did not:
-  two word arguments `clr (sp); clr -(sp)` become `clr.l -(sp)` with
-  `addq #6` instead of `addq #4`. BIOS/GEMDOS/VDI are not optimized
-  (they are byte identical without). aes/, aes104/ and desk/ GNUmakefile
-  set `RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}` for 102.
+- **1.02 ran the AES and the desktop through an older optimizer**, 1.00
+  did not: pushes of constants and adjacent words are merged (two word
+  args `clr (sp); clr -(sp)` become `clr.l -(sp)` with `addq #6`), but
+  it did not yet generate `pea` or `adda.w` like the one of 1.04.
+  `cc68 --optimize-102` (`RUN_OPTIMIZE_2`) emulates that by hiding the pea
+  patterns from bin/linux/optimize and undoing adda.w. Only gembind (and
+  maybe gemoblib) got the full optimizer. BIOS/GEMDOS/VDI are not
+  optimized. Found with tools/rev/objscore.py (OBJSCORE=s compares
+  mnemonic and instruction length).
 - gembind.c: 1.02 has no wind_new, fsel_exinput; fsel_input still
   ignores the return value (bra L9995), the default case uses the
   constant ALRTNOFUNC (27) instead of no_aes.

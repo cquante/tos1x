@@ -19,10 +19,6 @@ CFLAGS = $(OPTS) $(WARN)
 all:: aes.a
 
 include $(top_srcdir)/config.mak
-ifeq ($(TOSVERSION),102)
-# 1.02 AES was run through the optimizer, e.g. "clr.l -(sp)" for two word args
-RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}
-endif
 -include $(top_srcdir)/common/sections.mak
 
 ifeq ($(USE_CROSS_ALCYON),1)
@@ -42,6 +38,11 @@ endif
 
 ifeq ($(TOSVERSION),102)
 export LINEFTAB := $(abspath $(top_srcdir))/bin/linux/lineftab102.txt
+endif
+
+ifeq ($(TOSVERSION),102)
+# see aes104/GNUmakefile
+RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_2}
 endif
 
 include SRCFILES

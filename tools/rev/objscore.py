@@ -17,15 +17,19 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 def norm(s):
     s=re.sub(r'\$[0-9a-fA-F]+','A',s); s=re.sub(r'\s+',' ',s.strip()); return s
 tgt=[]
-pat=re.compile(r'^\[([0-9a-f]{8})\]\s+(?:[0-9a-f]{4}\s)+\s*(.*)$',re.I)
+# OBJSCORE=s: compare mnemonic and instruction length (finer)
+SIZES='s' in os.environ.get('OBJSCORE','')
+pat=re.compile(r'^\[([0-9a-f]{8})\]\s+((?:[0-9a-f]{4}\s)+)\s*(.*)$',re.I)
 lo,hi=int(sys.argv[2],16),int(sys.argv[3],16)
 for l in open(sys.argv[1],errors='replace'):
     m=pat.match(l)
     if not m: continue
     a=int(m.group(1),16)
     if lo<=a<hi:
-        ins=m.group(2).split(';')[0].strip().lower()
-        tgt.append(ins.split(' ')[0].split('.')[0])
+        ins=m.group(3).split(';')[0].strip().lower()
+        mn=ins.split(' ')[0].split('.')[0]
+        if SIZES: mn+='/%d'%(len(m.group(2).split())*2)
+        tgt.append(mn)
 K=4
 idx=collections.defaultdict(list)
 for i in range(len(tgt)-K): idx[tuple(tgt[i:i+K])].append(i)
@@ -46,7 +50,7 @@ def objfuncs(path):
         e=syms[k+1][0] if k+1<len(syms) else tlen
         ins=[]
         for x in md.disasm(text[v:e],v):
-            ins.append(x.mnemonic.split('.')[0])
+            ins.append(x.mnemonic.split('.')[0]+('/%d'%x.size if SIZES else ''))
         res.append((n,ins))
     return res
 tot=0; good=0.0

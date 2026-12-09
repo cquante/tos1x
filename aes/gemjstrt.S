@@ -136,6 +136,9 @@ nolinef:
 
 	jsr _rsc_read       /* read in resource */
 	move.w  #1,_diskin	/* added 08/28/85 */
+#if TOSVERSION >= 0x102
+	clr.w	_g_wsend
+#endif
 
 
 /*	bra begin */
@@ -207,5 +210,9 @@ oktrap:
 	comm ustak,132
 	xdef	_diskin		/* added 08/2/8/85 */
 	comm _diskin,2	/* added */
+#if TOSVERSION >= 0x102
+	xdef _g_wsend
+	comm _g_wsend,2
+#endif
 	xdef _xxaddr
 	comm _xxaddr,4

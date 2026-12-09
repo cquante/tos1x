@@ -22,6 +22,7 @@ textbase=
 database=
 bssbase=
 optimize=false
+oldoptimize=false
 
 while test "$1" != ""
 do
@@ -38,6 +39,7 @@ do
 	-O2 | -O1) ;;
 	-fomit-frame-pointer) ;;
 	--optimize) optimize=true ;;
+	--optimize-102) optimize=true; oldoptimize=true ;;
 	-fomit-frame-pointer) ;;
 	-fno-common) ;;
 	-faes) aeshack=true ;;
@@ -101,9 +103,18 @@ if $compile; then
 				if ${BIN}c168 ${base}.1 ${base}.2 ${base}.s; then
 					status=0
 					if $optimize; then
+						if $oldoptimize; then
+							# the optimizer used for parts of TOS 1.02 did only merge
+							# pushes of constants; hide the patterns for pea
+							# and undo the adda.w
+							sed -e 's/^\(add\|sub\)\.l #\(-*[0-9]*\),(sp)$/\1.l #\2,(R15)/' ${base}.s > ${base}.o1 && mv ${base}.o1 ${base}.s
+						fi
 						test "$V" = 1 && echo "${BIN}optimize -q ${base}.s"
 						if ! ${BIN}optimize -q ${base}.s; then
 							status=1
+						fi
+						if $oldoptimize; then
+							sed -e 's/(R15)$/(sp)/' -e 's/^adda\.w #/adda.l #/' ${base}.s > ${base}.o1 && mv ${base}.o1 ${base}.s
 						fi
 					fi
 					if ! $generate_asm; then

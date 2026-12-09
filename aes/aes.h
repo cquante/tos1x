@@ -428,7 +428,7 @@ extern int16_t rets[6];							/* added 2/4/87     */
 #endif
 extern int16_t ml_ocnt;
 #if AESVERSION < 0x200
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 extern BOOLEAN g_wsend;
 #endif
 extern int16_t gl_fakemsg;

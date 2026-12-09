@@ -20,8 +20,14 @@ all:: aes.a
 
 include $(top_srcdir)/config.mak
 ifeq ($(TOSVERSION),102)
-# 1.02 AES was run through the optimizer, e.g. "clr.l -(sp)" for two word args
-RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}
+# In 1.02, the AES and desktop were run through an older optimizer that
+# merged pushes of constants and adjacent words (e.g. "clr.l -(sp)" for
+# two word args), but did not yet generate pea or adda.w (cc68 --optimize-102).
+# Only gembind (and maybe gemoblib) got the full optimizer.
+# Found by tools/rev/objscore.py
+RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_2}
+gembind_OPTIMIZE=1
+gemoblib_OPTIMIZE=1
 endif
 -include $(top_srcdir)/common/sections.mak
 

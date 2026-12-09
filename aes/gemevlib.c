@@ -191,7 +191,7 @@ PP(int16_t *pbuff;)
 	}
 	return TRUE;
 #else
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 	g_wsend = 0;
 #endif
 	return ap_rdwr(AQRD, rlr->p_pid, 16, pbuff);
@@ -418,7 +418,7 @@ PP(int16_t *prets;)
 		}
 	}
 
-#if (AESVERSION < 0x200) & (AESVERSION >= 0x140)
+#if (AESVERSION < 0x200) & ((AESVERSION >= 0x140) | (TOSVERSION >= 0x102))
 	if (what & MU_MESAG)
 		g_wsend = 0;
 #endif

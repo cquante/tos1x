@@ -20,8 +20,9 @@ all:: desk.a
 
 include $(top_srcdir)/config.mak
 ifeq ($(TOSVERSION),102)
-# 1.02 AES was run through the optimizer, e.g. "clr.l -(sp)" for two word args
-RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}
+# see aes104/GNUmakefile: all modules with the older optimizer
+RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_2}
+$(foreach v,$(filter %_OPTIMIZE,$(.VARIABLES)),$(eval $(v)=))
 endif
 -include $(top_srcdir)/common/sections.mak
 
@@ -57,25 +58,25 @@ single::
 # remove some superflous clr.w D0 that for some reason
 # don't appear in the final ROM
 deskapp1.o: deskapp1.c
-	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
+	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) ${RUN_OPTIMIZE_${$*_OPTIMIZE}} -c -S -o $*.s $<
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R0\nmove [0-9]*(R14),R0/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $*.s
 	$(AM_V_at)$(RM) $*.s
 
 deskapp3.o: deskapp3.c
-	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
+	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) ${RUN_OPTIMIZE_${$*_OPTIMIZE}} -c -S -o $*.s $<
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R0\nmove #-[0-9]*,R0/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $*.s
 	$(AM_V_at)$(RM) $*.s
 
 deskif.o: deskif.c
-	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
+	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) ${RUN_OPTIMIZE_${$*_OPTIMIZE}} -c -S -o $*.s $<
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R0\nmove [0-9]*(R14),R0/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $*.s
 	$(AM_V_at)$(RM) $*.s
 
 deskinf.o: deskinf.c
-	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
+	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) ${RUN_OPTIMIZE_${$*_OPTIMIZE}} -c -S -o $*.s $<
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R0\nmove R7,R0/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R0\nmove [0-9]*(R14),R0/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R1\nmove [0-9]*(R14),R1/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
@@ -83,7 +84,7 @@ deskinf.o: deskinf.c
 	$(AM_V_at)$(RM) $*.s
 
 deskfpd.o: deskfpd.c
-	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
+	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) ${RUN_OPTIMIZE_${$*_OPTIMIZE}} -c -S -o $*.s $<
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R0\nmove [0-9]*(R12),R0/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(SED) -n '{$$!N; /clr R1\nmove [0-9]*(R13),R1/{D;p}; {P;D}}' $*.s > $*.1; mv $*.1 $*.s
 	$(AM_V_at)$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $*.s

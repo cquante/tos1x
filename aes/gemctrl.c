@@ -289,6 +289,20 @@ PP(int16_t my;)
 			wm_update(BEG_UPDATE);			/* take back the screen */
 			return;
 #else
+#if TOSVERSION >= 0x102
+			wm_update(END_UPDATE);			/* give up the screen */
+			do
+			{
+				if (g_wsend == FALSE)
+				{
+					ap_sendmsg(appl_msg, message, DGLO->w_win[w_handle].w_owner->p_pid, w_handle, x, y, w, h);
+					g_wsend = TRUE;
+				}
+				dsptch();
+			} while (button & 1);		/* button is global */
+			wm_update(BEG_UPDATE);			/* take back the screen */
+			return;
+#endif
 #endif
 		}
 	} else
