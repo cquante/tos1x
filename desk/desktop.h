@@ -189,7 +189,9 @@ typedef struct idtype
 
 
 typedef struct {
+#if TOSVERSION < 0x102
 	/*     0 */ FNODE g_flist[NUM_FNODES];
+#endif
 	/* 16000 */ FNODE *g_favail;
 	/* 16004 */ PNODE g_plist[NUM_PNODES];
 	/* 16704 */ PNODE *g_pavail;
@@ -303,6 +305,9 @@ typedef struct {
  * deskwin.c
  */
 extern DESKWIN *g_wlist;				/* head of window list      */
+#if TOSVERSION >= 0x102
+extern FNODE *g_flist;                  /* file nodes, no longer part of THEDSK */
+#endif
 extern uint8_t gl_dta[];
 
 VOID winfo PROTO((DESKWIN *win));

@@ -6,10 +6,17 @@ intptr_t drawstk;
 VOID desk_alloc(NOTHING)
 {
 	/* initialize libraries	*/
+#if TOSVERSION >= 0x102
+	thedesk = (THEDSK *)dos_alloc((long)sizeof(THEDSK));
+#else
 	thedesk = (THEDSK *)dos_alloc(((long)sizeof(THEDSK)) & 0xffffL); /* careful: sizeof(THEDSK) is >32k and would be sign-extended */
+#endif
 	bfill(sizeof(THEDSK), 0, thedesk);
 	g_buffer = dos_alloc(512L);
 	g_wlist = (DESKWIN *)dos_alloc(NUM_WNODES * (long)sizeof(DESKWIN));
+#if TOSVERSION >= 0x102
+	g_flist = (FNODE *)dos_alloc(NUM_FNODES * (long)sizeof(FNODE));
+#endif
 	/*
 	 * no check for allocation failure here...
 	 * why not allocate that static? its never changed
@@ -30,4 +37,7 @@ VOID desk_free(NOTHING)
 	dos_free(g_buffer);
 	dos_free(thedesk);
 	dos_free(g_wlist);
+#if TOSVERSION >= 0x102
+	dos_free(g_flist);
+#endif
 }

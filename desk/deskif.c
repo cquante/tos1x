@@ -33,6 +33,20 @@
 /* 100de: 00fdd316 */
 int16_t ap_init(NOTHING)
 {
+#if TOSVERSION >= 0x102
+	register intptr_t pg;
+
+	/* WTF, that really does not belong into desktop */
+	pg = (intptr_t)pglobal;
+	LLSET(pg, (1L << 16) | AESVERSION); /* BUG: words swapped */
+	LWSET(pg + 4, rlr->p_pid);
+	LWSET(pg + 20, gl_nplanes);
+	LLSET(pg + 22, &D);
+	LWSET(pg + 26, gl_bvdisk);
+	LWSET(pg + 28, gl_bvhard);
+	gl_apid = rlr->p_pid;
+	return 1; /* BUG: should return gl_apid */
+#else
 	/* WTF, that really does not belong into desktop */
 	pglobal[0] = AESVERSION;
 	/* pglobal[1] = 1; BUG: missing */
@@ -43,6 +57,7 @@ int16_t ap_init(NOTHING)
 	pglobal[28] = gl_bvhard; /* BUG: wrong index, should be 14 */
 	gl_apid = rlr->p_pid;
 	return 1; /* BUG: should return gl_apid */
+#endif
 }
 
 
@@ -195,7 +210,7 @@ PP(int16_t start;)
 {
 	int16_t ret;
 
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 	desk_wait(FALSE);
 #endif
 	ret = fm_do((LPTREE)form, start);

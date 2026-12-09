@@ -595,7 +595,16 @@ _endvdibss: ds.b 0
 	PTR(_gl_newdesk)
 	PTR(_fc_tree)
 	
+#if TOSVERSION == 0x102
+/*
+ * FIXME: new AES/DESKTOP variables of 1.02, the layout of the
+ * AES+DESKTOP area still is the one of 1.00
+ */
+	PTR(_g_flist)
+	ds.b 48 /* unused */
+#else
 	ds.b 52 /* unused */
+#endif
 #if OLD_SFCODE | (OS_COUNTRY == CTRY_FR)
 	ds.b 4 /* unused */
 #endif

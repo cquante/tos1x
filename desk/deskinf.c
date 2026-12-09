@@ -329,12 +329,34 @@ PP(OBJECT *tree;)
 PP(int16_t start;)
 {
 	int16_t xd, yd, wd, hd;
+#if TOSVERSION >= 0x102
+	int16_t events;
+	int16_t dummy;
+	THEDSK *d;
+
+	d = thedesk;
+#endif
 
 	form_center(tree, &xd, &yd, &wd, &hd);
 	form_dial(FMD_START, 0, 0, 0, 0, xd, yd, wd, hd);
 	objc_draw(tree, ROOT, MAX_DEPTH, xd, yd, wd, hd);
 	form_do(tree, start);
 	form_dial(FMD_FINISH, 0, 0, 0, 0, xd, yd, wd, hd);
+#if TOSVERSION >= 0x102
+	/* handle the redraw messages caused by the dialog */
+	do
+	{
+		events = evnt_multi(MU_MESAG | MU_TIMER,
+			0, 0, 0,
+			0, 0, 0, 0, 0,
+			0, 0, 0, 0, 0,
+			d->p_msgbuf,
+			0, 0,
+			&dummy, &dummy, &dummy, &dummy, &dummy, &dummy);
+		if (events & MU_MESAG)
+			hd_msg();
+	} while (events & MU_MESAG);
+#endif
 	return TRUE;
 }
 

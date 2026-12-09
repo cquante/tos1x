@@ -34,10 +34,22 @@ LINEF_STATIC VOID fn_init(NOTHING)
 	register int i;
 	
 	d = thedesk;
+#if TOSVERSION >= 0x102
+	{
+		register FNODE *flist;
+
+		flist = g_flist;
+		for (i = NUM_FNODES - 2; i >= 0; i--)
+			flist[i].f_next = &flist[i + 1];
+		d->g_favail = &flist[0];
+		flist[NUM_FNODES - 1].f_next = NULL;
+	}
+#else
 	for (i = NUM_FNODES - 2; i >= 0; i--)
 		d->g_flist[i].f_next = &d->g_flist[i + 1];
 	d->g_favail = &d->g_flist[0];
 	d->g_flist[NUM_FNODES - 1].f_next = NULL;
+#endif
 }
 
 
