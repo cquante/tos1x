@@ -2408,8 +2408,13 @@ autosca4:
 /* 100any: 00fc0cc4 */
 bombimage:
 #if TP_16 == 0 /* Bomb */
+#if TOSVERSION == 0x102
+        dc.b $06,$00,$29,$00,$00,$80,$48,$40,$11,$f0,$01,$f0,$07,$fc,$0f,$fe
+        dc.b $0d,$fe,$1f,$ff,$1f,$ef,$0f,$ee,$0f,$de,$07,$fc,$03,$f8,$00,$e0
+#else
         dc.b $06,$00,$29,$00,$00,$80,$48,$40,$11,$f0,$01,$f0,$07,$fc,$0f,$fe
         dc.b $0f,$fe,$1f,$ff,$1f,$ef,$0f,$ee,$0f,$de,$07,$fc,$03,$f8,$00,$e0
+#endif
 #endif
 #if TP_16 == 1 /* PILZE */
         dc.b $07,$c0,$1f,$f0,$3b,$f8,$77,$f4,$b7,$fa,$bb,$fa,$df,$f6,$66,$fc

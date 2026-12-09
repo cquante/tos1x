@@ -39,12 +39,14 @@ single: tosvars.o $(VARS_OBJS) vdiext.o $(VDI_OBJS) ${MAKEFILE}
 #
 text_306_sed=$(SED) -e 's/add.l \#4,(sp)/dc.w 22679/' $*.s > $*.1; mv $*.1 $*.s
 
+ifneq ($(TOSVERSION),102)
 text.o: text.c
 	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
 	$(AM_V_at)$(text_$(TOSVERSION)_sed)
 	$(AM_V_at)$(BIN)optimize -q $*.s
 	$(AM_V_at)$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $*.s
 	$(AM_V_at)$(RM) $*.s
+endif
 
 endif
 
@@ -74,3 +76,4 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak
+allgem.o: allgem.S allgem0.S allgem4.S

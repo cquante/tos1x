@@ -4,15 +4,11 @@ Branch `tos102`, based on `TOS_100`.
 
 ## State
 
-- `make TOSVERSION=102 COUNTRY=de` builds all components; the final
-  padding step still fails because AES/desktop are too big.
-- OSHEADER and RAM layout of BIOS/GEMDOS/VDI match the ROM
-  (except 94 unknown bytes at the end of the VDI bss, see vars.S).
-- Code layout identical to 1.02de from $FC0000 up to the keyboard
-  handler (~$FC2EFA): startup, XBIOS table, floppy driver, printer,
-  MIDI, RS232, ACIA interrupts, keyboard tables.
-- BIOS/GEMDOS/VDI: 1241 of 1502 located functions identical on
-  instruction level.
+- **BIOS, GEMDOS and VDI ($FC0000-$FD9B5C, 105308 bytes) are byte
+  identical with the 1.02de ROM** (glue/tos1.img).
+- AES/desktop (glue/tos2.img) not done yet; the final padding step
+  still fails because they are too big.
+- 94 unknown bytes at the end of the VDI bss (vars.S, FIXME).
 - TOS 1.00 (all 7 countries) still builds binary exact.
 
 ## How 1.02 relates to 1.00 and 1.04
@@ -31,7 +27,16 @@ Almost every routine is either already at the 1.04 state or still at the
   boot without IKBD fallback, simpler Rsconf
 
 Files that differ too much are split: bios/floppy.S -> flop100.S/flop102.S,
-bios/chardev.S -> chr100.S/chr102.S, vdi104/ for the VDI.
+bios/chardev.S -> chr100.S/chr102.S, vdi104/ for the VDI (with
+allgem.S -> allgem0.S (1.02, mixed from 1.00/1.04)/allgem4.S (1.04);
+monobj.c, monout.c and mouse.S in vdi104/ are the 1.00 versions with
+1.02 changes; text.c is compiled without optimizer as in 1.00).
+
+More 1.02 findings in the VDI: v_clrwk clears a fixed 32000 bytes with
+zeromem, GSX_ENTRY copies ptsin word by word, blitter restart with
+moveq/bset instead of tas, vq_mouse still in C, no clamping of ESC Y,
+dqt_extent has width/height mixed up for 270 degrees, Protobt uses
+media byte $F8 for single sided 80 tracks.
 
 ## Reference image
 
@@ -90,12 +95,11 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 
 ## Next steps
 
-1. Continue with drift.py from the keyboard handler on (mousekey, gientry,
-   xbtimer, sounds, VT52 emulator, ...), then GEMDOS and VDI.
+1. AES/desktop: RAM layout (rammap.py on tos2.img), desktop resource
+   header for 1.02, then the code (drift.py/regdiff.py on tos2.img;
+   needs a 1.02 map of the AES/desktop part).
 2. `common/sections.inc`: real section lengths for 1.02 (currently the 1.00 values).
-3. AES/desktop: RAM layout (rammap.py on tos2.img), desktop resource
-   header for 1.02, then the code.
-4. Then other countries (us, fr, uk, sg, se).
+3. Then other countries (us, fr, uk, sg, se).
 
 ## Tools
 

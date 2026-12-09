@@ -170,7 +170,11 @@ sb_scrup:
 	move.w	LV((v_cel_wr)+O6,a4),d0
 	mulu.w	d0,d1
 	move.l	_v_bas_ad,a3		/* a3 -> base of screen */
+#if TOSVERSION == 0x102
+	add.w	d1,a3			/* a3 -> scroll dst: Ymin */
+#else
 	add.l	d1,a3			/* a3 -> scroll dst: Ymin */
+#endif
 	move.l	a3,a2
 	adda.w	d0,a2			/* a2 -> scroll src: Ymin+1 */
 
@@ -217,7 +221,11 @@ sb_scrdn:
 	mulu.w	d0,d3
 	move.l	_v_bas_ad,a2		/* a2 -> base of screen */
 
+#if TOSVERSION == 0x102
+	add.w	d3,a2			/* a2 -> scroll src: 1st word of Ymax */
+#else
 	add.l	d3,a2			/* a2 -> scroll src: 1st word of Ymax */
+#endif
 	move.l	a2,a3
 	add.w	d0,a3			/* a3 -> scroll dst: 1st word of Ymax+1 */
 

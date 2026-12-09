@@ -19,8 +19,10 @@ tm=collections.defaultdict(list)
 for l in open(sys.argv[2]):
     a,n,s=l.split(); tm[n[:8]].append(int(a,16))
 mx=int(sys.argv[3]) if len(sys.argv)>3 else 40
+bcount=collections.Counter(n[:8] for v,n in set(syms))
 last=None; prev=None; out=0
 for v,n in sorted(set(syms)):
+    if bcount[n[:8]]>1: continue
     t=tm.get(n[:8])
     if not t or len(t)!=1: continue
     d=t[0]-v

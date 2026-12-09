@@ -63,17 +63,17 @@ _GSX_ENTRY:
 
 	movem.l	d1-d7/a0-a6,-(sp)	; Save the callers registers
 
-	move.l	d1,a0			; a0 -> caller's parameter block
+	move.l	d1,a0			; a0 -> callers parameter block
 	PIXLA(a2)
 	lea	PIXLV(local_pb,a2),a1		; a1 -> local parameter block
 	lea	ptsin_array,a3		; a3 -> local ptsin array
 
-*   make a local copy of the pointers in the caller's parameter block
+*   make a local copy of the pointers in the callers parameter block
 
-	move.l	(a0)+,a2		; a2 -> caller's contrl array
+	move.l	(a0)+,a2		; a2 -> callers contrl array
 	move.l	a2,(a1)+		; contrl
 	move.l	(a0)+,(a1)+		; intin
-	move.l	(a0)+,a4		; a4 -> caller's ptsin array
+	move.l	(a0)+,a4		; a4 -> callers ptsin array
 	move.l	a3,(a1)+		; ptsin (local ptsin array)
 	move.l	(a0)+,(a1)+		; intout
 	move.l	(a0)+,(a1)+		; ptsout
@@ -85,12 +85,29 @@ _GSX_ENTRY:
 	move.w	d0,-(sp)	 ; save copy since driver may alter original
 	beq	no_ptsin	 ; no entries to copy
 
+#if TOSVERSION < 0x104
+	add.w	d0,d0		 ; 1.02: copy words, not longs
+	move.w	#max_vert*2,d1	 ; d1 <- maximum length of ptsin array  (words)
+	cmp.w	d1,d0		 ; is it more than we have room for?
+	bls.s	dec_count	 ; no, transfer this number
+
+	move.w	d1,d0		 ; yes, set size to max
+	move.w	#max_vert,2(a2)	 ; truncate value in users CONTRL array
+	bra.s	dec_count
+
+ptsin_loop:
+	move.w	(a4)+,(a3)+		; move verticies
+
+dec_count:
+	dbra	d0,ptsin_loop
+
+#else
 	move.w	#max_vert,d1	 ; d1 <- maximum length of ptsin array  (words)
 	cmp.w	d1,d0		 ; is it more than we have room for?
 	ble	ptsin_ok	 ; no, transfer this number
 
 	move.w	d1,d0		 ; yes, set size to max
-	move.w	d1,2(a2)	 ; truncate value in user's CONTRL array
+	move.w	d1,2(a2)	 ; truncate value in users CONTRL array
 
 
 *   make a local copy of the PTSIN array
@@ -118,6 +135,8 @@ dec_count:
 
 	dbra	d0,ptsin_loop		; d0 contains count ((# of verts) / (8))
 
+
+#endif
 
 no_ptsin:
 

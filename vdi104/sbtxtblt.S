@@ -365,8 +365,10 @@ clc_n_su:	dbra	d2,doub_wid
 		move.w	(sp)+,d3
 		move.w	(sp)+,d2
 		move.w	(sp)+,d0
+#if TOSVERSION >= 0x104
 		tst.w	d1
 		beq	upda_dst
+#endif
 
 adr_nodb:	clr.w	smear(a5)		; in case no thicken init
 		btst.b	#THICKEN,LV((STYLE)+1,a6)

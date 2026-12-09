@@ -118,9 +118,9 @@ BIOSVDI_102_OBJS = \
 ../vdi104/hbrect.o,\
 ../vdi104/mouse.o,\
 ../vdi104/copyrfm.o,\
+../vdi104/blaster.o,\
 ../vdi104/blastman.o,\
 ../vdi104/hbbitblt.o,\
-../vdi104/blaster.o,\
 ../vdi104/seedfill.o,\
 ../vdi104/sbblit.o,\
 ../vdi104/sbescape.o,\

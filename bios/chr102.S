@@ -5,7 +5,7 @@
 
 /* 1.02 uses absolute long addressing in some places where 1.04 uses ABSW */
 #if TOSVERSION == 0x102
-#define HWABS(x) (x).l
+#define HWABS(x) ABSW2(x)
 #else
 #define HWABS(x) ABSW(x)
 #endif
@@ -1839,7 +1839,11 @@ kbdvec19:
 kbdvec20:
         move.b    0(a0,d0.w),d0                 /* get ascii code from key table */
         btst      #2,ABSW(_shifty)              /* control active? */
+#if TOSVERSION < 0x104
+        beq.s     kbdvec28
+#else
         beq.s     kbdvec27
+#endif
         cmpi.b    #$0D,d0                       /* control-CR, convert to LF */
         bne.s     kbdvec21
         moveq.l   #10,d0

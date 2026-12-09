@@ -5,7 +5,7 @@
 
 /* 1.02 uses absolute long addressing in some places where 1.04 uses ABSW */
 #if TOSVERSION == 0x102
-#define HWABS(x) (x).l
+#define HWABS(x) ABSW2(x)
 #else
 #define HWABS(x) ABSW(x)
 #endif
