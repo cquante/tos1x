@@ -106,8 +106,8 @@ VARS_OBJS=$(VARS_$(TOSVERSION)_OBJS)
 # desk100, glue100). 1.02 additionally uses vdi/ and most modules of aes/
 # (shared with 1.04+, see vdi/README.102 and aes/README.102).
 #
-BIOSDIR_100=bios100
-BIOSDIR_102=bios100
+BIOSDIR_100=bios100 bios
+BIOSDIR_102=bios100 bios
 BDOSDIR_100=bdos100
 BDOSDIR_102=bdos100
 VDIDIR_100=vdi100

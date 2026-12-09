@@ -36,7 +36,7 @@ startup.o: startup.S $(top_srcdir)/common/config.h header.h scrdmp.inc
 floppy.o: floppy.S $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(NO_BRANCH_OPT) $(CPPFLAGS) -c -o $@ $<
 
-vars.o: $(top_srcdir)/common/vars.S $(top_srcdir)/common/config.h
+vars.o: $(top_srcdir)/common/$(if $(filter 100 102,$(TOSVERSION)),vars100.S,vars.S) $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 tosvars.o: $(top_srcdir)/common/tosvars.S $(top_srcdir)/common/config.h

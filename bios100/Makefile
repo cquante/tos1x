@@ -41,11 +41,6 @@ prt.o: prt.S
 	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
 	$(AM_V_at)${RM} $*.i
 
-memtest.o: memtest.S
-	$(AM_V_AS)${CPP} $< $*.i
-	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
-	$(AM_V_at)${RM} $*.i
-
 nvram.o: nvram.S
 	$(AM_V_AS)$(CPP) $< $*.i
 	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
@@ -62,11 +57,6 @@ chardev.o: chardev.S
 	$(AM_V_at)${RM} $*.i
 
 floppy.o: floppy.S
-	$(AM_V_AS)$(CPP) $< $*.i
-	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
-	$(AM_V_at)${RM} $*.i
-
-zeromem.o: zeromem.S
 	$(AM_V_AS)$(CPP) $< $*.i
 	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
 	$(AM_V_at)${RM} $*.i

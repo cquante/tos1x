@@ -1,7 +1,4 @@
-BIOS_104_OBJS=startup.o floppy.o blkdev.o prt.o zeromem.o nvram.o prtblk.o ikbdclk.o chardev.o keytbl.o sounds.o
-BIOS_106_OBJS=${BIOS_104_OBJS}
-BIOS_162_OBJS=${BIOS_104_OBJS}
-BIOS_100_OBJS=startup.o blkdev.o floppy.o ikbdclk.o chardev.o prtblk.o prt.o zeromem.o gemstart.o
+BIOS_100_OBJS=startup.o blkdev.o floppy.o ikbdclk.o chardev.o gemstart.o
 
 BIOS_OBJS=$(BIOS_$(TOSVERSION)_OBJS)
 
@@ -20,7 +17,6 @@ BIOS_HEADERS=\
 BIOS_INCLUDES=\
 	linea.inc \
 	scrdmp.inc \
-	zeromem.S \
 	keytbl.inc \
 	sounds.inc \
 	${empty}
@@ -34,15 +30,12 @@ BIOS_ASRCS = \
 	floppy.S \
 	flop100.S \
 	flop102.S \
-	prt.S \
-	memtest.S \
 	gemstart.S \
 	${empty}
 
 BIOS_CSRCS = \
 	keytbl.c \
 	sounds.c \
-	prtblk.c \
 	blkdev.c \
 	${empty}
 
