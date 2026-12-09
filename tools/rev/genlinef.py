@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate bin/linux/lineftab102.txt and aes102/linef102.inc from
+Generate bin/linux/lineftab102.txt and aes/linef102.inc from
 tools/rev/linef102.json (table extracted from the 1.02de ROM, names from
 the annotated listing). Names given with -s are replaced by 0 in the table
 (functions not yet available in the build, FIXME).
@@ -33,4 +33,4 @@ for k in range(len(out)):
     else:
         lines.append('F%03X unknown_%03x unused'%(op,op)); L.append('\t\tdc.l 0                     ; F%03X FIXME: unknown, target $%06x in 1.02de'%(op,out[k][1]))
 open(os.path.join(top,'bin/linux/lineftab102.txt'),'w').write('\n'.join(lines)+'\n')
-open(os.path.join(top,'aes102/linef102.inc'),'w').write('\n'.join(L)+'\n')
+open(os.path.join(top,'aes/linef102.inc'),'w').write('\n'.join(L)+'\n')

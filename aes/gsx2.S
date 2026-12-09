@@ -88,7 +88,7 @@ md_1:	subq.w	#1,d0		;  ((m1*2*m2)/d1)-1
 	rts
 
 
-#if 0
+#if TOSVERSION < 0x104 /* still present in 1.02 */
 	xdef	_umul_div
 _umul_div:
 

@@ -576,8 +576,10 @@ unfnxt:
 	move.b	d1,(a1)+	; copy char
 unfskip:
 	dbra	d0,unfnxt
+#if TOSVERSION >= 0x104
 	tst.b	(a0)		; fix the dot
 	beq	unfout
+#endif
 	move.b	#DOT,(a1)+	; add '.'
 unfext:
 	tst.b	(a0)		; If (extension)

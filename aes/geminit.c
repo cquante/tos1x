@@ -449,7 +449,9 @@ VOID gem_main(NOTHING)
 	LWSET(OB_HEIGHT(1), (gl_hchar + 2));
 	LWSET(OB_HEIGHT(2), (gl_hchar + 3));
 
+#if TOSVERSION >= 0x104 /* 1.02 uses aes/geminit.c */
 	rs_gaddr(ad_sysglo, R_STRING, FSTRING, (VOIDPTR *)&ad_fsel);
+#endif
 
 	indisp = FALSE;						/* init in dispatch semaphore to not indisp        */
 

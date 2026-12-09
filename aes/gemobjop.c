@@ -58,11 +58,19 @@ PP(register intptr_t *pspec;)
 PP(int16_t *pstate;)
 PP(int16_t *ptype;)
 PP(register int16_t *pflags;)
+#if TOSVERSION < 0x104
+PP(register GRECT *pt;)
+#else
 PP(GRECT *pt;)
+#endif
 PP(int16_t *pth;)
 {
 	register int16_t th;
+#if TOSVERSION < 0x104
+	OBJECT *tmp;
+#else
 	register OBJECT *tmp;
+#endif
 
 	tmp = (OBJECT *)OB_NEXT(obj);
 
@@ -205,6 +213,9 @@ PP(register LPTREE tree;)
 PP(register int16_t obj;)
 {
 	register int16_t pobj;
+#if (TOSVERSION == 0x102) & BINEXACT
+	register int16_t unused1;
+#endif
 
 	pobj = obj;
 

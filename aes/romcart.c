@@ -77,6 +77,24 @@ BOOLEAN cart_init(NOTHING)
 }
 
 
+#if TOSVERSION < 0x104
+/*
+ * 1.02: the body of cart_alloc() was removed, but not the function
+ */
+/* 102de: 00fed11a */
+LINEF_STATIC VOID cart_alloc(P(CARTNODE *) pcart)
+PP(register CARTNODE *pcart;)
+{
+	register char *app; /* APP * */
+	register int16_t unused;
+
+	UNUSED(unused);
+	UNUSED(app);
+	UNUSED(pcart);
+}
+#endif
+
+
 /* 306de: 00e230de */
 /* 104de: 00fe6562 */
 /* 106de: 00e28c96 */

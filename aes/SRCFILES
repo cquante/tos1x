@@ -128,3 +128,6 @@ EXTRA_DIST1:=\
 EXTRA_DIST2:=\
 	GNUmakefile \
 	${empty}
+
+# TOS 1.02 uses most of these modules, see glue100/aesdesk.mak and README.102
+AES_102_OBJS=${AES_104_OBJS}

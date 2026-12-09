@@ -130,19 +130,21 @@ All of them are rebuilt binary exact from the images in the roms/ directory:
 
 # TOS 1.00 and 1.02
 
-TOS 1.00 and 1.02 differ too much from the later versions to share the
-same source files (modules were split and rearranged, the link order is
-different, and AES/desktop still use the Line-F dispatcher of 1.00).
-They are therefore built from their own directories:
+TOS 1.00 differs too much from the later versions to share the same
+source files (modules were split and rearranged, the link order is
+different, and AES/desktop use a different Line-F dispatcher). It is
+therefore built from its own directories. TOS 1.02 is in between: it
+uses the 1.00 directories for BIOS, GEMDOS, desktop and part of the AES,
+and the 1.04 directories for the VDI and most of the AES:
 
 - bios100, bdos100, vdi100, aes100, desk100, glue100:
   sources of 1.00, with the changes for 1.02 under `#if TOSVERSION`.
 - vdi:
   the VDI of 1.02 is much closer to 1.04; it is built from vdi/
   (1.02 changes under `#if TOSVERSION`, see vdi/README.102).
-- aes102:
-  most of the AES of 1.02 is close to 1.04; this directory was derived
-  from the 1.04 sources.
+- aes:
+  most of the AES of 1.02 is close to 1.04; those modules are built
+  from aes/ (see aes/README.102), the rest from aes100/.
 - common/vars100.S: RAM layout of 1.00 and 1.02.
 
 The directories used for each version are selected in config.mak.

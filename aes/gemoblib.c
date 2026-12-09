@@ -822,7 +822,11 @@ PP(int16_t depth;)
 	asm("move.w     -2(a6),-(a7)");
 	asm("move.w     12(a6),-(a7)");
 	asm("move.l     d7,-(a7)");
+#if TOSVERSION == 0x102
+	asm("jsr        _feveryobj");
+#else
 	asm("jsr        _everyobj");
+#endif
 	asm("adda.l     #16,a7");
 #else
 	everyobj(tree, obj, last, just_draw, sx, sy, depth);
@@ -988,8 +992,10 @@ PP(register int16_t child;)
 /* 104de: 00fe355c */
 /* 106de: 00e25776 */
 /* BUG: doesnt return FALSE as documented */
+#if TOSVERSION >= 0x104 /* 1.02: second entry in the Line-F table */
 asm("  .globl _ob_fdelete");
 asm("_ob_fdelete: .text");
+#endif
 VOID ob_delete(P(LPTREE) tree, P(int16_t) obj)
 PP(register LPTREE tree;)
 PP(register int16_t obj;)
@@ -1361,3 +1367,12 @@ PP(register int16_t obj;)
 	} else
 		return NIL;
 }
+
+#if TOSVERSION < 0x104
+/*
+ * 1.02: second entry in the Line-F table; must be defined after
+ * the calls, otherwise they are not translated
+ */
+asm("  .globl _ob_fdelete");
+asm("_ob_fdelete equ _ob_delete");
+#endif

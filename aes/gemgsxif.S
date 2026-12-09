@@ -113,7 +113,7 @@ VRT_CPY	equ	 6*3
 VSL_WID	equ	 7*3
 
 
-#if 0
+#if TOSVERSION < 0x104 /* 1.02 */
 	xdef _gsx_malloc
 _gsx_malloc:
 
@@ -122,9 +122,15 @@ _gsx_malloc:
 	pea	_gl_tmp
 	jsr	_gsx_fix
 
+#if TOSVERSION >= 0x104
 	move.l	#$00003400,_gl_mlen
+#endif
 	pea	 $3400
+#if TOSVERSION == 0x102
+	jsr	_dos_falloc
+#else
 	jsr	_dos_alloc
+#endif
 	move.l	 d0,_gl_tmp
 
 	lea	16(sp),sp		; clean up stack

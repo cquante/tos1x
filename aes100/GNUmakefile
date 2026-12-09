@@ -41,7 +41,7 @@ export LINEFTAB := $(abspath $(top_srcdir))/bin/linux/lineftab102.txt
 endif
 
 ifeq ($(TOSVERSION),102)
-# see aes102/GNUmakefile
+# see aes/GNUmakefile
 RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_2}
 endif
 

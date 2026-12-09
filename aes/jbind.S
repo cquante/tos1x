@@ -519,7 +519,7 @@ super1:
  *      Return from Crystal call 
  * *********************************************
  */
-#if 0
+#if TOSVERSION < 0x104 /* still used in 1.02 */
         xdef    _supret
 _supret:
         move.w  4(a7),d0                /* Get return passed from super(). */

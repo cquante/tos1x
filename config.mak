@@ -103,8 +103,8 @@ VARS_OBJS=$(VARS_$(TOSVERSION)_OBJS)
 # Source directories.
 # TOS 1.00 and 1.02 differ too much from the later versions; they are
 # built from their own directories (bios100, bdos100, vdi100, aes100,
-# desk100, glue100). 1.02 additionally uses vdi/ (shared with 1.04+) and
-# aes102, which was derived from the 1.04 sources (see NOTES-102.md).
+# desk100, glue100). 1.02 additionally uses vdi/ and most modules of aes/
+# (shared with 1.04+, see vdi/README.102 and aes/README.102).
 #
 BIOSDIR_100=bios100
 BIOSDIR_102=bios100
@@ -113,9 +113,9 @@ BDOSDIR_102=bdos100
 VDIDIR_100=vdi100
 VDIDIR_102=vdi
 AESDIR_100=aes100
-AESDIR_102=aes100 aes102
+AESDIR_102=aes100 aes
 AESLIBDIR_100=aes100
-AESLIBDIR_102=aes102
+AESLIBDIR_102=aes
 DESKDIR_100=desk100
 DESKDIR_102=desk100
 GLUEDIR_100=glue100
@@ -130,7 +130,7 @@ DESKDIR=$(or $(DESKDIR_$(TOSVERSION)),desk)
 GLUEDIR=$(or $(GLUEDIR_$(TOSVERSION)),glue)
 
 # TOS 1.00 did not have the optimizer pass; in 1.02 the AES and the
-# desktop were run through an older optimizer (see aes100, aes102, desk100)
+# desktop were run through an older optimizer (see aes100, aes, desk100)
 ifneq ($(filter 100 102,$(TOSVERSION)),)
 RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_0}
 endif

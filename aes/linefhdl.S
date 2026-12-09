@@ -56,7 +56,9 @@ linefh2:
 		
 		xdef lineftab
 lineftab: ds.b 0
-
+#if TOSVERSION == 0x102
+#include "linef102.inc"
+#else
 		dc.l _gsx_1code           ; F000
 		dc.l _bb_fill             ; F004
 		dc.l _gsx_tcalc           ; F008
@@ -661,5 +663,6 @@ lineftab: ds.b 0
 		dc.l _mkpiece             ; F964
 		dc.l _brkrct              ; F968
 		dc.l _cart_find           ; F96C
+#endif
 
 #endif

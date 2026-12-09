@@ -159,8 +159,13 @@ PP(int16_t *pmaxlen;)
 /* 104de: 00fe010c */
 /* 104de: 00e21cdc */
 VOID fm_parse(P(LPTREE) tree, P(const char *) palstr, P(int16_t *) picnum, P(int16_t *) pnummsg, P(int16_t *) plenmsg, P(int16_t *) pnumbut, P(int16_t *) plenbut)
+#if TOSVERSION < 0x104
+PP(register LPTREE tree;)
+PP(intptr_t palstr;) /* should be const char */
+#else
 PP(LPTREE tree;)
 PP(register intptr_t palstr;) /* should be const char */
+#endif
 PP(int16_t *picnum;)
 PP(int16_t *pnummsg;)
 PP(int16_t *plenmsg;)
@@ -273,6 +278,67 @@ int16_t fm_alert(P(int16_t) defbut, P(const char *) palstr)
 PP(int16_t defbut;)
 PP(const char *palstr;)
 {
+#if TOSVERSION < 0x104
+	register int16_t i;
+	int16_t inm, nummsg, mlenmsg, numbut, mlenbut;
+	LPTREE tree;
+	VOIDPTR plong;
+	GRECT d, t;
+#if (TOSVERSION == 0x102) & BINEXACT
+	int16_t unused;
+#endif
+
+	/* init tree pointer */
+	rs_gaddr(ad_sysglo, R_TREE, ALERT, (VOIDPTR *)&tree);
+
+	LWSET(OB_STATE(ROOT), OUTLINED);
+	fm_parse(tree, palstr, &inm, &nummsg, &mlenmsg, &numbut, &mlenbut);
+	fm_build(tree, (inm != 0), nummsg, mlenmsg, numbut, mlenbut);
+
+	if (defbut)
+	{
+		plong = (VOIDPTR)OB_FLAGS(BUT_OFF + defbut - 1);
+		LWSET(plong, LWGET(plong) | DEFAULT);
+	}
+
+	if (inm != 0)
+	{
+		rs_gaddr(ad_sysglo, R_BITBLK, inm - 1, &plong);
+		LLSET(OB_SPEC(1), plong);
+	}
+	/* convert to pixels */
+	for (i = 0; i < NUM_ALOBJS; i++)
+		rs_obfix(tree, i);
+
+	LWSET(OB_WIDTH(1), 32);
+	LWSET(OB_HEIGHT(1), 32);
+
+	/* center tree on screen */
+	ob_center(tree, &d);
+	
+	/* save screen underneath the alert */
+	wm_update(BEG_UPDATE);
+	gsx_fgclip(&t);
+	bb_save(&d);
+
+	/* draw the alert   */
+	gsx_sclip(&d);
+	ob_draw(tree, ROOT, MAX_DEPTH);
+	ctlmouse(TRUE);						/* turn on the mouse */
+	/* let user pick button */
+	i = fm_do(tree, 0);
+
+	ctlmouse(FALSE);					/* back to the way it was */
+
+	/* restore saved screen */
+	gsx_sclip(&d);
+	bb_restore(&d);
+	gsx_sclip(&t);
+	wm_update(END_UPDATE);
+
+	/* return selection */
+	return i - BUT_OFF + 1;
+#else
 	register int16_t i;
 	register LPTREE tree;
 	int16_t inm, nummsg, mlenmsg, numbut, mlenbut;
@@ -343,4 +409,5 @@ PP(const char *palstr;)
 
 	/* return selection */
 	return i - BUT_OFF + 1;
+#endif
 }

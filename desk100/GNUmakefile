@@ -20,7 +20,7 @@ all:: desk.a
 
 include $(top_srcdir)/config.mak
 ifeq ($(TOSVERSION),102)
-# see aes102/GNUmakefile: all modules with the older optimizer
+# see aes/GNUmakefile: all modules with the older optimizer
 RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_2}
 $(foreach v,$(filter %_OPTIMIZE,$(.VARIABLES)),$(eval $(v)=))
 endif

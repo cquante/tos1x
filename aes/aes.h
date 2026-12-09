@@ -1091,4 +1091,13 @@ VOID w_owns PROTO((int16_t w_handle, ORECT *po, GRECT *pt, GRECT *poutwds));
 VOID wm_opcl PROTO((int16_t wh, GRECT *pt, BOOLEAN isadd));
 int16_t ob_user PROTO((LPTREE tree, int16_t obj, GRECT *pt, intptr_t userblk, int16_t curr_state, int16_t new_state));
 VOID just_draw PROTO((LPTREE tree, int16_t obj, int16_t sx, int16_t sy));
+
+/*
+ * declarations needed by the 1.00 versions of some modules,
+ * which are still used for TOS 1.02
+ */
+#if TOSVERSION < 0x104
+extern BOOLEAN havegem;
+#endif
+
 #endif
