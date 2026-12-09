@@ -78,10 +78,17 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 	INT(fd_side)
 	INT(fd_scount)
 	PTR(fd_buffer)
+#if TOSVERSION >= 0x102
+	INT(fd_spt)
+	INT(fd_interlv)
+	INT(fd_virgin)
+	PTR(fd_secmap)
+#else
 	PTR(fd_dmaend)
 	INT(fd_spt)
 	INT(fd_interlv)
 	INT(fd_virgin)
+#endif
 
 	LONG(lastacstm)
 

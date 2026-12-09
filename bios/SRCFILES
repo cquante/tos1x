@@ -30,6 +30,8 @@ BIOS_ASRCS = \
 	ikbdclk.S \
 	chardev.S \
 	floppy.S \
+	flop100.S \
+	flop102.S \
 	prt.S \
 	memtest.S \
 	gemstart.S \

@@ -360,6 +360,9 @@ chkmem7:    sub.l     #$200000,d1				/* - 2Mb */
  * memory location) causes us to stop and size the memory accordingly.
  */
 
+#if TOSVERSION >= 0x102
+        lea.l     $00008000,a7
+#endif
         movea.l   (_buserror).l,a4
         lea.l     st_ramsize_done(pc),a0 /* bus error means end of ram */
         move.l    a0,(_buserror).l
@@ -395,16 +398,41 @@ st_ramsize_done:                    /* bus error or bad ram  */
 /* ==== This part is executed only on first boot ============================= */
 /* =========================================================================== */
 
+#if TOSVERSION >= 0x102
+		move.l    d5,d0              /* set screen address below 32K stack */
+		sub.l     #$00008000,d0
+		lsr.w     #8,d0
+		move.b    d0,(v_bas_m).l
+		swap      d0
+		move.b    d0,(v_bas_h).l
+#endif
+
         /* Clear the memory */
+#if TOSVERSION >= 0x102
+		movea.l   d5,a0
+#else
         move.l    d5,a0
+#endif
 #if TP_04 /* MEM_INIT & !RAMRESET */
         move.l    #$100,d4
 #else
         move.l    #sysvars_start,d4
 #endif
+#if TOSVERSION >= 0x102
+        moveq.l   #0,d0
+        moveq.l   #0,d1
+        moveq.l   #0,d2
+        moveq.l   #0,d3
+clrmem:
+		movem.l   d0-d3,-(a0)
+		movem.l   d0-d3,-(a0)
+		movem.l   d0-d3,-(a0)
+		movem.l   d0-d3,-(a0)
+#else
 		movem.l   zeroes(pc),d0-d3
 clrmem:
 		movem.l   d0-d3,-(a0)
+#endif
         cmpa.l    d4,a0
         bne.s     clrmem
 
@@ -415,6 +443,9 @@ clrmem:
 
         move.l    #$752019F3,ABSW(_memvalid) /* set memvalid to ok */
         move.l    #$237698AA,ABSW(_memval2)  /* set memval2 to ok */
+#if TOSVERSION >= 0x102
+        move.l    #$5555AAAA,ABSW(_memval3)  /* set memval3 to ok */
+#endif
 
 #if TOSVERSION >= 0x106
 		clr.l     ABSW2(_ramtop)             /* no FASTRAM available */
@@ -430,7 +461,11 @@ nomemchk:
 
 /* clear the remainder of the BSS section */
 
+#if TOSVERSION >= 0x102
+        movea.l   #__sbss,a0
+#else
         movea.w   #__sbss,a0
+#endif
         movea.l   #$10000,a1
         moveq.l   #0,d0
 clrbss:
@@ -498,7 +533,7 @@ gemok:
         move.l    #save_beg+save_siz,ABSW(_savptr)   /* register-save pointer for traps 13&14 */
         move.l    #bios_unimpl,ABSW(_swv_vec)        /* ignore monitor changes for now */
 #if TOSVERSION >= 0x102
-        clr.l     ABSW(_drvbits)                     /* remove all drives */
+        clr.l     _drvbits                           /* remove all drives */
 #endif
 #if TOSVERSION >= 0x106
         move.l    #_do_bell,ABSW(_bell_hook)
@@ -616,7 +651,7 @@ initexc:
         move.l    a3,(_zerodiv).l      /* ignore zero divide */
 noexc:
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
         moveq.l   #6,d0
         lea.l     ABSW(_lvl1vec),a1
 initauto:
@@ -644,7 +679,7 @@ initvbl:
         clr.l     (a0)+
         dbf       d0,initvbl
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 /* init bios device vectors */
         lea.l     tconstat,a0
         movea.w   #_bconstat_vec,a1
@@ -659,7 +694,7 @@ initcon:
 /* initialize MFP */
         bsr       initmfp
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 /* reset IKBD */
         move.l    #ikbdres,-(a7)
         move.w    #$0001,-(a7)
@@ -770,6 +805,9 @@ biosinit: ds.b 0
 /* --- set the current system time and date */
 
 #if TOSVERSION >= 0x104
+        move.w    _os_dosdate,_date  /* use BIOS time as current time */
+        jsr       ngetdt             /* set current time to RTC time */
+        bcc.s     clockdone
         bsr       igetdt             /* read time from the keyboard controller */
         swap      d0
         tst.b     d0
@@ -779,10 +817,15 @@ biosinit: ds.b 0
         move.w    d0,_time
 clockdone:
 #else
+#if TOSVERSION >= 0x102
+        move.w    _os_dosdate,_date  /* use BIOS time as current time */
+        bsr       ngetdt             /* set current time to RTC time; no IKBD fallback yet in 1.02 */
+#else
         move.w    _os_dosdate,-(a7)  /* use BIOS time as current time */
         move.w     #$002B,-(a7)      /* Tsetdate */
         trap       #1
         addq.w     #4,a7
+#endif
 #endif
 
 /* boot eventually from a block device (floppy or harddisk) */
@@ -800,9 +843,11 @@ clockdone:
         bsr       run_reset_resident
         tst.w     _cmdload                     /* load shell from disk? */
         beq.s     nocmd
+#if TOSVERSION < 0x102
         bsr       esce
+#endif
         bsr       autoexec
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
         move.l    #_os_entry,_sysbase          /* -> base of OS */
 #endif
         pea.l     emptystr(pc)                 /* null environment string */
@@ -813,12 +858,16 @@ clockdone:
 nocmd:
 /* --- bring up GEM: */
         bsr       autoexec
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
         move.l    #_os_entry,_sysbase
 #endif
 /* --- kludge up an enviroment string */
         lea.l     default_env(pc),a0
+#if TOSVERSION >= 0x102
+        movea.l   #gem_env,a1
+#else
         movea.w   #gem_env,a1
+#endif
 copyenv:
         cmpi.b    #$23,(a0)                    /* look for drive# character */
         bne.s     nextenvc
@@ -870,7 +919,7 @@ gem_prg:     dc.b 'GEM.PRG'
 
 emptystr: dc.b 0,0,0
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 ikbdres:
         dc.b $80,$01
 #endif
@@ -957,7 +1006,7 @@ dmaread1:
 		move.b    d7,d0
 		or.b      #$08,d0
 		swap      d0
-#if (OS_COUNTRY == CTRY_FR)
+#if (OS_COUNTRY == CTRY_FR) | (TOSVERSION >= 0x102)
 		move.w    #$008A,d0 /* fix from later TOS versions? */
 #else
 		move.w    #$0088,d0
@@ -1116,12 +1165,18 @@ memchk:
         cmpi.l    #$752019F3,ABSW(_memvalid)     /* test memory configuration validation, check first magic number */
         bne.s     memchk3                      /* (mismatched -- return NE) */
         cmpi.l    #$237698AA,ABSW(_memval2)      /* check one more (for paranoia) */
+#if TOSVERSION >= 0x102
+        bne.s     memchk3                      /* (mismatched -- return NE) */
+        cmpi.l    #$5555AAAA,ABSW(_memval3)      /* check a third time (for more paranoia) */
+#endif
 memchk3:
         jmp       (a6)                         /* return EQ/NE */
 
+#if TOSVERSION < 0x102
 /* four zeroes for memclr */
 zeroes:
 		dc.l 0,0,0,0
+#endif
 
 /*
  * Default palette assignments.
@@ -1621,9 +1676,16 @@ _supexec:
 /* 206de: 00e00ee2 */
 /* 104de: 00fc0956 */
 /* 100fr: 00fc0876 */
+/* 1.02 addresses the device vectors absolute, 1.04 relative to a5 */
+#if TOSVERSION == 0x102
+#define VECADR(x) x
+#else
+#define VECADR(x) ABSW(x)
+#endif
+
 _bbconstat:
 #if TOSVERSION >= 0x102
-        lea.l     ABSW(_bconstat_vec),a0
+        lea.l     VECADR(_bconstat_vec),a0
         bra.s     doxconxx
 #else
         lea.l     tconstat(pc),a0
@@ -1650,7 +1712,7 @@ _bbconstat:
 /* 100fr: 00fc087c */
 _bbconin:
 #if TOSVERSION >= 0x102
-        lea.l     ABSW(_bconin_vec),a0
+        lea.l     VECADR(_bconin_vec),a0
         bra.s     doxconxx
 #else
         lea.l     tconstat+6*4(pc),a0
@@ -1670,7 +1732,7 @@ _bbconin:
 /* 100fr: 00fc0882 */
 _bbcostat:
 #if TOSVERSION >= 0x102
-        lea.l     ABSW(_bcostat_vec),a0
+        lea.l     VECADR(_bcostat_vec),a0
         bra.s     doxconxx
 #else
         lea.l     tconstat+12*4(pc),a0
@@ -1687,7 +1749,7 @@ _bbcostat:
 /* 100fr: 00fc0888 */
 _bbconout:
 #if TOSVERSION >= 0x102
-        lea.l     ABSW(_bconout_vec),a0
+        lea.l     VECADR(_bconout_vec),a0
 #else
         lea.l     tconstat+18*4(pc),a0
 #endif
@@ -2439,6 +2501,49 @@ run_res3:
 
 #if TOSVERSION >= 0x102
 /*
+ * XBIOS #23 - Gettime - Gets intelligent keyboard's time and date
+ *
+ * Returns that value (in DOS format) as a 32-bit word.
+ * (Time in the low word, date in the high word).
+ * Since 1.02, the Mega ST realtime clock is used if present.
+ */
+/* 306de: 00e0156e */
+/* 206de: 00e01446 */
+/* 104de: 00fc0e3e */
+/* 106de: 00e00fda */
+/* 102de: 00fc0e96 */
+		xdef _gettime
+_gettime:
+        lea.l     readRTCTime,a3
+        lea.l     igetdt,a4
+        bra.s     gsettime
+
+/*
+ * XBIOS #22 - Settime - Sets the intelligent keyboard's time and date.
+ *
+ * 'datetime' is a 32-bit DOS-format date and time (time in the low word,
+ * date in the high word).
+ */
+/* 306de: 00e0157c */
+/* 206de: 00e01454 */
+/* 104de: 00fc0e4c */
+/* 106de: 00e00fe8 */
+/* 102de: 00fc0ea4 */
+		xdef _settime
+_settime:
+        lea.l     writeRTCTime,a3
+        lea.l     isetdt,a4
+gsettime:
+        bsr       checkRTC
+        bcc.s     gsettim1
+        movea.l   a4,a3
+gsettim1:
+        jmp       (a3)
+#endif
+
+
+#if TOSVERSION >= 0x102
+/*
  * copy sysbase into memory and patch it
  */
 /* 306de: 00e015a2 */
@@ -2485,13 +2590,21 @@ _blitmode:
         move.w    d0,d5
         lsr.w     #1,d5
         or.w      #$FFFE,d5                     /* d5 = blitter enable mask */
+#if TOSVERSION == 0x102
+        bsr       _GETBLT
+#else
         jsr       _GETBLT
+#endif
         move.w    d0,d3                         /* d3 = blitter active */
         move.w    4(a7),d0                      /* new blitter status */
         bmi.s     blitmod1                      /* <0 just return the status */
         and.w     d5,d0                         /* mask blitter status out */
         or.w      d4,d0                         /* or'd blitter available status */
+#if TOSVERSION == 0x102
+        bsr       _SETBLT                       /* disable/enable blitter */
+#else
         jsr       _SETBLT                       /* disable/enable blitter */
+#endif
 blitmod1:
         move.w    d3,d0
 #endif

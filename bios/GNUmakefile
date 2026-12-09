@@ -33,7 +33,7 @@ bios.a: $(BIOS_OBJS) ${MAKEFILE}
 startup.o: startup.S $(top_srcdir)/common/config.h header.h scrdmp.inc
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(NO_BRANCH_OPT) $(CPPFLAGS) -c -o $@ $<
 
-floppy.o: floppy.S $(top_srcdir)/common/config.h
+floppy.o: floppy.S flop100.S flop102.S $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(NO_BRANCH_OPT) $(CPPFLAGS) -c -o $@ $<
 
 vars.o: $(top_srcdir)/common/vars.S $(top_srcdir)/common/config.h

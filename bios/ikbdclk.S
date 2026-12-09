@@ -55,8 +55,10 @@ _clockvec:
 /* 104de: 00fc31a8 */
 /* 106de: 00e03380 */
 /* 100any: 00fc1d5c */
+#if TOSVERSION < 0x102
 		xdef _gettime
 _gettime: ds.b 0
+#endif
 		xdef igetdt
 igetdt:
         move.b    #-1,ABSW(iclk_ready)
@@ -89,8 +91,10 @@ igetdt2:
 /* 104de: 00fc31d2 */
 /* 106de: 00e033aa */
 /* 100any: 00fc1d76 */ 
+#if TOSVERSION < 0x102
 		xdef _settime
 _settime: ds.b 0
+#endif
 		xdef isetdt
 isetdt:
         move.l    4(a7),ABSW(iclkwtime)
