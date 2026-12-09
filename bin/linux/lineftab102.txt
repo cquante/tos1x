@@ -460,7 +460,7 @@ F6F4 fc_init
 F6F8 fc_do
 F6FC fc_bar
 F700 xbios
-F704 do_1alert unused
+F704 do1_alert
 F708 bios
 F70C fc_clfix
 F710 fc_draw

@@ -448,7 +448,7 @@
 		dc.l _fc_do                ; F6F8
 		dc.l _fc_bar               ; F6FC
 		dc.l _xbios                ; F700
-		dc.l 0                     ; F704 FIXME: do_1alert not yet in the build
+		dc.l _do1_alert            ; F704
 		dc.l _bios                 ; F708
 		dc.l _fc_clfix             ; F70C
 		dc.l _fc_draw              ; F710

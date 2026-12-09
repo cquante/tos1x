@@ -47,7 +47,11 @@
 #define FSIZE		0x2000L				/* format buffer size (8k)     */
 #define	VIRGIN		0xe5e5				/* FORMAT value to write to new sectors */
 #define	MAGIC		0x87654321L
+#if TOSVERSION >= 0x102
+#define INTERLV		-1					/* neg, so use skew table for format    */
+#else
 #define INTERLV		1					/* neg, so use skew table for format    */
+#endif
 #define SINGLESKEW	3					/* amount of SKEW for a single sided and high density disk */
 #define	DOUBLESKEW	2					/* amount of skew between sides     */
 
@@ -65,6 +69,9 @@ extern char const s_freespace[];
 static char const s_fmterr[] = S_FMTERR;
 static char const s_notsame[] = S_NOTSAME;
 static char const s_freespace[] = S_FREESPACE;
+#endif
+#if TOSVERSION >= 0x102
+static int16_t const skew2[MAXSPT] = { 3, 4, 5, 6, 7, 8, 9, 1, 2 };
 #endif
 
 
@@ -186,6 +193,11 @@ PP(char *cmd;)
 	int track;
 	int numside;
 	int16_t cl;
+#if TOSVERSION >= 0x102
+	int16_t sktab[MAXSPT];
+	int16_t skewtable[MAXSPT];
+	int16_t skew;
+#endif
 
 	UNUSED(curtrk);	
 
@@ -212,26 +224,51 @@ PP(char *cmd;)
 		fc_tree[FCFORMAT].ob_state = NORMAL;
 		numside = 1;						/* assume single sided  */
 		track = MAXTRACK;					/* always 80 tracks */
+#if TOSVERSION >= 0x102
+		skew = SINGLESKEW;
+#endif
 		disktype = 2;
 		if (fc_tree[FCDOUBLE].ob_state != NORMAL)
 		{
 			numside = 2;					/* it is double sided   */
 			disktype = 3;
+#if TOSVERSION >= 0x102
+			skew = DOUBLESKEW;
+#endif
 		}
 		fc_tree[FCCMD].ob_spec = (intptr_t)cmd;
 		fc_bar(&w_inc, &bar_max, track);
 		fc_tree[FCBARS].ob_width = 0;
 		devno = fname[0] - 'A';
+#if TOSVERSION >= 0x102
+		UNUSED(sktable);
+#else
 		sktable = Dbmsg(devno); /* WTF */
+#endif
 
 		ret = 0;							/* assume it is ok  */
 		badindex = 0;
+#if TOSVERSION >= 0x102
+		for (i = 0; i < MAXSPT; i++)
+			skewtable[i] = skew2[i];
+#endif
 		for (trackno = 0; trackno < track && !ret; trackno++)
 		{
 			for (sideno = 0; sideno < numside && !ret; sideno++)
 			{
+#if TOSVERSION >= 0x102
+				for (i = skew; i < MAXSPT; i++)
+					sktab[i] = skewtable[i - skew];
+				for (i = 0; i < skew; i++)
+					sktab[i] = skewtable[MAXSPT - skew + i];
+				for (i = 0; i < MAXSPT; i++)
+					skewtable[i] = sktab[i];
+				ret = (int16_t) (Flopfmt(bufaddr, sktab, devno,
+								MAXSPT, trackno, sideno, INTERLV, MAGIC, VIRGIN));
+#else
 				ret = (int16_t) (Flopfmt(bufaddr, sktable, devno,
 								MAXSPT, trackno, sideno, INTERLV, MAGIC, VIRGIN));
+#endif
 				if (ret < 0 && ret > E_BADSF)
 				{
 					do1_alert(ret, devno);
