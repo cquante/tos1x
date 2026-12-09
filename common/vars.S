@@ -449,7 +449,7 @@ _endvdibss: ds.b 0
 	INT(_gl_font)
 	V(_infpath,b,122)
 #if TOSVERSION == 0x102
-	V(_g_cartname,b,20) /* FIXME: size */
+	V(_g_cartname,b,20) /* name of the cartridge window, 20 bytes reserved */
 #endif
 	PTR(_gl_cowner)
 	INT(_sh_doexec)
@@ -513,7 +513,7 @@ _endvdibss: ds.b 0
 	MFDB(_gl_dst)
 	INT(_fph)
 #if TOSVERSION == 0x102
-	ds.b 12 /* FIXME: unknown */
+	ds.b 12 /* FIXME: unknown, not referenced by absolute address */
 	GRECT(_gl_rfs)
 #else
 	GRECT(_gl_rfs)
@@ -664,8 +664,8 @@ _endvdibss: ds.b 0
 	
 #if TOSVERSION == 0x102
 /*
- * FIXME: new AES/DESKTOP variables of 1.02, the layout of the
- * AES+DESKTOP area still is the one of 1.00
+ * FIXME: end of the AES+DESKTOP area in 1.02; no code references
+ * these bytes by absolute address, so their contents are unknown.
  */
 #if OS_COUNTRY == CTRY_SG
 	/* nothing in the SG build */

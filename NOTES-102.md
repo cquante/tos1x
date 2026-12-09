@@ -13,7 +13,6 @@ Open points (do not affect the result, but are not understood):
 - 94 unknown bytes at the end of the VDI bss, 182 at the end of the
   AES/desktop bss (not in the SG build), 12 + 4 unknown bytes inside the
   AES bss (vars.S, FIXME).
-- `common/sections.inc` still has the 1.00 values.
 - Names of some Line-F entries that are never called (taken from their
   addresses, `unused` in tools/rev/linef102.json).
 
@@ -113,9 +112,10 @@ Similarity of 1.02de (instruction sequences, addresses masked):
   listings/tos102de.s (629 of 658). bin/linux/lineftab102.txt is used by the
   assembler (cc68 takes it from $LINEFTAB), aes104/linef102.inc is the
   table. 17 entries are second entries for the same function (names made up
-  in the listing, e.g. rc_fequal = rc_equal); they are marked "unused" for
-  now, the call sites using them must be fixed later. 29 entries are never
-  called via Line-F; their names are still unknown (dc.l 0, FIXME).
+  in the listing, e.g. rc_fequal = rc_equal); the callers use the alias
+  names (see below). 26 entries are never called via Line-F; they are
+  filled with the function at their target address (`unused` in
+  tools/rev/linef102.json).
 - Module choice (by tools/rev/objscore.py, see glue/aesdesk.mak,
   AESDESK_102_OBJS): from aes/ (1.00 sources, built with 1.02 additions
   under `#if TOSVERSION >= 0x102`): gemctrl (+ ctlmouse, new in 1.02),
@@ -181,9 +181,8 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 
 ## Next steps
 
-1. Understand the FIXME bss areas and the unknown Line-F entries.
-2. `common/sections.inc` with real 1.02 values.
-3. Clean up: merge the many `TOSVERSION == 0x102` special cases where
+1. Understand the FIXME bss areas.
+2. Clean up: merge the many `TOSVERSION == 0x102` special cases where
    1.00/1.04 sources could share code; check that 1.04 still builds when
    the branches are merged.
 

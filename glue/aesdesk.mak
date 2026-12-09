@@ -71,8 +71,8 @@ $(empty)
 
 
 # TOS 1.02: AES modules mostly of 1.04 (aes104/), some still of 1.00 (aes/),
-# chosen by tools/rev/objscore.py; desktop still like 1.00
-# FIXME: order of the AES modules not yet verified
+# chosen by tools/rev/objscore.py; desktop still like 1.00.
+# The order is the one of the ROM (verified: all 1.02 images are bit-identical).
 AESDESK_102_OBJS = \
 ../aes/gemjstrt.o,\
 ../aes/geminit.o,\

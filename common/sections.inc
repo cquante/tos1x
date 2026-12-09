@@ -689,7 +689,11 @@
 #if TOSVERSION == 0x102
 
 #define BIOSTBASE   $00FC0000
-/* FIXME: lengths below are still the values of 1.00 */
+/*
+ * Not used for 1.02: AES and desktop are linked together with BIOS/VDI/GEMDOS
+ * (glue/aesdesk.mak), aesext.S is not needed. The lengths below are the
+ * values of 1.00.
+ */
 
 /*
  * these are identical in almost all language versions
