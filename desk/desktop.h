@@ -216,7 +216,11 @@ typedef struct {
 	/* 22628 */ char g_srcpth[PATHLEN];
 	/* 22756 */ char g_dstpth[PATHLEN];
 	/* 22884 */ char *g_xbuf;               /* data xfer buffer and */
+#if TOSVERSION >= 0x102
+	int32_t g_xlen;                         /* length for copying */
+#else
 	/* 22888 */ unsigned short g_xlen;      /* length for copying */
+#endif
 	/* 22890 */ DTA g_dtastk[MAX_LEVEL + 1];
 	/* 23286 */ int32_t g_nfiles;
 	/* 23290 */ int32_t g_ndirs;

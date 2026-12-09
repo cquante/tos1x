@@ -273,6 +273,120 @@ PP(uint16_t time;)
 PP(uint16_t date;)
 PP(int attr;)
 {
+#if TOSVERSION >= 0x102
+	/*
+	 * 1.02: the first block of the source is read before asking
+	 * for a new name; files that fit into the buffer are closed early
+	 */
+	int16_t srcfh, dstfh;
+	int32_t amntrd, amntwr;
+	register BOOLEAN more;
+	register BOOLEAN ret;
+	register BOOLEAN cont;
+	register THEDSK *d;
+
+	d = thedesk;
+	more = FALSE;
+	/* open the source file */
+	srcfh = dos_open(ADDR(psrc_file), 0);
+	if (!(ret = dos_error()))
+		return ret;
+	amntrd = Fread(srcfh, d->g_xlen, d->g_xbuf);
+	if (!(ret = dos_error()))
+		return ret;
+	if (d->g_xlen == amntrd)
+		more = TRUE;
+	else
+		dos_close(srcfh);
+	/* get the filenames from the pathnames */
+	get_fname(psrc_file, &d->ml_fsrc[0]);
+	get_fname(pdst_file, &d->ml_fdst[0]);
+	do
+	{
+		cont = TRUE;
+		dstfh = dos_open(ADDR(pdst_file), 0);
+		if (DOS_ERR)
+		{
+			if (DOS_AX == E_FILENOTFND)
+				break;
+			ret = dos_error();
+			dos_close(srcfh);
+			return ret;
+		} else
+		{
+			/* dest file already exists */
+			dos_close(dstfh);
+			/* put in filenames in dialog */
+			inf_sset(d->g_atree[SAMENAME], FNAME, d->ml_fsrc);
+			inf_sset(d->g_atree[SAMENAME], EDFNAME, d->ml_fdst);
+			/* show dialog */
+			do_namecon();
+			if (inf_what(d->g_atree[SAMENAME], COPY, QUIT))
+			{
+				desk_wait(TRUE);
+				fs_sget(d->g_atree[SAMENAME], EDFNAME, d->ml_fdst);
+				if (streq(d->ml_fsrc, d->ml_fdst))
+				{
+					if (streq(psrc_file, pdst_file))
+					{
+						dos_close(srcfh);
+						return TRUE;
+					} else
+					{
+						cont = FALSE;
+					}
+				}
+				unfmt_str(d->ml_fdst, d->ml_fstr);
+				if (d->ml_fstr[0] == 0)
+				{
+					dos_close(srcfh);
+					return TRUE;
+				}
+			} else
+			{
+				dos_close(srcfh);
+				return TRUE;
+			}
+			del_fname(pdst_file);
+			add_fname(pdst_file, d->ml_fstr);
+			strcpy(d->ml_fsrc, d->ml_fdst);
+		}
+	} while (cont);
+
+	dstfh = dos_create(ADDR(pdst_file), attr & ~FA_RDONLY);
+	if (!(ret = dos_error()))
+		return ret;
+	do
+	{
+		amntwr = Fwrite(dstfh, amntrd, d->g_xbuf);
+		if ((ret = dos_error()) && amntrd != amntwr)
+		{
+			/* disk full        */
+			fun_alert(1, STDISKFULL, NULL);
+			dos_close(dstfh);
+			dos_close(srcfh);
+			d_dofdel(ADDR(pdst_file));
+			return FALSE;
+		}
+		if (more && ret)
+		{
+			amntrd = Fread(srcfh, d->g_xlen, d->g_xbuf);
+			ret = dos_error();
+			if (d->g_xlen != amntrd)
+			{
+				dos_close(srcfh);
+				more = FALSE;
+			}
+		} else
+		{
+			break;
+		}
+	} while (ret);
+	dos_set(dstfh, time, date);
+	ret = dos_error();
+	dos_close(dstfh);
+	return ret;
+#else
 	register THEDSK *d;
 	int16_t srcfh, dstfh;
 	int16_t amntrd, amntwr;
@@ -387,6 +501,7 @@ PP(int attr;)
 	}
 
 	return more;
+#endif
 }
 
 
@@ -682,10 +797,16 @@ PP(uint32_t *psize;)
 		}
 		break;
 	case OP_COPY:
+#if TOSVERSION >= 0x102
+		d->g_xlen = dos_avail();
+		d->g_xlen -= 0x0200;
+		d->g_xbuf = dos_alloc(d->g_xlen);
+#else
 		lavail = dos_avail();
 		d->g_xlen = (lavail > 0x0000fff0L) ? 0xfff0 : LLOWD(lavail);
 		d->g_xlen -= 0x0200;
 		d->g_xbuf = dos_alloc(LW(d->g_xlen));
+#endif
 
 		if ((d->ml_dlpr = d->g_ccopypref))
 		{
