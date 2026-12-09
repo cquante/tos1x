@@ -103,15 +103,15 @@ VARS_OBJS=$(VARS_$(TOSVERSION)_OBJS)
 # Source directories.
 # TOS 1.00 and 1.02 differ too much from the later versions; they are
 # built from their own directories (bios100, bdos100, vdi100, aes100,
-# desk100, glue100). 1.02 additionally uses vdi102 and aes102, which
-# were derived from the 1.04 sources (see NOTES-102.md).
+# desk100, glue100). 1.02 additionally uses vdi/ (shared with 1.04+) and
+# aes102, which was derived from the 1.04 sources (see NOTES-102.md).
 #
 BIOSDIR_100=bios100
 BIOSDIR_102=bios100
 BDOSDIR_100=bdos100
 BDOSDIR_102=bdos100
 VDIDIR_100=vdi100
-VDIDIR_102=vdi102
+VDIDIR_102=vdi
 AESDIR_100=aes100
 AESDIR_102=aes100 aes102
 AESLIBDIR_100=aes100

@@ -123,6 +123,9 @@ VOID v_opnwk(NOTHING)
 	 * cursor and alpha cursor are initially hidden. Timing vectors
 	 * are also initialized.
 	 */
+#if TOSVERSION == 0x102
+	LV(HIDE_CNT) = 1;					/* mouse cursor initially hidden */
+#endif
 	LV(GCURX) = LV(DEV_TAB)[0] / 2;
 	LV(GCURY) = LV(DEV_TAB)[1] / 2;
 	INIT_G();

@@ -137,9 +137,12 @@ They are therefore built from their own directories:
 
 - bios100, bdos100, vdi100, aes100, desk100, glue100:
   sources of 1.00, with the changes for 1.02 under `#if TOSVERSION`.
-- vdi102, aes102:
-  the VDI and parts of the AES of 1.02 are much closer to 1.04;
-  these directories were derived from the 1.04 sources.
+- vdi:
+  the VDI of 1.02 is much closer to 1.04; it is built from vdi/
+  (1.02 changes under `#if TOSVERSION`, see vdi/README.102).
+- aes102:
+  most of the AES of 1.02 is close to 1.04; this directory was derived
+  from the 1.04 sources.
 - common/vars100.S: RAM layout of 1.00 and 1.02.
 
 The directories used for each version are selected in config.mak.

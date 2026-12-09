@@ -1,4 +1,5 @@
-This directory (vdi102, formerly vdi104 on the tos102 branch) is a copy of the VDI sources of the TOS 1.04 tree (master),
+TOS 1.02 (vdi104/vdi102 on the tos102 branch, now merged into vdi/):
+The VDI of 1.02 was rebuilt from the VDI sources of the TOS 1.04 tree,
 used to build TOS 1.02, whose VDI (with the new blitter support) is much
 closer to 1.04 than to 1.00. Changes for 1.02:
 
@@ -8,4 +9,5 @@ closer to 1.04 than to 1.00. Changes for 1.02:
 - link order is given in glue100/biosvdi.mak (BIOSVDI_102_OBJS),
   reconstructed from the 1.02de ROM
 
-1.02 builds binary exact now; merging vdi102/ with vdi/ (1.04+) is still open.
+The 1.02 changes are under "#if TOSVERSION"; allgem.S and mouse.S
+include allgem0.S/mouse0.S (1.00/1.02) or allgem4.S/mouse4.S (1.04+).

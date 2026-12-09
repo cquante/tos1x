@@ -96,8 +96,12 @@ EXTRA_DIST1:=\
 	\
 	system08.fnt system09.fnt system10.fnt system20.fnt \
 	\
+	allgem0.S allgem4.S mouse0.S mouse4.S README.102 \
 	${empty}
 
 EXTRA_DIST2:=\
 	GNUmakefile \
 	${empty}
+
+# TOS 1.02 uses the same modules (link order: glue100/biosvdi.mak)
+VDI_102_OBJS=${VDI_104_OBJS}

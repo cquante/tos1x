@@ -406,11 +406,19 @@ blt_0_loop:
 	add.w	a2,a0			/* a0 -> new SRC plane */
 	add.w	a3,a1			/* a1 -> new DST plane */
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d6
+blt_0_sync:
+	bset	d6,(a5)		; restart blt
+	nop
+	bne	blt_0_sync
+#else
 blt_0_sync:
 
 	tas	(a5)			/* attempt to restart blt */
 	nop				/* this is executed prior to restart */
 	bmi	blt_0_sync		/* quit if blt had finished */
+#endif
 
 blt_0_multi:
 
@@ -454,6 +462,10 @@ blt_0_count:
 
 blast_1:
 
+#if TOSVERSION < 0x104
+	swap	d5			/* d5[15:00] <- 7, bit # for restarting the blt */
+	move.w	#7,d5
+#endif
 	move.w	P_NXLN(a6),d0
 
 	move.w	P_INDX(a6),d1		/* calculate initial index value. */
@@ -474,6 +486,9 @@ blast_1:
 
 blt_1_loop:
 
+#if TOSVERSION < 0x104
+	swap	d5
+#endif
 	move.l	a0,B_S_ADDR(a5)		/* load blt with SRC addr */
 	move.l	a1,B_D_ADDR(a5)		/* load blt with DST addr */
 
@@ -510,8 +525,13 @@ blt_1_next:
 blt_1_sync:
 
 	nop				/* allow for interrupts to break through */
+#if TOSVERSION < 0x104
+	bset	d5,(a5)			/* restart the BLASTER */
+	bne	blt_1_sync
+#else
 	tas	(a5)			/* restart the BLASTER */
 	bmi	blt_1_sync
+#endif
 
 blt_1_enter:
 
@@ -529,6 +549,9 @@ blt_1_enter:
 
 blt_1_start:
 
+#if TOSVERSION < 0x104
+	swap	d5
+#endif
 	dbra	d5,blt_1_loop
 
 #if P68030

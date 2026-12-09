@@ -150,11 +150,19 @@ vl_loop:
 	move.w	d2,(a5)			; load the SKEW register and fly
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d1
+vl_sync:
+	bset	d1,(a5)		; restart blt
+	nop
+	bne	vl_sync
+#else
 vl_sync:
 
 	tas	(a5)
 	nop
 	bmi	vl_sync
+#endif
 
 vl_cont:
 

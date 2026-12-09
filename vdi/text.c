@@ -122,7 +122,7 @@ VOID d_gtext(NOTHING)
 #if (TOSVERSION < 0x106) & BINEXACT
 			fnt_ptr->font_id == 1 &&
 #endif
-#if BINEXACT
+#if BINEXACT & (TOSVERSION >= 0x104)
 			/*
 			 * strange cast; without it produces
 			 *  clr.w d0
@@ -177,6 +177,9 @@ VOID d_gtext(NOTHING)
 				NPTSOUT = 0;
 			}
 			delh = width - (olin << 1);	/* jde 29aug85      */
+#if TOSVERSION == 0x102
+			break;
+#endif
 #ifndef __ALCYON__
 			break;
 		default:
@@ -1008,6 +1011,17 @@ VOID dqt_extent(NOTHING)
 		break;
 
 	case 2700:
+#if TOSVERSION == 0x102
+		/* BUG: width and height mixed up */
+		*pointer++ = 0;
+		*pointer++ = height;
+		*pointer++ = 0;
+		*pointer++ = 0;
+		*pointer++ = height;
+		*pointer++ = 0;
+		*pointer++ = width;
+		*pointer = height;
+#else
 		*pointer++ = 0;
 		*pointer++ = width;
 		*pointer++ = 0;
@@ -1016,6 +1030,7 @@ VOID dqt_extent(NOTHING)
 		*pointer++ = 0;
 		*pointer++ = height;
 		*pointer = width;
+#endif
 		break;
 	}
 	FLIP_Y = 1;

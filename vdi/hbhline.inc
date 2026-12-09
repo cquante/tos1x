@@ -102,11 +102,19 @@ hl_loop:
 	move.w	d4,(a5)			; start the BLASTER
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d5
+hl_sync:
+	bset	d5,(a5)		; restart blt
+	nop
+	bne	hl_sync
+#else
 hl_sync:
 
 	tas	(a5)
 	nop
 	bmi	hl_sync
+#endif
 
 hl_cont:
 

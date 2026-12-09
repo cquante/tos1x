@@ -39,19 +39,22 @@ single: tosvars.o $(VARS_OBJS) vdiext.o $(VDI_OBJS) ${MAKEFILE}
 #
 text_306_sed=$(SED) -e 's/add.l \#4,(sp)/dc.w 22679/' $*.s > $*.1; mv $*.1 $*.s
 
+# 1.02: text.c is compiled without optimizer, like in 1.00
+ifneq ($(TOSVERSION),102)
 text.o: text.c
 	$(AM_V_CC)$(CC) $(CFLAGS) $(CPPFLAGS) -c -S -o $*.s $<
 	$(AM_V_at)$(text_$(TOSVERSION)_sed)
 	$(AM_V_at)$(BIN)optimize -q $*.s
 	$(AM_V_at)$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $*.s
 	$(AM_V_at)$(RM) $*.s
+endif
 
 endif
 
 tosvars.o: $(top_srcdir)/common/tosvars.S $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(CPPFLAGS) -c -o $@ $<
 
-vars.o: $(top_srcdir)/common/vars.S $(top_srcdir)/common/config.h
+vars.o: $(top_srcdir)/common/$(if $(filter 100 102,$(TOSVERSION)),vars100.S,vars.S) $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 vdiext.o: vdiext.S $(top_srcdir)/common/sections.inc
@@ -74,3 +77,6 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak
+
+allgem.o: allgem.S allgem0.S allgem4.S
+mouse.o: mouse.S mouse0.S mouse4.S
