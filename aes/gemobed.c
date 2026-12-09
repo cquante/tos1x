@@ -140,8 +140,13 @@ PP(GRECT *pt;)
 	/* account for outline or shadow */
 	if (LWGET(OB_STATE(ROOT)) & (OUTLINED /* | SHADOWED */))
 	{
+#if TOSVERSION >= 0x102
+		xd -= (xd >= 3) ? 3 : xd;		/* don't go off the screen */
+		yd -= (yd >= 3) ? 3 : yd;
+#else
 		xd -= 3;
 		yd -= 3;
+#endif
 		wd += 6;
 		hd += 6;
 	}

@@ -395,7 +395,9 @@ PP(int16_t showit;)
 		LWSET(OB_HEIGHT(gl_dabox), h);
 		gsx_sclip(&gl_rzero);
 		ob_draw(tree, THEBAR, MAX_DEPTH);
+#if TOSVERSION >= 0x104
 		gsx_fattr(FALSE, MD_REPLACE, BLACK);	/* not xor mode! */
+#endif
 		gsx_fcline(0, gl_hbox - 1, gl_width - 1, gl_hbox - 1);
 	} else
 	{
@@ -414,7 +416,9 @@ PP(int16_t showit;)
 #else
 	post_button(ctl_pd, 0, 1);
 #endif
+#if TOSVERSION >= 0x104
 	dsptch();
+#endif
 }
 
 
@@ -429,7 +433,7 @@ VOID mn_clsda(NOTHING)
 	register int16_t i;
 
 	for (i = 0; i < gl_dacnt; i++)
-#if BINEXACT /* sigh */
+#if BINEXACT & (TOSVERSION != 0x102) /* sigh */
 		ap_sendmsg(appl_msg, AC_CLOSE, desk_pid[i], i, 0, 0, 0L);
 #else
 		ap_sendmsg(appl_msg, AC_CLOSE, desk_pid[i], i, 0, 0, 0, 0);
