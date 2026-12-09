@@ -19,6 +19,93 @@ path = sys.argv[1]
 origtext = open(path).read()
 orig = origtext.split('\n')
 
+# The older optimizer merged runs of word pushes pairwise from the first
+# one (the newer one prefers other pairs):
+#   move 4(R11),-(sp); move 2(R11),-(sp); move (R11),-(sp)
+#   -> move.l 2(R11),-(sp); move (R11),-(sp)
+# Do that here, before running the newer one.
+def wpush(l):
+    m = re.match(r'^(move (\S+)|clr),-\(sp\)$', l) or re.match(r'^(clr) -\(sp\)$', l)
+    if not m:
+        return None
+    if m.group(1) == 'clr':
+        # clr is only merged with another clr
+        return ('z', 0)
+    op = m.group(2)
+    c = re.match(r'^#(-?[0-9]+)$', op)
+    if c:
+        return ('c', int(c.group(1)) & 0xffff)
+    a = re.match(r'^(-?[0-9]*)\((R[0-9]+)\)$', op)
+    if a:
+        return ('m', int(a.group(1) or 0), a.group(2))
+    return None
+
+def merge(a, b):
+    if a[0] == 'z' and b[0] == 'z':
+        return 'clr.l -(sp)'
+    if a[0] == 'c' and b[0] == 'c':
+        v = (b[1] << 16) | a[1]
+        return 'clr.l -(sp)' if v == 0 else 'move.l #%d,-(sp)' % (v - (1 << 32) if v & 0x80000000 else v)
+    if a[0] == 'm' and b[0] == 'm' and a[2] == b[2] and a[1] == b[1] + 2:
+        return 'move.l %s(%s),-(sp)' % (b[1] if b[1] else '', b[2])
+    return None
+
+def wslot(l):
+    m = re.match(r'^move (\S+),\(sp\)$', l) or re.match(r'^(clr) \(sp\)$', l)
+    if not m:
+        return None
+    if m.group(1) == 'clr':
+        return ('z', 0)
+    a = re.match(r'^(-?[0-9]*)\((R[0-9]+)\)$', m.group(1))
+    if a:
+        return ('m', int(a.group(1) or 0), a.group(2))
+    return None   # constants in the slot were not merged
+
+def cleanup_line(k):
+    # index of the stack correction after the next call
+    while k < len(orig) and not orig[k].startswith('jsr '):
+        k += 1
+    k += 1
+    if k < len(orig) and re.match(r'^(addq|adda)\.l #[0-9]+,sp$', orig[k]):
+        return k
+    return None
+
+pre = []
+adjust = {}
+k = 0
+while k < len(orig):
+    a = wslot(orig[k])
+    if a and k + 1 < len(orig):
+        # merge the (sp) slot with the first push; the stack correction grows by 2
+        b = wpush(orig[k + 1])
+        m = merge(a, b) if b else None
+        c = cleanup_line(k + 2) if m else None
+        if m and c is not None:
+            n = int(re.search(r'#([0-9]+)', orig[c]).group(1)) + adjust.get(c, 0) + 2
+            if not orig[c].startswith('addq') or n <= 8:
+                adjust[c] = adjust.get(c, 0) + 2
+                pre.append(m)
+                k += 2
+                continue
+    if k in adjust:
+        l = orig[k]
+        n = int(re.search(r'#([0-9]+)', l).group(1)) + adjust[k]
+        pre.append('%s #%d,sp' % ('addq.l' if l.startswith('addq') else 'adda.l', n))
+        k += 1
+        continue
+    a = wpush(orig[k])
+    if a and k + 1 < len(orig):
+        b = wpush(orig[k + 1])
+        m = merge(a, b) if b else None
+        if m:
+            pre.append(m)
+            k += 2
+            continue
+    pre.append(orig[k])
+    k += 1
+orig = pre
+origtext = '\n'.join(orig)
+
 # hide the patterns for pea
 peapat = re.compile(r'^(add|sub)\.l #(-?[0-9]+),\(sp\)$')
 hidden = [peapat.sub(r'\1.l #\2,(R15)', l) for l in orig]

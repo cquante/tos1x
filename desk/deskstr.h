@@ -6,6 +6,9 @@
 #define S_FMTERR    "[3][Erreur durant formatage|ou copie - le disque d'arriv\202e|est peut etre endommag\202.][ OK ]"
 #define S_NOTSAME   "[3][Le disque source n'est pas du|m\210me type que le disque|d'arriv\202e.][ OK ]"
 #define S_FREESPACE "[1][Ce disque a %L octets|disponibles.][ OK ]"
+/* 1.02 only, in 1.04 part of the resource */
+#define S_SAVETOP   "[1][ |Sauvegarde du bureau ?][Confirmer|Annuler]"
+#define S_PRINTTOP  "[1][ |Impression de l'ecran ?][Confirmer|Annuler]"
 #endif
 
 #if (OS_COUNTRY == CTRY_DE) | (OS_COUNTRY == CTRY_SG)
@@ -16,6 +19,9 @@
 #define S_FMTERR    "[3][Fehler beim Formatieren|oder Kopieren! Zieldisk k\224nnte|defekt sein.][ OK ]"
 #define S_NOTSAME   "[3][Disketten haben nicht das|gleiche Format!][ OK ]"
 #define S_FREESPACE "[1][Disk hat %L Bytes|freien Speicherplatz.][ OK ]"
+/* 1.02 only, in 1.04 part of the resource */
+#define S_SAVETOP   "[1][ |Arbeit sichern ?][ OK |Abbruch]"
+#define S_PRINTTOP  "[1][ |Hardcopy des Bildschirms ?][ OK |Abbruch]"
 #endif
 
 #if (OS_COUNTRY == CTRY_US) | (OS_COUNTRY == CTRY_UK)
@@ -26,6 +32,9 @@
 #define S_FMTERR    "[3][An error has occurred during|format or copy. Target disk|may be unusable.][ OK ]"
 #define S_NOTSAME   "[3][The source disk is not|the same type as the|destination disk.][ OK ]"
 #define S_FREESPACE "[1][This disk has %L bytes|available to user.][ OK ]"
+/* 1.02 only, in 1.04 part of the resource */
+#define S_SAVETOP   "[1][ |Save desktop ?][ OK |Cancel]"
+#define S_PRINTTOP  "[1][ |Print screen display ?][ OK |Cancel]"
 #endif
 
 #if (OS_COUNTRY == CTRY_DK)
@@ -46,4 +55,11 @@
 #define S_FMTERR    "[3][Virhe alustettaessa tai|kopioidessa. Levy saattaa olla|viallinen.  ][ OK ]"
 #define S_NOTSAME   "[3][Levykkeet ovat|erityyppisi\204.             ][ OK ]"
 #define S_FREESPACE "[1][Levyll\204 k\204ytett\204vissa|%L tavua.        ][ OK ]"
+#endif
+
+#if (OS_COUNTRY == CTRY_SE)
+/* FIXME: other strings */
+/* 1.02 only, in 1.04 part of the resource */
+#define S_SAVETOP   "[1][Ska DESKTOP sparas?][ OK |AVBRYT]"
+#define S_PRINTTOP  "[1][Utskrift av bildsk\204rmen ?][ OK |AVBRYT]"
 #endif

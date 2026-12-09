@@ -52,7 +52,11 @@
 /*
  * We can use the same header file for all languages.
  */
+#if TOSVERSION == 0x102
+#include "../desk/rsc/102/deskus.h"
+#else
 #include "../desk/rsc/100/deskus.h"
+#endif
 
 /*
  * icons, supposed to be in the resource file,

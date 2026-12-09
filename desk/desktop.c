@@ -15,6 +15,9 @@
 
 
 #include "desktop.h"
+#if TOSVERSION == 0x102
+#include "deskstr.h"
+#endif
 #include "taddr.h"
 
 THEDSK *thedesk;
@@ -366,10 +369,15 @@ PP(int16_t item;)
 	register BOOLEAN rebld;
 	register int16_t curr;
 	register int unused1;
+#if TOSVERSION != 0x102
 	register int unused2;
+#endif
 	int16_t x, y, w, h;
 	FNODE *pf;
 	BOOLEAN isapp;
+#if TOSVERSION == 0x102
+	int unused2;
+#endif
 	register THEDSK *d;
 	
 #if !BINEXACT
@@ -423,6 +431,9 @@ PP(int16_t item;)
 #if TOSVERSION >= 0x104
 		if (fun_alert(1, SAVETOP, NULL) == 1)
 #endif
+#if TOSVERSION == 0x102
+		if (form_alert(1, S_SAVETOP) == 1)
+#endif
 		{
 			desk_wait(TRUE);
 			cnx_put();
@@ -433,6 +444,9 @@ PP(int16_t item;)
 	case PRINTITEM:
 #if TOSVERSION >= 0x104
 		if (fun_alert(1, PRINTTOP, NULL) == 1)
+#endif
+#if TOSVERSION == 0x102
+		if (form_alert(1, S_PRINTTOP) == 1)
 #endif
 		{
 			desk_wait(TRUE);
@@ -445,6 +459,15 @@ PP(int16_t item;)
 		Blitmode(d->s_bitblt ? 0 : 1);
 		d->s_bitblt = !d->s_bitblt;
 		menu_icheck(d->g_atree[ADMENU], BITBLT, d->s_bitblt);
+#else
+#if TOSVERSION == 0x102
+		break;
+	case BITBLT:
+		/* 1.02 uses the double click speed field for the blitter flag */
+		Blitmode(d->g_cdclkpref ? 0 : 1);
+		d->g_cdclkpref = !d->g_cdclkpref;
+		menu_icheck(d->g_atree[ADMENU], BITBLT, d->g_cdclkpref);
+#endif
 		/* BUG: not checked whether call enabled blitter */
 		/* BUG: BITBLT item not disabled if blitter not present */
 		break;
