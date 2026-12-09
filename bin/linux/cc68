@@ -23,6 +23,7 @@ database=
 bssbase=
 optimize=false
 oldoptimize=false
+oldoptflags=
 
 while test "$1" != ""
 do
@@ -40,6 +41,7 @@ do
 	-fomit-frame-pointer) ;;
 	--optimize) optimize=true ;;
 	--optimize-102) optimize=true; oldoptimize=true ;;
+	--optimize-102-pea) optimize=true; oldoptimize=true; oldoptflags="-p -c" ;;
 	-fomit-frame-pointer) ;;
 	-fno-common) ;;
 	-faes) aeshack=true ;;
@@ -105,8 +107,8 @@ if $compile; then
 					if $optimize; then
 						if $oldoptimize; then
 							# emulate the older optimizer used for parts of TOS 1.02
-							test "$V" = 1 && echo "${BIN}optimize102 ${base}.s"
-							if ! ${BIN}optimize102 ${base}.s; then
+							test "$V" = 1 && echo "${BIN}optimize102 $oldoptflags ${base}.s"
+							if ! ${BIN}optimize102 $oldoptflags ${base}.s; then
 								status=1
 							fi
 						else

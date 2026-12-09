@@ -124,7 +124,11 @@ PP(register int32_t aparm;)
 #endif
 		)
 	{								/* changed */
+#if TOSVERSION >= 0x102
+		e->e_return = HW(button);
+#else
 		e->e_return = 1;
+#endif
 		zombie(e);					/* 'nuff said       */
 	} else
 	{

@@ -41,6 +41,16 @@
 #include "gemlib.h"
 #include "gsxdefs.h"
 
+/* Alcyon: two word args as one long; 1.02 still passed them as two words */
+#ifdef __ALCYON__
+#if TOSVERSION != 0x102
+#define NCODE_LONG 1
+#endif
+#endif
+#ifndef NCODE_LONG
+#define NCODE_LONG 0
+#endif
+
 
 #define TCHNG 0
 #define BCHNG 1
@@ -243,14 +253,14 @@ PP(int16_t scale;)
 			{
 				/* disconnect the cursor from VDI until the playing is done */
 				i_lptr1(justretf, 0x0);
-#ifdef __ALCYON__
+#if NCODE_LONG
 				gsx_ncode(CUR_VECX, 0L); /* sigh */
 #else
 				gsx_ncode(CUR_VECX, 0, 0);
 #endif
 				m_lptr2(&drwaddr);
 				i_lptr1(justretf, 0x0);	/* not interrupt of mouse movement */
-#ifdef __ALCYON__
+#if NCODE_LONG
 				gsx_ncode(MOT_VECX, 0L); /* sigh */
 #else
 				gsx_ncode(MOT_VECX, 0, 0);
@@ -282,7 +292,7 @@ PP(int16_t scale;)
 	if (gl_play)						/* connect back the mouse */
 	{
 		i_lptr1(drwaddr);
-#ifdef __ALCYON__
+#if NCODE_LONG
 		gsx_ncode(CUR_VECX, 0L); /* sigh */
 		i_lptr1(gl_store, 0x0);
 		gsx_ncode(MOT_VECX, 0L); /* sigh */
@@ -312,6 +322,10 @@ PP(register intptr_t pbuff;)
 PP(register int16_t length;)
 {
 	register int16_t i;
+#if TOSVERSION >= 0x102
+	register intptr_t code;
+	FCODE trash;
+#else
 #if (OS_COUNTRY == CTRY_US) | (OS_COUNTRY == CTRY_UK)
 	/* US version had even more buggy code */
 	register short code;
@@ -324,6 +338,7 @@ PP(register int16_t length;)
 /* avoid warning */
 #undef CCAST
 #define CCAST (intptr_t)
+#endif
 #endif
 
 	/* start recording in forker()       */
@@ -348,6 +363,25 @@ PP(register int16_t length;)
 	gl_rbuf = 0;
 	sti();
 	/* convert to machine independent recording */
+#if TOSVERSION >= 0x102
+	for (i = 0; i < length; i++)
+	{
+		code = 0x0L;
+		trash = (FCODE) LLGET(pbuff);
+		if (trash == tchange)
+		{
+			code = TCHNG;				/*    int16_t is changed to int32_t   */
+		}
+		if (trash == mchange)
+			code = MCHNG;
+		if (trash == kchange)
+			code = KCHNG;
+		if (trash == bchange)
+			code = BCHNG;
+		LLSET(pbuff, code);
+		pbuff += sizeof(FPD);
+	}
+#else
 	for (i = 0; i < length; i++)
 	{
 		code = LWGET(pbuff); /* BUG: comparing only word */
@@ -367,5 +401,6 @@ PP(register int16_t length;)
 		LWSET(pbuff, code); /* BUG: see above */
 		pbuff += sizeof(FPD);
 	}
+#endif
 	return length;
 }

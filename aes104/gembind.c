@@ -551,6 +551,9 @@ PP(register VOIDPTR *addr_in;)
 		asm("movea.l    14(a6),a0");
 		asm("move.w     (a0),-(a7)");
 		asm("jsr        _fm_dial");
+#if TOSVERSION < 0x104
+		asm("move.w     d0,d6");
+#endif
 		asm("bra        L9996")
 #else
 		fm_dial(FM_TYPE, (GRECT *)&FM_IX, (GRECT *)&FM_X);
@@ -742,6 +745,7 @@ PP(register VOIDPTR *addr_in;)
 		break;
 #endif
 	case GRAF_MOUSE:
+#if TOSVERSION >= 0x104
 		if (maddr)
 		{
 			ctlmouse(FALSE);
@@ -751,6 +755,7 @@ PP(register VOIDPTR *addr_in;)
 			maddr = (VOIDPTR)1;
 #endif
 		}
+#endif
 #if ASM_HACKS
 		asm("movea.l    14(a6),a0");
 		asm("cmpi.w     #255,(a0)");
@@ -784,10 +789,12 @@ PP(register VOIDPTR *addr_in;)
 		asm("move.l     -12(a6),(a7)");
 		asm("jsr        _gsx_mfset");
 		asm("L9834:");
+#if TOSVERSION >= 0x104
 		asm("tst.b      _maddr");
 		asm("beq        L9999");
 		asm("move.w     #1,(a7)");
 		asm("jsr        _ctlmouse");
+#endif
 		asm("bra        L9999");
 #else
 		/* gr_mouse */
@@ -857,11 +864,18 @@ PP(register VOIDPTR *addr_in;)
 	/* File Selector Manager */
 #if TOSVERSION < 0x104
 	case FSEL_INPUT:
-		/* ret = BUG: no return value */
-		fs_input(FS_IPATH, FS_ISEL, &FS_BUTTON);
 #if ASM_HACKS
+		asm("move.l     18(a6),(a7)");
+		asm("addq.l     #2,(a7)");
+		asm("movea.l    22(a6),a0");
+		asm("move.l     4(a0),-(a7)");
+		asm("move.l     (a0),-(a7)");
+		asm("jsr        _fs_input");
+		/* ret = BUG: no return value */
 		asm("bra        L9995");
 #else
+		/* ret = BUG: no return value */
+		fs_input(FS_IPATH, FS_ISEL, &FS_BUTTON);
 		break;
 #endif
 #else
@@ -1158,10 +1172,11 @@ PP(register VOIDPTR *addr_in;)
 #if ASM_HACKS
 		asm("Ldefault:");
 		asm("move.l     #1,-(a7)");
-		asm("move.w     #0,-(a7)");
 #if TOSVERSION < 0x104
-		asm("move.w     #27,-(a7)"); /* ALRTNOFUNC */
+		/* merged by the optimizer: move.w #0 + move.w #27 (ALRTNOFUNC) */
+		asm("move.l     #$1b0000,-(a7)");
 #else
+		asm("move.w     #0,-(a7)");
 		asm("move.w     _no_aes,-(a7)");
 #endif
 		asm("jsr        _fm_show");

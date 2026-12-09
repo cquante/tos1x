@@ -511,7 +511,7 @@ PP(register int16_t ry1;)
 	{
 		intin[0] = 1;					/* do a mouse sample mode */
 		intin[1] = 2;
-#if BINEXACT
+#if BINEXACT & (TOSVERSION != 0x102)
 		gsx_ncode(SET_INPUT_MODE, 0x00000002L); /* sigh */
 #else
 		gsx_ncode(SET_INPUT_MODE, 0, 2);
@@ -519,7 +519,7 @@ PP(register int16_t ry1;)
 		drawrat(rx1, ry1);
 		ptsin[0] = rx1;
 		ptsin[1] = ry1;
-#if BINEXACT
+#if BINEXACT & (TOSVERSION != 0x102)
 		gsx_ncode(LOCATOR_INPUT, 0x00010000L); /* sigh */
 #else
 		gsx_ncode(LOCATOR_INPUT, 1, 0);

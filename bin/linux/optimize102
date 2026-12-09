@@ -15,7 +15,18 @@ usage: optimize102 file.s
 """
 import sys, os, re, subprocess, difflib
 
-path = sys.argv[1]
+allow_pea = False
+keep_clr = False
+args = sys.argv[1:]
+while args and args[0].startswith('-'):
+    if args[0] == '-p':
+        # the variant used for gembind: with pea
+        allow_pea = True
+    elif args[0] == '-c':
+        # keep "clr R0" before a word move to R0
+        keep_clr = True
+    args = args[1:]
+path = args[0]
 origtext = open(path).read()
 orig = origtext.split('\n')
 
@@ -108,7 +119,9 @@ origtext = '\n'.join(orig)
 
 # hide the patterns for pea
 peapat = re.compile(r'^(add|sub)\.l #(-?[0-9]+),\(sp\)$')
-hidden = [peapat.sub(r'\1.l #\2,(R15)', l) for l in orig]
+hidden = orig if allow_pea else [peapat.sub(r'\1.l #\2,(R15)', l) for l in orig]
+if keep_clr:
+    hidden = [('clr.w ' + l[4:]) if re.match(r'^clr R[0-9]+$', l) else l for l in hidden]
 open(path, 'w').write('\n'.join(hidden))
 optimize = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'optimize')
 if subprocess.call([optimize, '-q', path]) != 0:

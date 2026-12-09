@@ -762,6 +762,7 @@ tr_1:	move.w	d1,_DOS_ERR		; copy error condition to global var.
 	jmp	(a0)
 
 
+#if TOSVERSION >= 0x104
 /*
  *	do_cdir(WORD drive, char *path)
  */
@@ -776,6 +777,7 @@ _do_cdir:
 	jsr	jtrap
 	add	#10,sp
 	rts
+#endif
 
 
 

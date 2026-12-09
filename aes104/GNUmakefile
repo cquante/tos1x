@@ -26,7 +26,7 @@ ifeq ($(TOSVERSION),102)
 # Only gembind (and maybe gemoblib) got the full optimizer.
 # Found by tools/rev/objscore.py
 RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_2}
-gembind_OPTIMIZE=1
+gembind_OPTIMIZE=3
 gemoblib_OPTIMIZE=1
 endif
 -include $(top_srcdir)/common/sections.mak
