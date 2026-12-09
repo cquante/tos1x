@@ -84,7 +84,7 @@ fi
 
 if $aeshack; then
 	CFLAGS="${CFLAGS} -A"
-	ASFLAGS="${ASFLAGS} -A${BIN}lineftab.txt"
+	ASFLAGS="${ASFLAGS} -A${LINEFTAB:-${BIN}lineftab.txt}"
 fi
 
 status=1

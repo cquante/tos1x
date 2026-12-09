@@ -1,0 +1,8 @@
+This directory is a copy of the AES sources of the TOS 1.04 tree (master),
+used to build TOS 1.02. The AES of 1.02 already has most of the assembler
+rewrites of 1.04 (apgrlib, apgsxif, gemgrlib, gemgsxif, jdos, trap14, ...).
+
+Line-F: 1.02 has its own dispatch table (658 entries), extracted from the
+annotated listing listings/tos102de.s into
+  bin/linux/lineftab102.txt   (used by the assembler, via LINEFTAB)
+  aes104/linef102.inc         (the table itself, included by linefhdl.S)

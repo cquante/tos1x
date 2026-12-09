@@ -3,7 +3,7 @@ top_srcdir=.
 include GNUmakefile.cmn
 include Makefile.sil
 
-SUBDIRS = common tools bios $(VDIDIR) bdos aes desk system glue
+SUBDIRS = common tools bios $(VDIDIR) bdos $(AESDIR) desk system glue
 
 EXTRA_DIST1 = \
 	Makefile \

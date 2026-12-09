@@ -33,7 +33,7 @@ include SRCFILES
 
 STARTUP = startup.o
 
-OBJS = $(STARTUP) vars.o tosvars.o ../bios/bios.a ../bdos/bdos.a ../$(VDIDIR)/vdi.a ../aes/aes.a ../desk/desk.a
+OBJS = $(STARTUP) vars.o tosvars.o ../bios/bios.a ../bdos/bdos.a ../$(VDIDIR)/vdi.a ../$(AESDIR)/aes.a ../desk/desk.a
 
 
 BIOSLINK_OBJS := $(BIOSVDI_OBJS),tosrsc$(COUNTRY).o
@@ -74,9 +74,9 @@ tos1.mak:
 	$(AM_V_GEN)$(BC) -q < tos1.2 > $@
 	$(AM_V_at)$(RM) tos1.i tos1.1 tos1.2
 
-tos.rel: $(STARTUP) $(OBJS) tosrsc$(COUNTRY).o ../$(VDIDIR)/vdivar.o ../aes/gembase.o sbss.o ebss.o
+tos.rel: $(STARTUP) $(OBJS) tosrsc$(COUNTRY).o ../$(VDIDIR)/vdivar.o ../$(AESDIR)/gembase.o sbss.o ebss.o
 	$(AM_V_at)$(CP) ../$(VDIDIR)/cbssdefs.o .
-	$(AM_V_at)$(CP) ../aes/gembase.o .
+	$(AM_V_at)$(CP) ../$(AESDIR)/gembase.o .
 	$(AM_V_LD)$(LINK68) '[abs,relocs=td,text[$(rombase)],bss[0]]' tosrel.tmp=vars.o,tosvars.o,$(LINK_OBJS) > $@
 	$(AM_V_at)$(RM) tosrel.tmp
 
@@ -89,7 +89,7 @@ CCLIBS := `$(CC) -print-file-name=libgcc.a`
 LDFLAGS := -nostdlib -nostartfiles -Wl,--script=../common/rom.ld,--entry=_os_entry,-Ttext=0x$(rombase),-Tbss=0 -Wl,-Map,tos.map
 
 tos.img: $(STARTUP) $(LIBS) tosrsc$(COUNTRY).o vars.o tosvars.o ebss.o
-	$(AM_V_LD)$(LD) $(LDFLAGS) -o $@ $(STARTUP) vars.o tosvars.o ../bios/bios.a ../$(VDIDIR)/vdi.a ../bdos/bdos.a ../$(VDIDIR)/vdi.a ../bios/bios.a ../aes/aes.a ../desk/desk.a tosrsc$(COUNTRY).o $(CCLIBS)
+	$(AM_V_LD)$(LD) $(LDFLAGS) -o $@ $(STARTUP) vars.o tosvars.o ../bios/bios.a ../$(VDIDIR)/vdi.a ../bdos/bdos.a ../$(VDIDIR)/vdi.a ../bios/bios.a ../$(AESDIR)/aes.a ../desk/desk.a tosrsc$(COUNTRY).o $(CCLIBS)
 
 $(IMG): tos.img $(MKROM)
 	$(MKROM) pad $(ROMSIZE) tos.img $@

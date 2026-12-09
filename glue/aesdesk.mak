@@ -4,7 +4,7 @@
 #include ../aes/SRCFILES
 #include ../desk/SRCFILES
 
-AESDESK_OBJS = \
+AESDESK_100_OBJS = \
 ../aes/gemjstrt.o,\
 ../aes/geminit.o,\
 ../aes/apgrlib.o,\
@@ -69,3 +69,70 @@ AESDESK_OBJS = \
 ../aes/ui_mupb.o\
 $(empty)
 
+
+# TOS 1.02: AES modules of 1.04 (aes104/), desktop still like 1.00
+# FIXME: order of the AES modules not yet verified
+AESDESK_102_OBJS = \
+../aes104/gemjstrt.o,\
+../aes104/geminit.o,\
+../aes104/apgrlib.o,\
+../aes104/apgsxif.o,\
+../desk/deskapp1.o,\
+../desk/deskapp3.o,\
+../desk/deskact.o,\
+../desk/deskdir.o,\
+../desk/deskif.o,\
+../desk/deskinf.o,\
+../desk/deskins.o,\
+../desk/deskfpd.o,\
+../desk/deskfun.o,\
+../desk/deskobj.o,\
+../desk/desksupp.o,\
+../desk/desksup2.o,\
+../desk/desktop.o,\
+../desk/deskwin.o,\
+../aes104/jdispa.o,\
+../aes104/jdos.o,\
+../aes104/jbind.o,\
+../aes104/gemaints.o,\
+../aes104/gemasync.o,\
+../aes104/gemcli.o,\
+../aes104/gemctrl.o,\
+../aes104/gemdisp.o,\
+../aes104/gemflag.o,\
+../aes104/geminput.o,\
+../aes104/gempd.o,\
+../aes104/gemqueue.o,\
+../aes104/gemwrect.o,\
+../aes104/gembind.o,\
+../aes104/gemaplib.o,\
+../aes104/gemevlib.o,\
+../aes104/gemfmalt.o,\
+../aes104/gemfmlib.o,\
+../aes104/gemfslib.o,\
+../aes104/gemgrlib.o,\
+../aes104/gemgsxif.o,\
+../aes104/gemmnlib.o,\
+../aes104/gemobed.o,\
+../aes104/gemoblib.o,\
+../aes104/gemrslib.o,\
+../aes104/gemsclib.o,\
+../aes104/gemshlib.o,\
+../aes104/gemwmlib.o,\
+../aes104/gsx2.o,\
+../aes104/large.o,\
+../aes104/optimize.o,\
+../aes104/function.o,\
+../aes104/gemobjop.o,\
+../aes104/ratrbp.o,\
+../aes104/romcart.o,\
+../desk/deskshow.o,\
+../desk/deskdisk.o,\
+../aes104/trap14.o,\
+../aes104/gemrom.o,\
+../aes104/gemglobe.o,\
+../desk/deskglob.o,\
+../aes104/linefhdl.o,\
+../aes104/gembase.o
+
+AESDESK_OBJS = $(AESDESK_$(TOSVERSION)_OBJS)

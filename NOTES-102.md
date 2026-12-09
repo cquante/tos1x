@@ -6,8 +6,8 @@ Branch `tos102`, based on `TOS_100`.
 
 - **BIOS, GEMDOS and VDI ($FC0000-$FD9B5C, 105308 bytes) are byte
   identical with the 1.02de ROM** (glue/tos1.img).
-- AES/desktop (glue/tos2.img) not done yet; the final padding step
-  still fails because they are too big.
+- AES/desktop (glue/tos2.img): work in progress, tos2.img does not link
+  yet (see below).
 - 94 unknown bytes at the end of the VDI bss (vars.S, FIXME).
 - TOS 1.00 (all 7 countries) still builds binary exact.
 
@@ -92,6 +92,26 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 - `vdi/gsxasm2.S`: `LV(X1,4)` instead of `LV(X1,a4)` (harmless in 1.00,
   because LV ignores the register there)
 - `bdos/osinit.S`: `xdef xbgettime` instead of `_xbgettime`
+
+## AES/desktop (work in progress)
+
+- The AES of 1.02 already has most of the assembler rewrites of 1.04
+  (apgrlib, apgsxif, gemgrlib, gemgsxif, jdos, trap14, ...); gemctrl has
+  ctlmouse. Therefore 1.02 is built from a copy of the 1.04 AES (aes104/),
+  like the VDI. Some modules are still like 1.00: gemfslib.c (already the
+  1.00 version in aes104/), geminit.c, gemqueue.c (akbin), large.S (LSTRLEN),
+  probably gemrom.c. The desktop is still the 1.00 one (desk/), but has
+  some changes (e.g. do_1alert in deskdisk.c).
+- Line-F: 1.02 has its own dispatch table with 658 entries (1.00: 638,
+  1.04: 604), extracted from the ROM; names from the annotations in
+  listings/tos102de.s (629 of 658). bin/linux/lineftab102.txt is used by the
+  assembler (cc68 takes it from $LINEFTAB), aes104/linef102.inc is the
+  table. 17 entries are second entries for the same function (names made up
+  in the listing, e.g. rc_fequal = rc_equal); they are marked "unused" for
+  now, the call sites using them must be fixed later. 29 entries are never
+  called via Line-F; their names are still unknown (dc.l 0, FIXME).
+- Undefined when linking tos2.img: LSTRLEN, akbin, ini_dlongs (1.00
+  functions, see above).
 
 ## Next steps
 

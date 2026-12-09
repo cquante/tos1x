@@ -94,6 +94,11 @@ VARS_102_OBJS=vars.o
 VDIDIR_100=vdi
 VDIDIR_102=vdi104
 VDIDIR=$(VDIDIR_$(TOSVERSION))
+
+# same for the AES (the desktop still includes headers from aes/)
+AESDIR_100=aes
+AESDIR_102=aes104
+AESDIR=$(AESDIR_$(TOSVERSION))
 VARS_100_OBJS=vars.o
 VARS_104_OBJS=vars.o
 VARS_106_OBJS=vars.o

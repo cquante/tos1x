@@ -34,6 +34,10 @@ CPPFLAGS += -A
 endif
 endif
 
+ifeq ($(TOSVERSION),102)
+export LINEFTAB := $(abspath $(top_srcdir))/bin/linux/lineftab102.txt
+endif
+
 include SRCFILES
 
 desk.a: $(DESK_OBJS) ${MAKEFILE}
