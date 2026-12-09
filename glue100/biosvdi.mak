@@ -1,7 +1,7 @@
 BIOSVDI_100_OBJS = \
 ../bios100/startup.o,\
 ../bios/blkdev.o,\
-../bios100/floppy.o,\
+../bios/floppy.o,\
 ../bios/ikbdclk.o,\
 ../bios100/chardev.o,\
 ../bios/prtblk.o,\
@@ -70,7 +70,7 @@ BIOSVDI_OBJS = ${BIOSVDI_${TOSVERSION}_OBJS}
 BIOSVDI_102_OBJS = \
 ../bios100/startup.o,\
 ../bios/blkdev.o,\
-../bios100/floppy.o,\
+../bios/floppy.o,\
 ../bios/ikbdclk.o,\
 ../bios100/chardev.o,\
 ../bios/prtblk.o,\

@@ -1,4 +1,4 @@
-BIOS_100_OBJS=startup.o blkdev.o floppy.o ikbdclk.o chardev.o gemstart.o
+BIOS_100_OBJS=startup.o chardev.o gemstart.o
 
 BIOS_OBJS=$(BIOS_$(TOSVERSION)_OBJS)
 
@@ -23,20 +23,15 @@ BIOS_INCLUDES=\
 
 BIOS_ASRCS = \
 	startup.S \
-	ikbdclk.S \
 	chardev.S \
 	chr100.S \
 	chr102.S \
-	floppy.S \
-	flop100.S \
-	flop102.S \
 	gemstart.S \
 	${empty}
 
 BIOS_CSRCS = \
 	keytbl.c \
 	sounds.c \
-	blkdev.c \
 	${empty}
 
 BIOS_SRCS = $(BIOS_HEADERS) $(BIOS_INCLUDES) $(BIOS_ASRCS) $(BIOS_CSRCS)
@@ -46,7 +41,6 @@ EXTRA_DIST1:=\
 	SRCFILES \
 	optimize.mak \
 	biosext.S \
-	prtkeys.c \
 	${empty}
 
 EXTRA_DIST2:=\

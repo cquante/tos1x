@@ -1,7 +1,30 @@
+/*
+ * floppy.S - floppy driver
+ *
+ * TOS 1.00 has a different driver (multi sector DMA reads, no skew tables),
+ * see flop100.S. From 1.02 on, this driver is used; the differences of
+ * 1.02 are under #if TOSVERSION (merged with tools/rev/vmerge.py).
+ * Note: the Alcyon preprocessor also scans excluded parts for quotes,
+ * so comments must not contain apostrophes.
+ */
+
+#include "config.h"
+
+#if TOSVERSION < 0x102
+#include "flop100.S"
+#else
+
 #include "config.h"
 #include "asmdefs.h"
 #include "tosvars.inc"
 #include "biosdefs.h"
+/* ABSW_OLDL: like ABSW for TOSVERSION >= 0x104, ABSW2 otherwise */
+#if TOSVERSION >= 0x104
+#define ABSW_OLDL(x) ABSW(x)
+#else
+#define ABSW_OLDL(x) ABSW2(x)
+#endif
+
 
 
 #if (TOSVERSION >= 0x200)
@@ -69,11 +92,11 @@ flopini1:
         clr.w     fd_curtrack(a1)               /* fake clean drive */
         bsr       floplock                      /* setup parameters */
         bsr       select                        /* select drive and side */
-        move.w    #$FF00,fd_curtrack(a1)        /* default = recal drive (it's dirty) */
+        move.w    #$FF00,fd_curtrack(a1)        /* default = recal drive (its dirty) */
         bsr       restore                       /* attempt restore */
         beq.s     flopini2                      /* (quick exit if that won) */
         moveq.l   #10,d7                        /* attempt seek to track 10 */
-        bsr       hardsee1                      /* (hard seek to 'd7') */
+        bsr       hardsee1                      /* (hard seek to d7) */
         bne.s     flopini3                      /* (failed: drive unusable) */
         bsr       restore                       /* attempt restore after seek */
 flopini2:
@@ -128,7 +151,7 @@ floprd2:
 #endif
 /* --- Wait for read completion: */
 floprd3:
-        btst      #5,ABSW(MFP_GPIP)             /* 1770 done yet? */
+        btst      #5,ABSW_OLDL(MFP_GPIP)             /* 1770 done yet? */
         beq.s     floprd4                       /* (yes) */
 #if TOSVERSION >= 0x106
 		cmp.l     ABSW2(_hz_200),d7
@@ -160,7 +183,11 @@ floprd4:
         subq.w    #1,ABSW(fd_scount)            /* decrement sector count */
         beq       flopok                        /* (done) */
         bsr       select1
+#if TOSVERSION >= 0x104
         bra       floprd2
+#else
+        bra.w     floprd2
+#endif
 floprd5:
         bsr.s     fdcerr                        /* set error# from 1770 bits */
 floprd6:
@@ -254,11 +281,11 @@ flopwrt2:
         move.l    #($00040000*SPEED),d7
 #endif
 flopwrt3:
-        btst      #5,ABSW(MFP_GPIP)             /* done yet? */
+        btst      #5,ABSW_OLDL(MFP_GPIP)             /* done yet? */
         beq.s     flopwrt4                      /* (yes, check status) */
 #if TOSVERSION >= 0x106
         cmp.l     ABSW2(_hz_200),d7             /* timeout reached? */
-        bhi.s     flopwrt3                      /* (still tickin') */
+        bhi.s     flopwrt3                      /* (still tickin) */
 #else
         subq.l    #1,d7
         bne.s     flopwrt3
@@ -269,8 +296,8 @@ flopwrt4:
         move.w    #$0180,(a6)                   /* get 1770 status */
         bsr       rdfdcd0
         bsr       fdcerr                        /* compute 1770 error bits */
-        btst      #6,d0                         /* if write protected, don't retry */
-        bne       flopfail                      /* (can't write, so punt) */
+        btst      #6,d0                         /* if write protected, dont retry */
+        bne       flopfail                      /* (cant write, so punt) */
         and.b     #$5C,d0                       /* check WriteProt+RecNtFnd+CHKSUM+LostD */
         bne.s     flopwrt5                      /* retry on error */
 
@@ -288,7 +315,7 @@ flopwrt6:
         bsr       reseek                        /* home head and seek */
 flopwrt7:
         subq.w    #1,ABSW(fd_retry)             /* decrement retry count */
-        bpl       flopwrt1                      /* loop if there's still hope */
+        bpl       flopwrt1                      /* loop if theres still hope */
         bra       flopfail                      /* otherwise return error status */
 
 /*
@@ -332,7 +359,7 @@ _flopfmt:
         moveq.l   #MEDIACHANGE,d0               /* d0 = "CHANGED" */
         bsr       setdchg                       /* set media change mode */
 /* --- seek to track (hard seek): */
-        bsr       hardseek                      /* hard seek to 'ctrack' */
+        bsr       hardseek                      /* hard seek to ctrack */
         bne       flopfail                      /* (return error on seek failure) */
         move.w    ABSW(fd_track),fd_curtrack(a1)  /* record current track# */
 /* --- format track, then verify it: */
@@ -380,8 +407,8 @@ fmtrack3:
         move.b    #$f5,d0
         bsr       wmult
         move.b    #$FE,(a2)+                    /* $fe -- address mark intro */
-        move.b    ABSW(fd_track+1),(a2)+        /* track# */
-        move.b    ABSW(fd_side+1),(a2)+         /* side# */
+        move.b    ABSW_OLDL(fd_track+1),(a2)+        /* track# */
+        move.b    ABSW_OLDL(fd_side+1),(a2)+         /* side# */
         move.b    d4,(a2)+                      /* sector# */
         move.b    #$02,(a2)+                    /* sector size (512) */
         move.b    #$F7,(a2)+                    /* write checksum */
@@ -421,9 +448,9 @@ fmtrack6:
         move.b    #$4e,d0
         bsr       wmult
 /* --- setup to write the track: */
-        move.b    ABSW(fd_buffer+3),ABSW($FFFF860D) /* load dma pointer */
-        move.b    ABSW(fd_buffer+2),ABSW($FFFF860B)
-        move.b    ABSW(fd_buffer+1),ABSW($FFFF8609)
+        move.b    ABSW(fd_buffer+3),ABSW_OLDL($FFFF860D) /* load dma pointer */
+        move.b    ABSW(fd_buffer+2),ABSW_OLDL($FFFF860B)
+        move.b    ABSW(fd_buffer+1),ABSW_OLDL($FFFF8609)
         move.w    #$0190,(a6)                   /* toggle R/W flag */
         move.w    #$0090,(a6)                   /* toggle R/W flag */
         move.w    #$0190,(a6)                   /* select sector-count register */
@@ -440,11 +467,11 @@ fmtrack6:
 #endif
 /* --- wait for 1770 complete: */
 fmtrack7:
-        btst      #5,ABSW(MFP_GPIP)             /* is 1770 done? */
+        btst      #5,ABSW_OLDL(MFP_GPIP)             /* is 1770 done? */
         beq.s     fmtrac10                      /* (yes) */
 #if TOSVERSION >= 0x106
         cmp.l     ABSW2(_hz_200),d7             /* timeout reached? */
-        bhi.s     fmtrack7                      /* (still tickin') */
+        bhi.s     fmtrack7                      /* (still tickin) */
 #else
         subq.l    #1,d7
         bne.s     fmtrack7
@@ -473,7 +500,7 @@ fmtrac10:
         and.b     #$44,d0                       /* check for writeProtect & lostData */
         rts                                     /* return NE on 1770 error */
 
-/* ----- write 'D1+1' copies of D0.B into A2, A2+1, ... */
+/* ----- write D1+1 copies of D0.B into A2, A2+1, ... */
 wmult:
         move.b    d0,(a2)+                      /* record byte in proto buffer */
         dbf       d1,wmult                      /* (do it again) */
@@ -539,9 +566,9 @@ verify2:
         move.w    ABSW(fd_sect),d7           /* set FDC sector register */
         bsr       wrfdcd7
 verify3:
-        move.b    ABSW(fd_buffer+3),ABSW($FFFF860D) /* set DMA address */
-        move.b    ABSW(fd_buffer+2),ABSW($FFFF860B)
-        move.b    ABSW(fd_buffer+1),ABSW($FFFF8609)
+        move.b    ABSW(fd_buffer+3),ABSW_OLDL($FFFF860D) /* set DMA address */
+        move.b    ABSW(fd_buffer+2),ABSW_OLDL($FFFF860B)
+        move.b    ABSW(fd_buffer+1),ABSW_OLDL($FFFF8609)
         move.w    #$0090,(a6)                   /* toggle R/W (leave in W state) */
         move.w    #$0190,(a6)                   /* toggle R/W (leave in W state) */
         move.w    #$0090,(a6)                   /* setup for DMA read */
@@ -558,11 +585,11 @@ verify3:
 #endif
 *--- wait for command completion
 verify4:
-        btst      #5,ABSW(MFP_GPIP)             /* test for 1770 done */
+        btst      #5,ABSW_OLDL(MFP_GPIP)             /* test for 1770 done */
         beq.s     verify5                       /* (yes, it completed) */
 #if TOSVERSION >= 0x106
         cmp.l     ABSW2(_hz_200),d7             /* timeout reached? */
-        bhi.s     verify4                       /* (still tickin') */
+        bhi.s     verify4                       /* (still tickin) */
 #else
         subq.l    #1,d7
         bne.s     verify4
@@ -575,7 +602,7 @@ verify5:
         move.w    (a6),d0
         btst      #0,d0                         /* if DMA_ERROR is zero, then retry */
         beq.s     verify7
-/* --- check 1770 completion status (see if it's happy): */
+/* --- check 1770 completion status (see if its happy): */
         move.w    #$0080,(a6)                   /* read 1770 status register */
         bsr       rdfdcd0
         bsr       fdcerr                        /* set error# */
@@ -609,24 +636,27 @@ verify8:
 /* 104de: 00fc1360 */
 /* 106de: 00e01528 */
         xdef _flopvbl
+
+/* from here on, 1.02 still has the code of 1.00 */
+
 _flopvbl:
         SETBASEREG
-        lea.l     ABSW(DMA_CTRL),a6             /* a6 -> DMA_CTRL */
+        lea.l     ABSW_OLDL(DMA_CTRL),a6            /* a6 -> DMA_CTRL */
         st        ABSW(fd_motoron)              /* assume motor is on */
         tst.w     ABSW(_flock)                  /* floppies locked? */
-        bne.s     flopvbl5                      /* (yes, so don't touch them) */
+        bne.s     flopvbl5                      /* (yes, so dont touch them) */
 /* --- write-protect monitor: */
-        move.l    ABSW(_frclock),d0             /* check a drive every 8 jiffies */
+        move.l    ABSW_OLDL(_frclock),d0            /* check a drive every 8 jiffies */
         move.b    d0,d1                         /* (save jiffy count) */
         and.b     #$07,d1                       /* time yet? */
         bne.s     flopvbl2                      /* (no) */
         move.w    #$0080,(a6)                   /* select 1770 command/status register */
-/* --- select drive, record it's WP status: */
+/* --- select drive, record its WP status: */
         lsr.b     #3,d0                         /* use bit 4 as drive# to check */
         and.w     #$0001,d0
         lea.l     ABSW(_fd_wp),a0
         adda.w    d0,a0
-        cmp.w     ABSW(_nflops),d0
+        cmp.w     ABSW_OLDL(_nflops),d0
         bne.s     flopvbl1
         clr.w     d0
 flopvbl1:
@@ -634,7 +664,7 @@ flopvbl1:
         lsl.b     #1,d0                         /* (magic shift left) */
         eori.b    #$07,d0                       /* invert select bits, select side 0 */
         bsr       setporta                      /* set port A (d2 = old bits) */
-        move.w    ABSW(DMA_DATA),d0             /* read diskctl into d0 */
+        move.w    ABSW_OLDL(DMA_DATA),d0            /* read diskctl into d0 */
         btst      #6,d0                         /* test Write-Protect status bit */
         sne       (a0)                          /* set WP status to $00 or $FF. */
         move.b    d2,d0                         /* restore old drive-select bits */
@@ -644,10 +674,10 @@ flopvbl2:
         or.w      d0,ABSW(_fd_latch)            /* (catch any WP transitions) */
 /* --- floppy deselect test */
         tst.w     ABSW(fd_desel)                /* floppies already deselected? */
-        bne.s     flopvbl4                      /* (yes, so don't do it again) */
+        bne.s     flopvbl4                      /* (yes, so dont do it again) */
         bsr       rdfdcd0                       /* read 1770 status register */
         btst      #7,d0                         /* is the motor still on? */
-        bne.s     flopvbl5                      /* (yes, so don't deselect) */
+        bne.s     flopvbl5                      /* (yes, so dont deselect) */
 flopvbl3:
         move.b    #$07,d0                       /* deselect both drives */
         bsr       setporta                      /* (set bits 0..2 in portA of PSG) */
@@ -669,8 +699,8 @@ flopvbl5:
  *       $10(sp) - dev.W (device#)
  *        $c(sp) - obsolete.L
  *         8(sp) - dma.L (dma pointer)
- *         4(sp) - ret1.L (caller's return address)
- *         0(sp) - ret.L (floplock's return address)
+ *         4(sp) - ret1.L (callers return address)
+ *         0(sp) - ret.L (floplocks return address)
  *
  * Passed:       D0.W = default error number
  */
@@ -678,11 +708,12 @@ flopvbl5:
 /* 206de: 00e03d86 */
 /* 104de: 00fc13dc */
 /* 106de: 00e015a4 */
+/* 100any: 00fc1a34 */
 floplock:
         movem.l   d3-d7/a3-a6,flopsregs         /* save C registers */
         SETBASEREG
-        lea.l     ABSW(DMA_CTRL),a6             /* a6 -> DMA_CTRL */
-        st        ABSW(fd_motoron)              /* kludge motor state = ON */
+        lea.l     ABSW_OLDL(DMA_CTRL),a6            /* a6 -> DMA_CTRL */
+        st        ABSW_OLDL(fd_motoron)             /* kludge motor state = ON */
         move.w    d0,ABSW(fd_deferr)            /* set default error number */
         move.w    d0,ABSW(fd_curerr)            /* set current error number */
         move.w    #$0001,ABSW(_flock)           /* tell vbl not to touch floppies */
@@ -722,6 +753,7 @@ floploc3:
 /* 306de: 00e04216 */
 /* 206de: 00e03e06 */
 /* 104de: 00fc145c */
+/* 100any: 00fc1acc */
 flopfail:
         moveq.l   #MEDIAMAYCHANGE,d0            /* disk change mode = unsure */
         bsr       setdchg                       /* set media change mode */
@@ -745,23 +777,31 @@ flopok1:
         move.w    #$0010,d6                     /* cmd = seek w/o verify */
         bsr       flopcmds                      /* do it */
 
-        move.w    ABSW(fd_dev),d0               /* set last-access time for 'cdev' */
+        move.w    ABSW_OLDL(fd_dev),d0              /* set last-access time for cdev */
         lsl.w     #2,d0
-        lea.l     ABSW(_fd_lastacc),a0
+        lea.l     ABSW_OLDL(_fd_lastacc),a0
+#if TOSVERSION >= 0x104
         move.l    ABSW(_frclock),0(a0,d0.w)
-        cmpi.w    #1,ABSW(_nflops)              /* if (nflops == 1) set other time, too */
+#else
+        move.l    ABSW(_hz_200),0(a0,d0.w)
+#endif
+        cmpi.w    #1,ABSW_OLDL(_nflops)             /* if (nflops == 1) set other time, too */
         bne.s     flopok2
+#if TOSVERSION >= 0x104
         move.l    ABSW(_frclock),4(a0)          /* set last-access time for floppy 1 */
+#else
+        move.l    ABSW(_hz_200),4(a0)           /* set last-access time for floppy 1 */
+#endif
 flopok2:
         move.l    (a7)+,d0                      /* restore return value */
-        movem.l   ABSW(flopsregs),d3-d7/a3-a6   /* restore C registers */
+        movem.l   ABSW_OLDL(flopsregs),d3-d7/a3-a6  /* restore C registers */
         clr.w     _flock                        /* unlock floppies */
         rts
 
 /*
- * hseek  - seek to 'ctrack' without verify
- * hseek1 - seek to 'd7' without verify
- * hseek2 - seek to 'd7' without verify, keep current error number
+ * hseek  - seek to ctrack without verify
+ * hseek1 - seek to d7 without verify
+ * hseek2 - seek to d7 without verify, keep current error number
  *
  * Returns:      NE on seek failure ("cannot happen"?)
  *               EQ if seek wins
@@ -772,7 +812,7 @@ flopok2:
  *
  */
 hardseek:
-        move.w    fd_track,d7                   /* dest track = 'ctrack' */
+        move.w    fd_track,d7                   /* dest track = ctrack */
 hardsee1:
         move.w    #-6,fd_curerr                 /* possible error = "seek error" E_SEEK */
         move.w    #$0086,(a6)                   /* write destination track# to data reg */
@@ -813,7 +853,7 @@ go2track:
 go2trac1:
         move.w    #-6,fd_curerr                 /* set "seek error" E_SEEK */
         move.w    #$0086,(a6)                   /* set destination track# in */
-        move.w    ABSW(fd_track),d7             /* 1770's data register */
+        move.w    ABSW(fd_track),d7             /* 1770s data register */
         bsr       wrfdcd7                       /* (write track#) */
 #if TP_23
 		/* czech version has the FASTLOAD patch applied */
@@ -836,16 +876,18 @@ go2trret:
  */
 /* 104de: 00fc1528 */
 /* 106de: 00e016f0 */
+/* 100any: 00fc1ba0 */
 restore:
         clr.w     d6                            /* $00 = 1770 "restore" command */
         bsr.s     flopcmds                      /* do restore */
         bne.s     restore1                      /* punt on timeout */
         btst      #2,d7                         /* test TRK00 bit */
         eori.b    #$04,ccr                      /* flip Z bit (return NE if bit is zero) */
-        bne.s     restore1                      /* (punt if didn't win) */
+        bne.s     restore1                      /* (punt if didnt win) */
         clr.w     fd_curtrack(a1)               /* set current track# */
 restore1:
         rts
+
 
 
 /*
@@ -857,7 +899,7 @@ restore1:
  */
 /* 104de: fc153e */
 flopcmds:
-        move.w    fd_seekrate(a1),d0            /* get floppy's seek rate bits */
+        move.w    fd_seekrate(a1),d0            /* get floppys seek rate bits */
         and.b     #3,d0                         /* OR into command */
 flopcms1:
         or.b      d0,d6
@@ -947,11 +989,11 @@ select:
             clr.b     ABSW(lastacstm)
 select1:
             move.w    #$0084,(a6)               /* setup requested sector_number from */
-            move.w    ABSW(fd_sect),d7          /* caller's parameters */
+            move.w    ABSW(fd_sect),d7          /* callers parameters */
             bsr.s     wrfdcd7
-            move.b    ABSW(fd_buffer+3),ABSW($FFFF860D) /* setup DMA chip's DMA pointer */
-            move.b    ABSW(fd_buffer+2),ABSW($FFFF860B)
-            move.b    ABSW(fd_buffer+1),ABSW($FFFF8609)
+            move.b    ABSW(fd_buffer+3),ABSW_OLDL($FFFF860D) /* setup DMA chips DMA pointer */
+            move.b    ABSW(fd_buffer+2),ABSW_OLDL($FFFF860B)
+            move.b    ABSW(fd_buffer+1),ABSW_OLDL($FFFF8609)
             rts
 
 /*
@@ -972,14 +1014,14 @@ setporta:
             move.b    d1,d2                     /* save old bits for caller */
             and.b     #$F8,d1                   /* strip low three bits there */
             or.b      d0,d1                     /* or-in our new bits */
-            move.b    d1,ABSW2(psgwr)           /* and write 'em back out there */
+            move.b    d1,ABSW2(psgwr)           /* and write em back out there */
             move.w    (a7)+,sr                  /* restore IPL to terminate CS, return */
             rts
 
 /*
  * Primitives to read/write 1770 controller chip (DISKCTL register).
  *
- * The 1770 can't keep up with full-tilt CPU access, so
+ * The 1770 cant keep up with full-tilt CPU access, so
  * we have to surround read and writes with delay loops.
  * This is not really as slow as it sounds.
  *
@@ -1038,8 +1080,8 @@ rwdly1:     dbf       d7,rwdly1
  *       $10(sp) - dev.W (device#)
  *        $c(sp) - dsb.L (pointer to Device State Block)
  *         8(sp) - dma.L (dma pointer)
- *         4(sp) - ret1.L (caller's return address)
- *         0(sp) - ret.L (change's return address)
+ *         4(sp) - ret1.L (callers return address)
+ *         0(sp) - ret.L (changes return address)
  *
  * Returns:      both media "might have changed" condition
  *
@@ -1050,6 +1092,7 @@ rwdly1:     dbf       d7,rwdly1
 /* 206de: 00e0406a */
 /* 104de: 00fc1640 */
 /* 106de: 00e01818 */
+/* 100any: 00fc1cbe */
 fdchange:
             cmpi.w    #1,_nflops                /* if there are zero or two floppies */
             bne.s     fdchang2                  /* then do nothing (return OK) */
@@ -1062,9 +1105,11 @@ fdchange:
             bsr       _callcrit                 /* use critical error handler and */
             addq.w    #4,a7                     /* hope somebody handles it */
             move.w    #$FFFF,_fd_latch          /* set "might have changed" on both drives */
+#if TOSVERSION >= 0x104
             lea.l     _fd_lastacc,a0
             clr.l     (a0)+
             clr.l     (a0)
+#endif
             move.w    16(a7),_curflop           /* set current disk# */
 fdchang1:
             clr.w     16(a7)                    /* use drive 0 */
@@ -1077,12 +1122,18 @@ fdchang2:
  * Uses:           a0
  */
 setdchg:
-            lea.l     ABSW(_drivechange),a0     /* a0 -> disk mode table */
+            lea.l     ABSW_OLDL(_drivechange),a0    /* a0 -> disk mode table */
             move.b    d0,-(a7)                  /* (save mode) */
             move.w    ABSW(fd_dev),d0           /* d0.w = drive# (index into table) */
-            move.b    (a7)+,0(a0,d0.w)          /* set drive's mode */
+            move.b    (a7)+,0(a0,d0.w)          /* set drives mode */
             rts
 
+#if !(TOSVERSION >= 0x104)
+#if BINEXACT & (TOSVERSION == 0x100)
+/* some garbage? */
+			dc.w $aed6,$8c17,$fb80,$6a2b,$a600
+#endif
+#endif
 
 /*
  * XBIOS #41 - Floprate - Read or set the seek rate of a floppy drive.
@@ -1095,6 +1146,7 @@ setdchg:
  * Returns:      prior seek rate for the specified drive
  *
  */
+#if TOSVERSION >= 0x104
 /* 306de: 00e044b6 */
 /* 206de: 00e040cc */
 /* 104de: 00fc1692 */
@@ -1115,6 +1167,7 @@ floprat1:
 floprat2:
             ext.l     d0
             rts
+#endif
 
     bss
 
@@ -1154,8 +1207,13 @@ floprat2:
     xdef fd_dev
     comm fd_dev,2
     
+#if TOSVERSION >= 0x104
     xdef fd_secmap
     comm fd_secmap,4
+#else
+    xdef fd_dmaend
+    comm fd_dmaend,4
+#endif
     
     xdef fd_track
     comm fd_track,2
@@ -1168,3 +1226,5 @@ floprat2:
     
     xdef lastacstm
     comm lastacstm,4
+
+#endif /* TOSVERSION < 0x102 */
