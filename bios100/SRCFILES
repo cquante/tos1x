@@ -1,0 +1,66 @@
+BIOS_104_OBJS=startup.o floppy.o blkdev.o prt.o zeromem.o nvram.o prtblk.o ikbdclk.o chardev.o keytbl.o sounds.o
+BIOS_106_OBJS=${BIOS_104_OBJS}
+BIOS_162_OBJS=${BIOS_104_OBJS}
+BIOS_100_OBJS=startup.o blkdev.o floppy.o ikbdclk.o chardev.o prtblk.o prt.o zeromem.o gemstart.o
+
+BIOS_OBJS=$(BIOS_$(TOSVERSION)_OBJS)
+
+BIOS_HEADERS=\
+	bios.h \
+	biosdefs.h \
+	blkdev.h \
+	bpb.h \
+	header.h \
+	ide.h \
+	linea.h \
+	pbdef.h \
+	tosvars.h \
+	${empty}
+
+BIOS_INCLUDES=\
+	linea.inc \
+	scrdmp.inc \
+	zeromem.S \
+	keytbl.inc \
+	sounds.inc \
+	${empty}
+
+BIOS_ASRCS = \
+	startup.S \
+	ikbdclk.S \
+	chardev.S \
+	chr100.S \
+	chr102.S \
+	floppy.S \
+	flop100.S \
+	flop102.S \
+	prt.S \
+	memtest.S \
+	gemstart.S \
+	${empty}
+
+BIOS_CSRCS = \
+	keytbl.c \
+	sounds.c \
+	prtblk.c \
+	blkdev.c \
+	${empty}
+
+BIOS_SRCS = $(BIOS_HEADERS) $(BIOS_INCLUDES) $(BIOS_ASRCS) $(BIOS_CSRCS)
+
+EXTRA_DIST1:=\
+	Makefile \
+	SRCFILES \
+	optimize.mak \
+	biosext.S \
+	prtkeys.c \
+	${empty}
+
+EXTRA_DIST2:=\
+	GNUmakefile \
+	${empty}
+
+SRCS:=${BIOS_SRCS}
+
+# TOS 1.02: initially same as 1.00
+BIOS_102_OBJS = $(BIOS_100_OBJS) nvram.o

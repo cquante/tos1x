@@ -60,6 +60,7 @@ LD = $(CC)
 AS = $(CC)
 AR = ${BIN}ar68
 LINK68 = ${BIN}link68
+SIZE68 = ${BIN}size68
 RELMOD = ${BIN}relmod
 ARFLAGS = -r
 RANLIB = :
@@ -129,6 +130,8 @@ MKROM    = $(top_srcdir)/tools/mkrom$(BUILD_EXEEXT)
 # for individual files.
 RUN_OPTIMIZE_0 = 
 RUN_OPTIMIZE_1 = --optimize
+RUN_OPTIMIZE_2 = --optimize-102
+RUN_OPTIMIZE_3 = --optimize-102-pea
 RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}
 
 #

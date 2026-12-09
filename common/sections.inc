@@ -622,6 +622,139 @@
 #endif /* TOSVERSION == 0x162 */
 
 
+#if TOSVERSION == 0x100
+
+#define BIOSTBASE   $00FC0000
+
+/*
+ * these are identical in almost all language versions
+ */
+#define BDOSTLEN    $00005148
+#define VDITLEN     $00007EBE
+#define BIOSDLEN    $00000096
+#define BDOSDLEN    $0000032C
+#define VDIDLEN     $00002A96
+#define AESTLEN     $00000000 /* included in desk */
+#define AESDLEN     $00000000 /* included in desk */
+
+#define BTLEN_US    $00004B00
+
+#if OS_COUNTRY == CTRY_DE
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#if OS_COUNTRY == CTRY_US
+#define BIOSTLEN    BTLEN_US
+#define DESKTLEN    $00016436
+#define DESKDLEN    $00000A02
+#define GLUELEN     $00004850
+#endif
+
+#if OS_COUNTRY == CTRY_UK
+#define BIOSTLEN    BTLEN_US
+#define DESKTLEN    $00016436
+#define DESKDLEN    $00000A02
+#define GLUELEN     $00004850
+#endif
+
+#if OS_COUNTRY == CTRY_FR
+#define BIOSTLEN    BTLEN_US+$78
+#define DESKTLEN    $00016406
+#define DESKDLEN    $00000A0E
+#define GLUELEN     $000047FA
+#endif
+
+#if OS_COUNTRY == CTRY_DK
+/* patched german version */
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#if OS_COUNTRY == CTRY_FI
+/* patched german version */
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#endif /* TOSVERSION == 0x100 */
+
+
+#if TOSVERSION == 0x102
+
+#define BIOSTBASE   $00FC0000
+/*
+ * Not used for 1.02: AES and desktop are linked together with BIOS/VDI/GEMDOS
+ * (glue/aesdesk.mak), aesext.S is not needed. The lengths below are the
+ * values of 1.00.
+ */
+
+/*
+ * these are identical in almost all language versions
+ */
+#define BDOSTLEN    $00005148
+#define VDITLEN     $00007EBE
+#define BIOSDLEN    $00000096
+#define BDOSDLEN    $0000032C
+#define VDIDLEN     $00002A96
+#define AESTLEN     $00000000 /* included in desk */
+#define AESDLEN     $00000000 /* included in desk */
+
+#define BTLEN_US    $00004B00
+
+#if OS_COUNTRY == CTRY_DE
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#if OS_COUNTRY == CTRY_US
+#define BIOSTLEN    BTLEN_US
+#define DESKTLEN    $00016436
+#define DESKDLEN    $00000A02
+#define GLUELEN     $00004850
+#endif
+
+#if OS_COUNTRY == CTRY_UK
+#define BIOSTLEN    BTLEN_US
+#define DESKTLEN    $00016436
+#define DESKDLEN    $00000A02
+#define GLUELEN     $00004850
+#endif
+
+#if OS_COUNTRY == CTRY_FR
+#define BIOSTLEN    BTLEN_US+$78
+#define DESKTLEN    $00016406
+#define DESKDLEN    $00000A0E
+#define GLUELEN     $000047FA
+#endif
+
+#if OS_COUNTRY == CTRY_DK
+/* patched german version */
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#if OS_COUNTRY == CTRY_FI
+/* patched german version */
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#endif /* TOSVERSION == 0x102 */
+
+
 #ifndef BIOSTBASE
 #if RAMVERSION
 #define BIOSTBASE   $00380000
@@ -647,23 +780,24 @@
  */
 #define BDOSTBASE BIOSTBASE+BIOSTLEN
 #define VDITBASE  BDOSTBASE+BDOSTLEN
-#define AESTBASE  VDITBASE+VDITLEN
+#define AESTBASE  VDITBASE+VDITLEN+BIOSDLEN+BDOSDLEN+VDIDLEN+GLUELEN
 #endif
 #define DESKTBASE AESTBASE+AESTLEN
 #define ETEXT     DESKTBASE+DESKTLEN
 
-#define BIOSDBASE ETEXT
 #if TOSVERSION >= 0x200
 #define VDIDBASE  BIOSDBASE+BIOSDLEN
 #define BDOSDBASE VDIDBASE+VDIDLEN
 #define AESDBASE  BDOSDBASE+BDOSDLEN
+#define EDATA     DESKDBASE+DESKDLEN+GLUELEN
 #else
+#define BIOSDBASE VDITBASE+VDITLEN
 #define BDOSDBASE BIOSDBASE+BIOSDLEN
 #define VDIDBASE  BDOSDBASE+BDOSDLEN
-#define AESDBASE  VDIDBASE+VDIDLEN
+#define AESDBASE  AESTBASE+AESTLEN+DESKTLEN
+#define EDATA     DESKDBASE+DESKDLEN
 #endif
 #define DESKDBASE AESDBASE+AESDLEN
-#define EDATA     DESKDBASE+DESKDLEN+GLUELEN
 
 #ifdef __MAKEFILE__
 
@@ -702,7 +836,7 @@ desk_tlen=DESKTLEN
 desk_dbase=DESKDBASE
 desk_dlen=DESKDLEN
 
-gluebase=DESKDBASE+DESKDLEN
+gluebase=VDITBASE+VDITLEN+BIOSDLEN+BDOSDLEN+VDIDLEN
 edata=EDATA
 
 rombase=BIOSTBASE

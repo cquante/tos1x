@@ -1,0 +1,65 @@
+DESK_OBJS1= deskapp1.o deskapp3.o deskact.o deskdir.o deskif.o deskinf.o
+DESK_OBJS2= deskins.o deskfpd.o deskfun.o deskobj.o desksupp.o desksup2.o
+DESK_OBJS3= desktop.o deskwin.o deskinf2.o
+DESK_OBJS4= deskshow.o deskdisk.o deskglob.o
+DESK_OBJS5= deskshow102.o deskstr102.o
+
+DESK_OBJS=${DESK_OBJS1} ${DESK_OBJS2} ${DESK_OBJS3} ${DESK_OBJS4} ${DESK_OBJS5} ${DESK_OBJS6} ${DESK_OBJS7}
+
+DESK_HEADERS=\
+	aesbind.h \
+	app.h \
+	deskdefs.h \
+	deskrsc.h \
+	deskstr.h \
+	desksupp.h \
+	desktop.h \
+	fmtrsc.h \
+	mobdefs.h \
+	osbind.h \
+	window.h \
+	${empty}
+
+DESK_ASRCS=\
+	deskshow102.S \
+	rainbow.S \
+	${empty}
+
+DESK_CSRCS=\
+	deskif.c \
+	deskact.c \
+	deskapp1.c \
+	deskapp3.c \
+	deskdir.c \
+	deskdisk.c \
+	deskfpd.c \
+	deskfun.c \
+	deskinf.c \
+	deskinf2.c \
+	deskins.c \
+	deskobj.c \
+	deskpref.c \
+	deskshow.c \
+	desksupp.c \
+	desksup2.c \
+	desksup3.c \
+	desktop.c \
+	deskwin.c \
+	deskglob.c \
+	deskstr102.c \
+	${empty}
+
+DESK_SRCS = $(DESK_HEADERS) $(DESK_ASRCS) $(DESK_CSRCS)
+
+SRCS:=${DESK_SRCS}
+
+EXTRA_DIST1:=\
+	Makefile \
+	SRCFILES \
+	optimize.mak \
+	deskext.S \
+	${empty}
+
+EXTRA_DIST2:=\
+	GNUmakefile \
+	${empty}

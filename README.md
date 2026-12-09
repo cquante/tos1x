@@ -1,7 +1,7 @@
 # What is this?
 
-These are the sources used to build orginal ROM versions of TOS 1.04/1.06/1.62,
-the OS used by Atari ST (not TT).
+These are the sources used to build orginal ROM versions of TOS
+1.00/1.02/1.04/1.06/1.62, the OS used by Atari ST (not TT).
 
 The goal of this project was to actually be able to
 regenerate the original ROM images. Some of the sources used herein were
@@ -12,8 +12,8 @@ compiler tools that were originally used are just too outdated and buggy.
 
 It is therefor mainly intended to be used as reference.
 
-To build older TOS versions (only TOS 1.00 for now), switch to the
-[TOS 1.00](/tree/TOS_100) branch.
+TOS 1.00 and 1.02 were developed on separate branches (TOS_100 and
+tos102) and are now part of this tree; see "TOS 1.00 and 1.02" below.
 
 # Directory Structure
 
@@ -116,7 +116,38 @@ To build older TOS versions (only TOS 1.00 for now), switch to the
 
 # Supported versions
 
-BIOS, VDI, GEMDOS, AES, DESKTOP: 1.04, 1.06 & 1.62
+BIOS, VDI, GEMDOS, AES, DESKTOP: 1.00, 1.02, 1.04, 1.06 & 1.62
+
+All of them are rebuilt binary exact from the images in the roms/ directory:
+
+| version | languages |
+|---------|-----------|
+| 1.00    | us de fr uk sg dk fi |
+| 1.02    | us de fr uk sg se |
+| 1.04    | us de fr uk es it nl se sf sg cz |
+| 1.06    | us de fr uk es it nl se sf sg cz |
+| 1.62    | us de fr uk es it nl se sf sg cz |
+
+# TOS 1.00 and 1.02
+
+TOS 1.00 and 1.02 differ too much from the later versions to share the
+same source files (modules were split and rearranged, the link order is
+different, and AES/desktop still use the Line-F dispatcher of 1.00).
+They are therefore built from their own directories:
+
+- bios100, bdos100, vdi100, aes100, desk100, glue100:
+  sources of 1.00, with the changes for 1.02 under `#if TOSVERSION`.
+- vdi102, aes102:
+  the VDI and parts of the AES of 1.02 are much closer to 1.04;
+  these directories were derived from the 1.04 sources.
+- common/vars100.S: RAM layout of 1.00 and 1.02.
+
+The directories used for each version are selected in config.mak.
+The final images of 1.00 and 1.02 are built in glue100. Only the GNU
+makefiles (cross-compiling) support these versions.
+
+See NOTES-102.md for details about the reconstruction of 1.02, and
+tools/rev for the tools used to compare a build with a ROM image.
 
 
 # Supported language versions
@@ -133,6 +164,7 @@ BIOS, VDI, GEMDOS, AES, DESKTOP: 1.04, 1.06 & 1.62
  - sg - Switzerland (German) (uses german keyboard and resources)
  - nl - Netherlands
  - cz - Czech (originally was a patched german version)
+ - dk - Denmark (1.00 only; patched german version)
 
 The images in the roms/ directory for the swedish & czech version use
 consistent resources & keyboard tables, and may be slightly different

@@ -3,7 +3,10 @@ top_srcdir=.
 include GNUmakefile.cmn
 include Makefile.sil
 
-SUBDIRS = common tools bios vdi bdos aes desk system glue
+SUBDIRS = common tools $(BIOSDIR) $(VDIDIR) $(BDOSDIR) $(AESDIR) $(DESKDIR) system $(GLUEDIR)
+
+# clean all directories that may have been used by any version
+CLEANDIRS = $(sort common tools bios vdi bdos aes desk system glue bios100 bdos100 vdi100 vdi102 aes100 aes102 desk100 glue100)
 
 EXTRA_DIST1 = \
 	Makefile \
@@ -33,7 +36,7 @@ all dist::
 	for i in $(SUBDIRS); do $(MAKE) -C $$i $(FLAGSTOPASS) $@ || exit 1; done
 
 clean distclean::
-	for i in $(SUBDIRS); do $(MAKE) -C $$i $(FLAGSTOPASS) $@; done
+	for i in $(CLEANDIRS); do $(MAKE) -C $$i $(FLAGSTOPASS) $@; done
 
 dist::
 	for i in $(EXTRA_SUBDIRS); do $(MAKE) -C $$i $@; done

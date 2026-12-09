@@ -1,0 +1,134 @@
+AES_100_OBJS = \
+	gemjstrt.o \
+	geminit.o \
+	apgrlib.o \
+	apgsxif.o \
+	jdispa.o \
+	gemdos.o \
+	jbind.o \
+	gemaints.o \
+	gemasync.o \
+	gemcli.o \
+	gemctrl.o \
+	gemdisp.o \
+	gemflag.o \
+	geminput.o \
+	gemqueue.o \
+	gempd.o \
+	gemwrect.o \
+	gembind.o \
+	gemaplib.o \
+	gemevlib.o \
+	gemfmalt.o \
+	gemfmlib.o \
+	gemfslib.o \
+	gemgrlib.o \
+	gemgsxif.o \
+	gemmnlib.o \
+	gemobed.o \
+	gemoblib.o \
+	gemrslib.o \
+	gemsclib.o \
+	gemshlib.o \
+	gemwmlib.o \
+	gsx2.o \
+	large.o \
+	optimize.o \
+	function.o \
+	gemobjop.o \
+	ratrbp.o \
+	romcart.o \
+	trap14.o \
+	gemrom.o \
+	gemglobe.o \
+	linefhdl.o \
+	gembase.o \
+	ui_mupb.o \
+	$(DBG_OBJS) \
+	$(empty)
+
+AES_OBJS=${AES_${TOSVERSION}_OBJS}
+
+AES_HEADERS=\
+	aes.h \
+	aesdefs.h \
+	crysbind.h \
+	dos.h \
+	gemlib.h \
+	gemrsc.h \
+	gsxdefs.h \
+	obdefs.h \
+	struct88.h \
+	taddr.h \
+	${empty}
+
+AES_ASRCS=\
+	apgrlib.S \
+	apgsxif.c \
+	gemgrlib.c \
+	gemgsxif.c \
+	gsx2.S \
+	jbind.S \
+	jdispa.S \
+	jdos.S \
+	large.S \
+	optimize.S \
+	ratrbp.S \
+	trap14.S \
+	gemjstrt.S \
+	linefhdl.S \
+	ui_mupb.S \
+	${empty}
+
+AES_CSRCS=\
+	gemaints.c \
+	gemaplib.c \
+	gemasync.c \
+	gembase.c \
+	gembind.c \
+	gemcli.c \
+	gemctrl.c \
+	gemdisp.c \
+	gemdos.c \
+	gemevlib.c \
+	gemflag.c \
+	gemfmalt.c \
+	gemfmlib.c \
+	gemfslib.c \
+	gemglobe.c \
+	geminit.c  \
+	geminput.c \
+	gemmnlib.c \
+	gemobed.c \
+	gemobjop.c \
+	gempd.c \
+	gemqueue.c \
+	gemrom.c \
+	gemrslib.c \
+	gemsclib.c \
+	gemshlib.c \
+	gemwmlib.c \
+	gemwrect.c \
+	romcart.c \
+	gemoblib.c \
+	function.c \
+	$(DBG_OBJS:.o=.c) \
+	${empty}
+
+AES_SRCS = $(AES_HEADERS) $(AES_ASRCS) $(AES_CSRCS)
+
+SRCS:=${AES_SRCS}
+
+EXTRA_DIST1:=\
+	Makefile \
+	SRCFILES \
+	optimize.mak \
+	aesext.S \
+	${empty}
+
+EXTRA_DIST2:=\
+	GNUmakefile \
+	${empty}
+
+# TOS 1.02: initially same as 1.00
+AES_102_OBJS = $(AES_100_OBJS)

@@ -22,6 +22,8 @@ textbase=
 database=
 bssbase=
 optimize=false
+oldoptimize=false
+oldoptflags=
 
 while test "$1" != ""
 do
@@ -35,9 +37,11 @@ do
 		outfile=$1
 		shift
 		;;
-	-O2) ;;
+	-O2 | -O1) ;;
 	-fomit-frame-pointer) ;;
 	--optimize) optimize=true ;;
+	--optimize-102) optimize=true; oldoptimize=true ;;
+	--optimize-102-pea) optimize=true; oldoptimize=true; oldoptflags="-p -c" ;;
 	-fomit-frame-pointer) ;;
 	-fno-common) ;;
 	-faes) aeshack=true ;;
@@ -84,7 +88,7 @@ fi
 
 if $aeshack; then
 	CFLAGS="${CFLAGS} -A"
-	ASFLAGS="${ASFLAGS} -A${BIN}lineftab.txt"
+	ASFLAGS="${ASFLAGS} -A${LINEFTAB:-${BIN}lineftab.txt}"
 fi
 
 status=1
@@ -101,9 +105,17 @@ if $compile; then
 				if ${BIN}c168 ${base}.1 ${base}.2 ${base}.s; then
 					status=0
 					if $optimize; then
-						test "$V" = 1 && echo "${BIN}optimize -q ${base}.s"
-						if ! ${BIN}optimize -q ${base}.s; then
-							status=1
+						if $oldoptimize; then
+							# emulate the older optimizer used for parts of TOS 1.02
+							test "$V" = 1 && echo "${BIN}optimize102 $oldoptflags ${base}.s"
+							if ! ${BIN}optimize102 $oldoptflags ${base}.s; then
+								status=1
+							fi
+						else
+							test "$V" = 1 && echo "${BIN}optimize -q ${base}.s"
+							if ! ${BIN}optimize -q ${base}.s; then
+								status=1
+							fi
 						fi
 					fi
 					if ! $generate_asm; then

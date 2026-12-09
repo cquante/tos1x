@@ -1,7 +1,7 @@
 #
 # TOS version
 # This must be the hexadecimal (bcd-encoded) number, but without any prefix.
-# Currently only 1.04 and 1.06 are supported.
+# Supported are 1.00, 1.02, 1.04, 1.06 and 1.62.
 # Note that there is a different archive to build the 2.x/3.x versions.
 #
 TOSVERSION=104
@@ -21,6 +21,13 @@ TOSVERSION=104
 #
 # cz - Czech (patched german version)
 # se - Sweden (patched french version)
+# dk - Danish (patched german version, 1.00 only)
+# fi - Finnish (patched german version, 1.00 only)
+#
+# Countries per version:
+# 1.00: us de fr uk sg dk fi
+# 1.02: us de fr uk sg se
+# 1.04, 1.06, 1.62: us de fr uk es it nl sf sg cz se
 #
 # sf and sg only affect the country code in ROM header
 # uk uses uk keyboard, and us resources
@@ -77,13 +84,58 @@ $(top_srcdir)/common/sections.mak: $(top_srcdir)/common/sections.inc $(top_srcdi
 all:: tosversion_$(TOSVERSION) country_$(COUNTRY)
 	@:
 
-country_us country_de country_fr country_uk country_es country_it country_se country_sf country_sg country_cz country_nl:
+country_us country_de country_fr country_uk country_es country_it country_se country_sf country_sg country_cz country_nl country_dk country_fi:
+tosversion_100:
+tosversion_102:
 tosversion_104:
 tosversion_106:
 tosversion_162:
 
+VARS_100_OBJS=vars.o
+VARS_102_OBJS=vars.o
 VARS_162_OBJS=vars.o
 VARS_106_OBJS=vars.o
 VARS_104_OBJS=vars.o
 
 VARS_OBJS=$(VARS_$(TOSVERSION)_OBJS)
+
+#
+# Source directories.
+# TOS 1.00 and 1.02 differ too much from the later versions; they are
+# built from their own directories (bios100, bdos100, vdi100, aes100,
+# desk100, glue100). 1.02 additionally uses vdi102 and aes102, which
+# were derived from the 1.04 sources (see NOTES-102.md).
+#
+BIOSDIR_100=bios100
+BIOSDIR_102=bios100
+BDOSDIR_100=bdos100
+BDOSDIR_102=bdos100
+VDIDIR_100=vdi100
+VDIDIR_102=vdi102
+AESDIR_100=aes100
+AESDIR_102=aes100 aes102
+AESLIBDIR_100=aes100
+AESLIBDIR_102=aes102
+DESKDIR_100=desk100
+DESKDIR_102=desk100
+GLUEDIR_100=glue100
+GLUEDIR_102=glue100
+
+BIOSDIR=$(or $(BIOSDIR_$(TOSVERSION)),bios)
+BDOSDIR=$(or $(BDOSDIR_$(TOSVERSION)),bdos)
+VDIDIR=$(or $(VDIDIR_$(TOSVERSION)),vdi)
+AESDIR=$(or $(AESDIR_$(TOSVERSION)),aes)
+AESLIBDIR=$(or $(AESLIBDIR_$(TOSVERSION)),aes)
+DESKDIR=$(or $(DESKDIR_$(TOSVERSION)),desk)
+GLUEDIR=$(or $(GLUEDIR_$(TOSVERSION)),glue)
+
+# TOS 1.00 did not have the optimizer pass; in 1.02 the AES and the
+# desktop were run through an older optimizer (see aes100, aes102, desk100)
+ifneq ($(filter 100 102,$(TOSVERSION)),)
+RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_0}
+endif
+
+# Line-F table used by the assembler (1.02 sets its own in aes*/desk100)
+ifeq ($(TOSVERSION),100)
+export LINEFTAB := $(abspath $(top_srcdir))/bin/linux/lineftab100.txt
+endif

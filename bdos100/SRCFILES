@@ -1,0 +1,64 @@
+BDOS_100_OBJS1=bdosmain.o console.o fsfat.o fsglob.o fsdir.o fsopnclo.o fshand.o
+BDOS_100_OBJS2=fsmain.o fssupp.o proc.o umem.o osmem.o osinit.o lmul.o ldiv.o
+BDOS_100_OBJS3=xfer.o sup.o time.o
+
+BDOS_100_OBJS=${BDOS_100_OBJS1} ${BDOS_100_OBJS2} ${BDOS_100_OBJS3}
+
+BDOS_OBJS=${BDOS_${TOSVERSION}_OBJS}
+
+BDOS_HEADERS=\
+	bdosdefs.h \
+	bios.h \
+	btools.h \
+	fs.h \
+	mem.h \
+	pd.h \
+	pghdr.h \
+	tos.h \
+	${empty}
+
+BDOS_ASRCS=\
+	osinit.S \
+	lmul.S \
+	ldiv.S \
+	xfer.S \
+	${empty}
+
+BDOS_CSRCS=\
+	console.c \
+	fsfat.c \
+	fsglob.c \
+	fsdir.c \
+	fsopnclo.c \
+	fshand.c \
+	fsmain.c \
+	fssupp.c \
+	proc.c \
+	umem.c \
+	osmem.c \
+	bdosmain.c \
+	sup.c \
+	time.c \
+	btools.c \
+	${empty}
+
+BDOS_SRCS = $(BDOS_HEADERS) $(BDOS_ASRCS) $(BDOS_CSRCS)
+
+EXTRA_DIST1:=\
+	Makefile \
+	SRCFILES \
+	vdidsp.S \
+	optimize.mak \
+	${empty}
+
+EXTRA_DIST2:=\
+	GNUmakefile \
+	${empty}
+
+SRCS:=${BDOS_SRCS}
+
+# TOS 1.02: initially same as 1.00
+BDOS_102_OBJS = $(BDOS_100_OBJS)
+BDOS_102_OBJS1 = $(BDOS_100_OBJS1)
+BDOS_102_OBJS2 = $(BDOS_100_OBJS2)
+BDOS_102_OBJS3 = $(BDOS_100_OBJS3)
