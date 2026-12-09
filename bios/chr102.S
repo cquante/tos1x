@@ -637,8 +637,18 @@ soundir8:
 #endif
 
 #if TOSVERSION < 0x104
-/* 1.02: keyboard tables still part of this module */
+/*
+ * 1.02: keyboard tables still part of this module.
+ * In the later builds (SG, SE: 09/1987) they are in the data segment.
+ */
+#define KEYTBL_IN_DATA ((TOSVERSION == 0x102) & ((OS_COUNTRY == CTRY_SG) | (OS_COUNTRY == CTRY_SE)))
+#if KEYTBL_IN_DATA
+		data
+#endif
 #include "keytbl.inc"
+#if KEYTBL_IN_DATA
+		text
+#endif
 #endif
 
 /***********************************************************************************
@@ -3214,6 +3224,9 @@ soundir8:
 #endif
 
 #if TOSVERSION < 0x104
+#if KEYTBL_IN_DATA
+		data
+#endif
 #include "sounds.inc"
 #endif
 

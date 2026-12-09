@@ -43,6 +43,18 @@
 #undef OS_DOSDATE
 #define OS_DATE $04221987
 #define OS_DOSDATE $0E96
+#if OS_COUNTRY == CTRY_SG
+#undef OS_DATE
+#undef OS_DOSDATE
+#define OS_DATE $09161987
+#define OS_DOSDATE $0F30
+#endif
+#if OS_COUNTRY == CTRY_SE
+#undef OS_DATE
+#undef OS_DOSDATE
+#define OS_DATE $09151987
+#define OS_DOSDATE $0F2F
+#endif
 #endif
 
 #if TOSVERSION >= 0x104
