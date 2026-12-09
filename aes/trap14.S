@@ -65,7 +65,14 @@
 	xdef trp14aret
 	comm trp14aret,4
 
-#if OLD_SFCODE | (OS_COUNTRY != CTRY_FR)
+/* 1.02 has showfile() in assembler, which does not need the old entry points */
+#if (OLD_SFCODE | (OS_COUNTRY != CTRY_FR)) & (TOSVERSION < 0x102)
+#define OLD_BIOSCALLS 1
+#else
+#define OLD_BIOSCALLS 0
+#endif
+
+#if OLD_BIOSCALLS
 /*
  * entry points only used by older code from showfile()
  */
@@ -136,7 +143,7 @@ _fc_swp68:
 /* 404: 00e3576c */
 /* 104de: 00fe7582 */
 /* 106de: 00e29e74 */
-#if !(OLD_SFCODE | (OS_COUNTRY != CTRY_FR))
+#if !OLD_BIOSCALLS
 	xdef _bios
 _bios: ds.b 0
 #endif
@@ -149,7 +156,7 @@ _trp13: ds.b 0
 	rts
 
 
-#if !(OLD_SFCODE | (OS_COUNTRY != CTRY_FR))
+#if !OLD_BIOSCALLS
 	xdef _xbios
 _xbios: ds.b 0
 #endif
