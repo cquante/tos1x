@@ -132,9 +132,32 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 - gembind.c: 1.02 has no wind_new, fsel_exinput; fsel_input still
   ignores the return value (bra L9995), the default case uses the
   constant ALRTNOFUNC (27) instead of no_aes.
-- **tos2.img links** (stub: do_1alert of the desktop). First difference
-  is at $fd9b9d; drift.py shows the layout. 372 of 434 compared
-  functions are already identical on the mnemonic level.
+- **tos2.img links.** The code is identical with the ROM from $fd9b5c up to
+  do_optnmenu ($fe1c48) in desktop.c, except for act_chg (2 merged pushes,
+  see below). Done so far for 1.02 (all under `#if TOSVERSION`):
+  - AES: g_wsend (gemjstrt, hctl_window, ev_mesag/ev_multi), ctlmouse,
+    getmouse/putmouse, geminit (indisp, resolution in pred_dinf),
+    gembind, sh_main (sh_iscart instead of s_tail[0] == 0xff, no
+    sh_fixtail).
+  - Desktop: THEDSK without g_flist (separate allocated array `g_flist`,
+    g_xlen is long, size 0x4a96); read_inf/save_inf (2nd byte of #E keeps
+    the blitter bits in cdclk_save), set_infpath, app_blddesk, cnx_get,
+    d_dofcopy (rewritten), do_namecon/form_do (desk_wait), ap_init,
+    inf_show (message loop), ins_app, fun_d2desk, pro_chdir, cartridge
+    window handling (global buffer `g_cartname`, STROMRDONLY).
+- Line-F table: F314 is objc_change, F828 get_ctrl (were unknown).
+- **Next problem: the desktop resource of 1.02.** do_optnmenu uses a menu
+  item 44 (blitter, `d->g_cdclkpref` is used as s_bitblt) and form_alert
+  with literal (country dependent) strings for "save desktop" and
+  "hardcopy". desk/rsc/102 has the .rsc files, but no .h/.hrd yet; the
+  1.00 headers are still used.
+- act_chg: the target merges `move 4(a3),-(sp); move 2(a3),-(sp)` (first
+  pair), bin/linux/optimize merges the last pair. Elsewhere (desk
+  bindings) 1.02 merges the last pair too, so the source of act_chg
+  probably differs. Open.
+- RAM: new variables (g_flist, g_cartname, sh_iscart, g_wsend, _maddr,
+  mform) are only placed provisionally; the AES/desktop RAM layout is
+  still the one of 1.00 (THEDSK offsets differ too).
 
 ## Next steps
 

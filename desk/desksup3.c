@@ -534,6 +534,9 @@ PP(register int16_t curr;)
 			DOS_ERR = 0;
 		if (DOS_ERR == 0)
 		{
+#if TOSVERSION == 0x102
+			if (drv != CHAR_FOR_CARTRIDGE)
+#endif
 			pro_chdir(drv, "");
 			
 			do_diropen(pw, TRUE, curr, drv, "", "*", "*", (GRECT *) &d->g_screen[pw->w_root].ob_x);
@@ -624,8 +627,15 @@ PP(register int16_t curr;)
 	} else
 	{
 		pw = win_find(d->g_cwin);
-#if TOSVERSION >= 0x102
+#if TOSVERSION >= 0x104
 		sh_iscart = streq(pw->w_name, CARTNAME(d)) ? TRUE : FALSE;
+#else
+#if TOSVERSION >= 0x102
+		if (streq(pw->w_name, CARTNAME(d)))
+			sh_iscart = TRUE;
+		else
+			sh_iscart = FALSE;
+#endif
 #endif
 		if (pf)
 			fpd_parse(pw->w_path->p_spec, &drv, path, name, ext);
