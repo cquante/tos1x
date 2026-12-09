@@ -299,6 +299,13 @@ typedef struct {
  * the desktop, not by GEMDOS.
  */
 #define CHAR_FOR_CARTRIDGE 'c'
+#if TOSVERSION == 0x102
+/* 1.02 keeps the name of the cartridge window in a global buffer */
+extern char g_cartname[];
+#define CARTNAME(d) g_cartname
+#else
+#define CARTNAME(d) ((d)->p_cartname)
+#endif
 
 
 /*

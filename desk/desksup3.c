@@ -343,6 +343,9 @@ PP(register GRECT *pt;)
 	if (drv == CHAR_FOR_CARTRIDGE)
 	{
 		strcpy(pw->w_name, S_CARTNAME);
+#if TOSVERSION == 0x102
+		strcpy(g_cartname, pw->w_name);
+#endif
 	} else
 	{
 		/* set new name and info lines for window */
@@ -621,8 +624,8 @@ PP(register int16_t curr;)
 	} else
 	{
 		pw = win_find(d->g_cwin);
-#if TOSVERSION >= 0x104
-		sh_iscart = streq(pw->w_name, d->p_cartname) ? TRUE : FALSE;
+#if TOSVERSION >= 0x102
+		sh_iscart = streq(pw->w_name, CARTNAME(d)) ? TRUE : FALSE;
 #endif
 		if (pf)
 			fpd_parse(pw->w_path->p_spec, &drv, path, name, ext);

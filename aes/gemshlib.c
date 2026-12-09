@@ -120,6 +120,9 @@
 /* if TRUE then do an an exec on the current command else exit and return to DOS  */
 int16_t sh_doexec;
 int16_t sh_dodef;
+#if TOSVERSION >= 0x102
+BOOLEAN sh_iscart;
+#endif
 
 /* used to signal if the curren tly running appl is a GEM app */
 int16_t sh_isgem;
@@ -147,7 +150,9 @@ BOOLEAN sh_path PROTO((int16_t whichone, char *dp, char *pname));
 #undef Getrez
 #define Getrez() trp14(4)
 
+#if TOSVERSION < 0x102
 LINEF_STATIC VOID sh_fixtail PROTO((NOTHING));
+#endif
 LINEF_STATIC BOOLEAN sh_rom PROTO((NOTHING));
 
 
@@ -214,7 +219,9 @@ PP(const char *ptail;)
 		sh_isgem = !isgem ? FALSE : TRUE;	/* isgem may not = 1    */
 	} else
 	{
+#if TOSVERSION < 0x102
 		sh_fixtail();
+#endif
 		if (sh_find(ad_shcmd, NULL))
 		{
 			sh_draw(ad_shcmd, ROOT, 1);
@@ -597,6 +604,7 @@ PP(SHFIND_PROC routine;)
 }
 
 
+#if TOSVERSION < 0x102
 /* 100de: 00feacdc */
 LINEF_STATIC VOID sh_fixtail(NOTHING)
 {
@@ -611,6 +619,7 @@ LINEF_STATIC VOID sh_fixtail(NOTHING)
 		len--;
 	}
 }
+#endif
 
 
 /*
@@ -662,6 +671,18 @@ VOID sh_main(NOTHING)
 			ratinit();
 		}
 #if CARTRIDGE
+#if TOSVERSION >= 0x102
+		if (sh_iscart)
+		{
+			DGLO->s_tail[0] = strlen(&DGLO->s_tail[1]);
+			sh_draw(ad_shcmd, ROOT, 1);
+			cart_exec(ad_shcmd, ad_shtail);	/* only filename!  */
+			DGLO->s_tail[0] = '\0';
+			sh_iscart = FALSE;
+			sh_dodef = TRUE;
+			continue;
+		}
+#else
 		if (DGLO->s_tail[0] == 0xff)
 		{
 			DGLO->s_tail[0] = strlen(&DGLO->s_tail[1]);
@@ -671,7 +692,10 @@ VOID sh_main(NOTHING)
 			sh_dodef = TRUE;
 		}
 #endif
+#endif
+#if TOSVERSION < 0x102
 		sh_fixtail();
+#endif
 
 		if (sh_dodef)					/* goto to desktop  */
 		{

@@ -26,6 +26,37 @@ BOOLEAN pro_chdir(P(int) drv, P(const char *) path)
 PP(int drv;)
 PP(const char *path;)
 {
+#if TOSVERSION >= 0x102
+	int i;
+	char *ptr;
+
+	ptr = g_buffer;
+	if (drv == CHAR_FOR_CARTRIDGE)
+	{
+		DOS_ERR = 0;
+		return TRUE;
+	}
+	/* change to directory that application is in */
+	if (drv != 0)
+	{
+		dos_sdrv(drv - 'A');
+		ptr[256] = '\\';
+		strcpy(ptr + 257, path);
+		for (i = 1; ptr[i + 256] != '\0'; )
+		{
+			if (ptr[i + 256] == ' ' || ptr[i + 256] == '*')
+			{
+				ptr[i + 256] = '\0';
+				break;
+			} else
+			{
+				i++;
+			}
+		}
+		dos_chdir(ptr + 256);
+	}
+	return TRUE;
+#else
 	register THEDSK *d;
 	
 	d = thedesk;
@@ -40,6 +71,7 @@ PP(const char *path;)
 		dos_chdir(ADDR(&d->g_srcpth[0]));
 	}
 	return TRUE;
+#endif
 }
 
 

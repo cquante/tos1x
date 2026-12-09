@@ -199,6 +199,10 @@ PP(register APP *app;)
 
 	if (LWGET(OB_STATE(APOK)) & SELECTED)
 	{	
+#if TOSVERSION >= 0x102
+		if (apptype & AF_ISFMEM)
+			newapptype |= AF_ISFMEM;
+#endif
 		if (!streq(buffer, newname) || !streq(ext, newext) || isnew)
 		{
 			newapp = app_alloc(TRUE);

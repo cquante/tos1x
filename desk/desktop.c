@@ -33,8 +33,10 @@ static int8_t const ILL_NOTOP[] = { NEWFITEM, CLSFITEM, CLSWITEM, 0 };
 static int8_t const ILL_DESKTOP[] = { NEWFITEM, CLSFITEM, CLSWITEM, ICONITEM, TEXTITEM, NAMEITEM, DATEITEM, SIZEITEM, TYPEITEM, 0 };
 static int8_t const ILL_YSEL[] = { OPENITEM, IDSKITEM, FORMITEM, SHOWITEM, 0 };
 static int8_t const ILL_CART[] = { SHOWITEM, NEWFITEM, FORMITEM, OUTPITEM, IAPPITEM, 0 };
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 static int8_t const ILL_NOCART[] = { NEWFITEM, 0 };
+#endif
+#if TOSVERSION >= 0x104
 static int16_t const top_items[] = { ABOUITEM, OPENITEM, ICONITEM, IDSKITEM, 0 };
 #endif
 
@@ -179,14 +181,14 @@ PP(register LPTREE tree;)
 	pvalue = win_ontop() ? ILL_DESKTOP : ILL_NOTOP;
 	men_list(tree, pvalue, pvalue != ILL_DESKTOP ? FALSE : TRUE);
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	{
 		BOOLEAN iscart;
 		DESKWIN *pw;
 		pw = win_ontop();
 		if (pw != NULL)
 		{
-			if (streq(pw->w_name, thedesk->p_cartname))
+			if (streq(pw->w_name, CARTNAME(thedesk)))
 				iscart = FALSE;
 			else
 				iscart = TRUE;

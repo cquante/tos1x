@@ -601,7 +601,8 @@ _endvdibss: ds.b 0
  * AES+DESKTOP area still is the one of 1.00
  */
 	PTR(_g_flist)
-	ds.b 48 /* unused */
+	V(_g_cartname,b,14) /* FIXME: size */
+	ds.b 34 /* unused */
 #else
 	ds.b 52 /* unused */
 #endif

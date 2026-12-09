@@ -358,11 +358,11 @@ PP(int16_t dobj;)
 	
 	srcwin = win_find(wh);
 	dstwin = win_find(dest_wh);
-#if 0 /* BUG: cartridge not handled */
-	if (streq(srcwin->w_name, thedesk->p_cartname) ||
-		streq(dstwin->w_name, thedesk->p_cartname))
+#if TOSVERSION == 0x102 /* BUG: cartridge not handled in other versions */
+	if (streq(srcwin->w_name, CARTNAME(thedesk)) ||
+		streq(dstwin->w_name, CARTNAME(thedesk)))
 	{
-		fun_alert(1, STNOROM, NULL);
+		fun_alert(1, STROMRDONLY, NULL);
 	} else
 #endif
 	{
@@ -391,14 +391,14 @@ PP(int16_t obj;)
 	
 	app = app_afind(TRUE, AT_ISFILE, obj, NULL, NULL);
 	win = win_find(wh);
-#if 0 /* BUG: cartridge & trashcan not handled */
-	if (streq(win->w_name, thedesk->p_cartname))
+#if TOSVERSION == 0x102 /* BUG: cartridge & trashcan not handled in other versions */
+	if (streq(win->w_name, CARTNAME(thedesk)))
 	{
 		switch (app->a_type)
 		{
 		case AT_ISDISK:
 		case AT_ISCART:
-			fun_alert(1, STNOROM, NULL);
+			fun_alert(1, STROMRDONLY, NULL);
 			break;
 		case AT_ISTRSH:
 			form_error(~E_ACCDN - 30);
@@ -528,6 +528,13 @@ PP(int16_t dobj;)
 
 		if (source == target)
 			continue;
+#if TOSVERSION >= 0x102
+		if (source->a_type == AT_ISCART || source->a_type == AT_ISTRSH)
+		{
+			fun_alert(1, STNODRAG, NULL);
+			return FALSE;
+		} else
+#else
 		if (source->a_type == AT_ISTRSH)
 		{
 			fun_alert(1, STNODRAG, NULL);
@@ -537,6 +544,7 @@ PP(int16_t dobj;)
 			fun_alert(1, STNODRAG, NULL);
 			return FALSE;
 		} else
+#endif
 		{
 			fbutton = TRUE;
 			switch (target->a_type)
