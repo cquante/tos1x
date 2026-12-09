@@ -17,6 +17,12 @@
  *       -------------------------------------------------------------
  */
 
+#include "config.h"
+#if (TOSVERSION == 0x102) & BINEXACT
+/* 1.02 calls these via their second entries in the Line-F table */
+#define gsx_gclip gsx_fgclip
+#define gsx_moff gsx_fmoff
+#endif
 #include "aes.h"
 #include "gemlib.h"
 #include "taddr.h"

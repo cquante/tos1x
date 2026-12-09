@@ -301,10 +301,8 @@ BOOLEAN sh_tographic(NOTHING)
 	gsx_sclip(&gl_rscreen);				/* set initial clip rect */
 	gsx_malloc();						/* allocate screen space BUG: not checked */
 #if (TOSVERSION == 0x102) & BINEXACT
-	/* the argument for gsx_mfset is already stored before the call to ratinit */
-	asm("move.l     _ad_hgmice,(a7)");
+	gsx_mfset(ad_hgmice);				/* put mouse to hourglass */
 	ratinit();							/* start up the mouse   */
-	asm("jsr        _gsx_mfset");		/* put mouse to hourglass */
 #else
 	ratinit();							/* start up the mouse   */
 	gsx_mfset(ad_hgmice);				/* put mouse to hourglass */
@@ -777,6 +775,10 @@ VOID sh_main(NOTHING)
 
 
 /* 100de: 00feaf14 */
+#if TOSVERSION == 0x102
+extern char const s_print[];
+#endif
+
 BOOLEAN sh_rom(NOTHING)
 {
 	BOOLEAN ret;
@@ -790,7 +792,11 @@ BOOLEAN sh_rom(NOTHING)
 		sh_type(tail);
 		break;
 	case CMD_PRINT:
+#if TOSVERSION == 0x102
+		strcpy(ad_shcmd, s_print);
+#else
 		strcpy(ad_shcmd, S_PRINT);
+#endif
 		strcat(ad_shcmd, tail);
 		sh_draw(ad_shcmd, ROOT, 1);
 		sh_print(tail);

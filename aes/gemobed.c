@@ -44,6 +44,14 @@
  *	-------------------------------------------------------------
  */
 
+#include "config.h"
+#if (TOSVERSION == 0x102) & BINEXACT
+/* 1.02 calls these via their second entries in the Line-F table */
+#define gsx_attr gsx_fattr
+#define gsx_gclip gsx_fgclip
+#define gsx_cline gsx_fcline
+#define ob_format ob_fformat
+#endif
 #include "aes.h"
 #include "gemlib.h"
 #include "taddr.h"

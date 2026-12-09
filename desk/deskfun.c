@@ -401,7 +401,7 @@ PP(int16_t obj;)
 			fun_alert(1, STROMRDONLY, NULL);
 			break;
 		case AT_ISTRSH:
-			form_error(~E_ACCDN - 30);
+			fm_error(~E_ACCDN - 30);
 			break;
 		}
 	} else

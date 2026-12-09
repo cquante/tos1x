@@ -55,10 +55,7 @@
 	
 #if TOSVERSION >= 0x102
 /* used by gembind:graf_mouse as a flag */
-	xdef _maddr
-	comm _maddr,4
-	xdef mform
-	comm mform,74  /* sizeof(MFORM) */
+/* _maddr and mform are in common/vars.S */
 #endif
 	xdef trp13aret
 	comm trp13aret,4

@@ -631,6 +631,9 @@ BOOLEAN desk_pref(NOTHING)
 	register int16_t cno;
 	register int i;
 	short flag;
+#if (TOSVERSION == 0x102) & BINEXACT
+	long unused;
+#endif
 
 	d = thedesk;
 	tree = (LPTREE)d->g_atree[ADSETPREF];

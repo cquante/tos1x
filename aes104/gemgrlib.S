@@ -724,7 +724,11 @@ _gr_watchbox:
 	move.l	sp,a6			;a6 = &t
 
 	move.l	ez_glrsr+2(pc),-(sp)	;+36 pick this up from previous use
+#if TOSVERSION == 0x102
+	jsr	_gsx_aclip		;gsx_sclip(&gl_rscreen)
+#else
 	jsr	_gsx_sclip		;gsx_sclip(&gl_rscreen)
+#endif
 
 	move.l	a6,-(sp)		;+40 parm 3 &t
 	move.w	d5,-(sp)		;+42 parm 2 obj
@@ -744,7 +748,11 @@ lab50:
 	move.w	d5,-(sp)		;+52 parm 2 obj
 	move.l	a5,-(sp)		;+56 parm 1 &tree
 
+#if TOSVERSION == 0x102
+	jsr	_ob_mchange		;ob_change(tree, obj, state, TRUE)
+#else
 	jsr	_ob_change		;ob_change(tree, obj, state, TRUE)
+#endif
 
 	eor.w	d4,d7			;out = !out
 
@@ -820,7 +828,11 @@ gr_stilldn:
 	pea	32+4(sp)	;+36 parm 2 &out
 	move.w	#6,-(sp)	;+38 parm 1 MU_BUTTON | MU_M1
 
+#if TOSVERSION == 0x102
+	jsr	_ev_mmulti	;event multi
+#else
 	jsr	_ev_multi	;event multi
+#endif
 
 	adda.w	#38,sp		;restore stack
 
@@ -1014,7 +1026,11 @@ _gr_setup:
 gr_setup:
 ez_glrsr:                     /* note: immed "gl_rscreen" ref'd elsewhere via ez_glrsr+2(pc) */
 	move.l	#_gl_rscreen,-(sp)	;+4  parm 1 &gl_rscreen
+#if TOSVERSION == 0x102
+	jsr	_gsx_aclip		;    gsx_sclip(&gl_rscreen);
+#else
 	jsr	_gsx_sclip		;    gsx_sclip(&gl_rscreen);
+#endif
 
 	move.w	4+4(sp),(sp)		;+4  parm 3 color
 	moveq	#3,d0			;d0[31:16]=0=FALSE,d0[15:00]=3=MD_XOR
@@ -1134,7 +1150,11 @@ _gr_rubwind:
 gr_rubwind:
 	movem.l	d3-d6/a3-a6,-(sp) ;+32 reserve 8 bytes of local & d5-d6/a3-a6
 	move.w	#1,-(sp)	;+34 parm 1 TRUE
+#if TOSVERSION == 0x102
+	jsr	_wm_fupdate	;wm_update(BEG_UPDATE)
+#else
 	jsr	_wm_update	;wm_update(BEG_UPDATE)
+#endif
 
 	bsr	gr_setup	;gr_setup(BLACK)  black is true!
 
@@ -1188,7 +1208,11 @@ wdhtlp:
 	move.w	(a3),(a6)	;*phend = o.g_h
 
 	clr.w	-(sp)		;+36 parm 1 FALSE
+#if TOSVERSION == 0x102
+	jsr	_wm_fupdate	;wm_update(END_UPDATE)
+#else
 	jsr	_wm_update	;wm_update(END_UPDATE)
+#endif
 	adda.w	#12,sp		;+24 adjust stack
 	movem.l	(sp)+,d5-d6/a3-a6	;+0
 	rts
@@ -1282,7 +1306,11 @@ _gr_fdragbox: ds.b 0
 *					;a6 = &pdy
 
 	move.w	#1,-(sp)		;+38 parm 1
+#if TOSVERSION == 0x102
+	jsr	_wm_fupdate		;wm_update(BEG_UPDATE)
+#else
 	jsr	_wm_update		;wm_update(BEG_UPDATE)
+#endif
 	jsr	_gr_setup		;gr_setup(TRUE) black = true
 
 
@@ -1346,7 +1374,11 @@ lab31:
 	move.l	a0,-(sp)	;+62 parm 2 &o
 
 	move.l	a4,-(sp)	;+66 parm 1 &pc
+#if TOSVERSION == 0x102
+	jsr	_rc_constrain	;rc_constrain(pc, &o)
+#else
 	jsr	_rc_fconstrain	;rc_constrain(pc, &o)
+#endif
 
 	lea	66-36(sp),a0	;a0 => mx
 	move.l	(a0)+,-(sp)	;+70 parm 3 mx  parm 4 my
@@ -1363,7 +1395,11 @@ lab31:
 	move.w	54-30(sp),(a6)	;*pdy = o.g_y
 
 	clr.w	-(sp)		;+56
+#if TOSVERSION == 0x102
+	jsr	_wm_fupdate	; wm_update(END_UPDATE)
+#else
 	jsr	_wm_update	; wm_update(END_UPDATE)
+#endif
 
 	adda.w	#36,sp		;+20
 	movem.l	(sp)+,d6-d7/a4-a6	;+0
@@ -1571,3 +1607,18 @@ mklist:
 	dc.l	_yrat
 	dc.l	_button
 	dc.l	_kstate
+
+#if TOSVERSION == 0x102
+/*
+ * second entry of wm_update in the Line-F table; must be defined after
+ * the calls, otherwise they are not translated
+ */
+	xdef	_wm_fupdate
+_wm_fupdate equ 0
+	xdef	_gsx_aclip
+_gsx_aclip equ 0
+	xdef	_ob_mchange
+_ob_mchange equ 0
+	xdef	_ev_mmulti
+_ev_mmulti equ 0
+#endif

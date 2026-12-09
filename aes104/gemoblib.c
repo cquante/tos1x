@@ -822,7 +822,11 @@ PP(int16_t depth;)
 	asm("move.w     -2(a6),-(a7)");
 	asm("move.w     12(a6),-(a7)");
 	asm("move.l     d7,-(a7)");
+#if TOSVERSION == 0x102
+	asm("jsr        _feveryobj");
+#else
 	asm("jsr        _everyobj");
+#endif
 	asm("adda.l     #16,a7");
 #else
 	everyobj(tree, obj, last, just_draw, sx, sy, depth);

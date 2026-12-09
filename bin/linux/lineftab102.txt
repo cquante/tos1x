@@ -58,7 +58,7 @@ F0AC rc_fequal
 F0B0 gr_stilldn
 F0B4 unknown_0b4 unused
 F0B8 unknown_0b8 unused
-F0BC wm_update
+F0BC wm_fupdate
 F0C0 gr_clamp
 F0C4 gr_wait
 F0C8 unknown_0c8 unused
@@ -112,7 +112,7 @@ F184 rawcon
 F188 toupper
 F18C dos_fclose
 F190 unknown_190 unused
-F194 dos_read
+F194 dos_fread
 F198 trap
 F19C unknown_19c unused
 F1A0 trp13

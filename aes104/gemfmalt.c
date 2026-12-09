@@ -284,6 +284,9 @@ PP(const char *palstr;)
 	LPTREE tree;
 	VOIDPTR plong;
 	GRECT d, t;
+#if (TOSVERSION == 0x102) & BINEXACT
+	int16_t unused;
+#endif
 
 	/* init tree pointer */
 	rs_gaddr(ad_sysglo, R_TREE, ALERT, (VOIDPTR *)&tree);

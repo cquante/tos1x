@@ -12,23 +12,23 @@
 		dc.l _gsx_mon              ; F028
 		dc.l _avst_clip            ; F02C
 		dc.l _av_pline             ; F030
-		dc.l 0                     ; F034 FIXME: unknown, target $fe86f8 in 1.02de
+		dc.l _gsx_mon              ; F034 (never called via Line-F)
 		dc.l _gsx2                 ; F038
-		dc.l 0                     ; F03C FIXME: unknown, target $fe86dc in 1.02de
+		dc.l _gsx_moff             ; F03C (never called via Line-F)
 		dc.l _avrt_cpyfm           ; F040
 		dc.l _avro_cpyfm           ; F044
-		dc.l 0                     ; F048 FIXME: unknown, target $fe86f8 in 1.02de
+		dc.l _gsx_mon              ; F048 (never called via Line-F)
 		dc.l _avr_trnfm            ; F04C
 		dc.l _gsx_acode            ; F050
 		dc.l _avst_height          ; F054
-		dc.l 0                     ; F058 FIXME: unknown, target $fe845a in 1.02de
+		dc.l _gsx_1code            ; F058 (never called via Line-F)
 		dc.l _avsl_width           ; F05C
-		dc.l 0                     ; F060 FIXME: unknown, target $fe845a in 1.02de
+		dc.l _gsx_1code            ; F060 (never called via Line-F)
 		dc.l _avr_recfl            ; F064
 		dc.l _LBWMOV               ; F068
-		dc.l 0                     ; F06C FIXME: unknown, target $fe878c in 1.02de
-		dc.l 0                     ; F070 FIXME: unknown, target $fe8764 in 1.02de
-		dc.l 0                     ; F074 FIXME: unknown, target $fe845a in 1.02de
+		dc.l _avst_height          ; F06C (never called via Line-F)
+		dc.l _av_pline             ; F070 (never called via Line-F)
+		dc.l _gsx_1code            ; F074 (never called via Line-F)
 		dc.l _gr_scale             ; F078
 		dc.l _gr_fmovebox          ; F07C
 		dc.l _gsx_xcbox            ; F080
@@ -39,25 +39,25 @@
 		dc.l _ob_actxywh           ; F094 (ob_factxywh, second entry)
 		dc.l _ob_change            ; F098 (ob_mchange, second entry)
 		dc.l _ev_multi             ; F09C (ev_mmulti, second entry)
-		dc.l 0                     ; F0A0 FIXME: unknown, target $fdaa36 in 1.02de
-		dc.l 0                     ; F0A4 FIXME: unknown, target $fdaa36 in 1.02de
-		dc.l 0                     ; F0A8 FIXME: unknown, target $fe86dc in 1.02de
+		dc.l _gsx_xbox             ; F0A0 (never called via Line-F)
+		dc.l _gsx_xbox             ; F0A4 (never called via Line-F)
+		dc.l _gsx_moff             ; F0A8 (never called via Line-F)
 		dc.l _rc_equal             ; F0AC (rc_fequal, second entry)
 		dc.l _gr_stilldn           ; F0B0
-		dc.l 0                     ; F0B4 FIXME: unknown, target $fda48a in 1.02de
-		dc.l 0                     ; F0B8 FIXME: unknown, target $fda578 in 1.02de
-		dc.l _wm_update            ; F0BC
+		dc.l _gsx_sclip            ; F0B4 (never called via Line-F)
+		dc.l _gsx_attr             ; F0B8 (never called via Line-F)
+		dc.l _wm_update            ; F0BC (wm_fupdate, second entry)
 		dc.l _gr_clamp             ; F0C0
 		dc.l _gr_wait              ; F0C4
-		dc.l 0                     ; F0C8 FIXME: unknown, target $fec6d2 in 1.02de
-		dc.l 0                     ; F0CC FIXME: unknown, target $fec6d2 in 1.02de
-		dc.l 0                     ; F0D0 FIXME: unknown, target $fe821a in 1.02de
-		dc.l 0                     ; F0D4 FIXME: unknown, target $fe8346 in 1.02de
+		dc.l _wm_update            ; F0C8 (never called via Line-F)
+		dc.l _wm_update            ; F0CC (never called via Line-F)
+		dc.l _gr_setup             ; F0D0 (never called via Line-F)
+		dc.l _gr_clamp             ; F0D4 (never called via Line-F)
 		dc.l _gsx_mxmy             ; F0D8
 		dc.l _rc_constrain         ; F0DC
-		dc.l 0                     ; F0E0 FIXME: unknown, target $fe81e0 in 1.02de
-		dc.l 0                     ; F0E4 FIXME: unknown, target $fec6d2 in 1.02de
-		dc.l 0                     ; F0E8 FIXME: unknown, target $fe86be in 1.02de
+		dc.l _gr_wait              ; F0E0 (never called via Line-F)
+		dc.l _wm_update            ; F0E4 (never called via Line-F)
+		dc.l _gsx_mxmy             ; F0E8 (never called via Line-F)
 		dc.l _ob_relxywh           ; F0EC
 		dc.l _gr_dragbox           ; F0F0 (gr_fdragbox, second entry)
 		dc.l _mul_div              ; F0F4
@@ -65,13 +65,13 @@
 		dc.l _dos_alloc            ; F0FC (dos_falloc, second entry)
 		dc.l _dos_free             ; F100 (dos_ffree, second entry)
 		dc.l _gsx_start            ; F104
-		dc.l 0                     ; F108 FIXME: unknown, target $fda624 in 1.02de
+		dc.l _gsx_fix              ; F108 (never called via Line-F)
 		dc.l _strlen               ; F10C
 		dc.l _rc_copy              ; F110
 		dc.l _gsx_gclip            ; F114
 		dc.l _far_call             ; F118
 		dc.l _ob_sst               ; F11C
-		dc.l 0                     ; F120 FIXME: unknown, target $fda200 in 1.02de
+		dc.l _gr_inside            ; F120 (never called via Line-F)
 		dc.l _gsx_chkclip          ; F124
 		dc.l _LBCOPY               ; F128
 		dc.l _gr_crack             ; F12C
@@ -99,15 +99,15 @@
 		dc.l _rawcon               ; F184
 		dc.l _toupper              ; F188
 		dc.l _dos_close            ; F18C (dos_fclose, second entry)
-		dc.l 0                     ; F190 FIXME: unknown, target $fe3890 in 1.02de
-		dc.l _dos_read             ; F194
+		dc.l _dos_free             ; F190 (never called via Line-F)
+		dc.l _dos_read             ; F194 (dos_fread, second entry)
 		dc.l _trap                 ; F198
-		dc.l 0                     ; F19C FIXME: unknown, target $fecade in 1.02de
+		dc.l _toupper              ; F19C (never called via Line-F)
 		dc.l _trp13                ; F1A0
-		dc.l 0                     ; F1A4 FIXME: unknown, target $fd9c58 in 1.02de
+		dc.l _trap                 ; F1A4 (never called via Line-F)
 		dc.l _fm_show              ; F1A8
 		dc.l _desk_wait            ; F1AC (desk_wwait, second entry)
-		dc.l 0                     ; F1B0 FIXME: unknown, target $fd9c58 in 1.02de
+		dc.l _trap                 ; F1B0 (never called via Line-F)
 		dc.l _ap_rdwr              ; F1B4
 		dc.l _ap_find              ; F1B8
 		dc.l _ap_tplay             ; F1BC

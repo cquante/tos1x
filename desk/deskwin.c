@@ -192,6 +192,10 @@ PP(int16_t wh;)
 VOID win_top(P(DESKWIN *)thewin)
 PP(DESKWIN *thewin;)
 {
+#if (TOSVERSION == 0x102) & BINEXACT
+	int16_t unused;
+#endif
+
 	objc_order(thedesk->g_pscreen, thewin->w_root, NIL);
 #if TOSVERSION >= 0x104
 	if (!streq(thedesk->p_cartname, thewin->w_name))

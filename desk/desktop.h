@@ -7,6 +7,17 @@
 
 #include "config.h"
 #include "deskdefs.h"
+
+#if (TOSVERSION == 0x102) & BINEXACT
+/*
+ * the 1.02 desktop calls these via their second entries in the Line-F table
+ */
+#define gsx_attr gsx_fattr
+#define gsx_tblt gsx_ftblt
+#define gsx_gclip gsx_fgclip
+#define gsx_moff gsx_fmoff
+#define rc_constrain rc_fconstrain
+#endif
 #include "../aes/aes.h"
 
 #ifndef __COMPILER_H__

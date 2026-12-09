@@ -135,7 +135,7 @@ sfg_2:
 	move.l	a3,-(a7)
 	move.w	a6,-(a7)
 	move.w	d3,-(a7)
-	jsr	_dos_read
+	jsr	_dos_fread
 	addq.l	#8,a7
 	move.w	d0,_sf_len
 	cmp.w	a6,d0
@@ -343,6 +343,8 @@ _dos_fopen equ 0
 _dos_fclose equ 0
 	xdef	_desk_wwait
 _desk_wwait equ 0
+	xdef	_dos_fread
+_dos_fread equ 0
 
 	data
 sf_clrline: dc.b 27,'l',0
@@ -350,11 +352,5 @@ sf_wrapon: dc.b 27,'v',0
 	even
 
 	bss
-	xdef	_sf_pos
-	comm	_sf_pos,2
-	xdef	_sf_eof
-	comm	_sf_eof,2
-	xdef	_sf_len
-	comm	_sf_len,2
 
 #endif /* TOSVERSION == 0x102 */

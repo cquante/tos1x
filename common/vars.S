@@ -359,6 +359,10 @@ _endvdibss: ds.b 0
 	V(savsr,w,1)
 	V(psetsr,w,1)
 	V(dspstk,l,161)
+#if TOSVERSION == 0x102
+	PTR(retaddr)
+	PTR(tr_retsave)
+#endif
 	LONG(_crit_err)
 	LONG(_SAV2TRP)
 	LONG(_savsup)
@@ -386,6 +390,14 @@ _endvdibss: ds.b 0
 	LONG(_CMP_TICK)
 	V(gstack,l,24)
 	V(tstack,l,24)
+#if TOSVERSION == 0x102
+	INT(_sf_pos)
+	INT(_sf_eof)
+	INT(_sf_len)
+	ds.l 1 /* unknown */
+	PTR(_maddr)
+	V(mform,w,37) /* MFORM */
+#else
 #if OLD_SFCODE | (OS_COUNTRY != CTRY_FR)
 	INT(_sf_key)
 	INT(_sf_col)
@@ -397,6 +409,7 @@ _endvdibss: ds.b 0
 	ds.w 1 /* unused */
 	INT(_sf_line)
 	ds.l 1 /* unused */
+#endif
 #endif
 	PTR(trp13aret)
 	PTR(trp14aret)
@@ -426,15 +439,24 @@ _endvdibss: ds.b 0
 	INT(_gl_wschar)
 	LONG(_elinkoff)
 	PTR(_cda)
+#if TOSVERSION == 0x102
+	INT(_g_wsend)
+	INT(_gl_play)
+#endif
 	PTR(_rs_global)
 	PTR(_ad_sysglo)
 	INT(_gl_width)
 	INT(_gl_font)
 	V(_infpath,b,122)
+#if TOSVERSION == 0x102
+	V(_g_cartname,b,20) /* FIXME: size */
+#endif
 	PTR(_gl_cowner)
 	INT(_sh_doexec)
 #if !OLD_SFCODE
+#if TOSVERSION != 0x102
 	INT(_sf_eof)
+#endif
 #endif
 	INT(_gl_patt)
 	GRECT(_gl_rscreen)
@@ -451,7 +473,9 @@ _endvdibss: ds.b 0
 	INT(_gl_hsptschar)
 	INT(_gl_wbox)
 	PTR(_gl_kowner)
+#if TOSVERSION != 0x102
 	INT(_INTER_WSPACE)
+#endif
 	V(_wind_msg,w,8)
 	INT(_gl_fis)
 	V(_wind_spb,b,10)    /* sizeof(SPB) */
@@ -466,21 +490,36 @@ _endvdibss: ds.b 0
 	PTR(_ctl_pd)
 	GRECT(_ctrl)
 	V(_gl_tmp2,b,40)
+#if TOSVERSION == 0x102
+	INT(_gl_mouse)
+#endif
 	V(_gl_dta,b,50)      /* DTA; actually 6 bytes too large */
 	INT(_gl_nrows)
 	INT(_ajunk)
+#if TOSVERSION != 0x102
 	INT(_sf_inptr)
+#endif
 	MFDB(_gl_src)
+#if TOSVERSION == 0x102
+	INT(_tmpmoff)
+	PTR(_gl_store)
+#else
 	INT(_INTER_HSPACE)
+#endif
 	INT(_gl_dabase)
 	INT(_havedesk)
 	V(_gl_adacc,l,MAX_ACCS)
 	INT(_gl_wtop)
 	MFDB(_gl_dst)
 	INT(_fph)
+#if TOSVERSION == 0x102
+	ds.b 12 /* FIXME: unknown */
+	GRECT(_gl_rfs)
+#else
 	GRECT(_gl_rfs)
 #if !OLD_SFCODE
 	INT(_sf_bufsize)
+#endif
 #endif
 	INT(_gl_wptschar)
 	INT(_gl_wsptschar)
@@ -503,6 +542,9 @@ _endvdibss: ds.b 0
 	INT(_gl_hchar)
 	INT(_f_maxlevel)
 	PTR(_eul)
+#if TOSVERSION == 0x102
+	PTR(_g_flist)
+#endif
 	BYTE(_indisp)
 	even
 	INT(_curpid)
@@ -534,6 +576,9 @@ _endvdibss: ds.b 0
 	V(_romdata,b,6*6)
 	INT(_gl_height)
 	INT(_gl_apid)
+#if TOSVERSION == 0x102
+	INT(_tbutton)
+#endif
 	PTR(_rlr)
 	INT(_gl_bdesired)
 	INT(_gl_recd)
@@ -544,9 +589,15 @@ _endvdibss: ds.b 0
 	TEDINFO(_gl_ainfo)
 	INT(_gl_hclip)
 	V(_contrl,w,12)
+#if TOSVERSION != 0x102
 	INT(_ADD_HEIGHT)
+#endif
 	PTR(_g_fslist)
+#if TOSVERSION == 0x102
+	PTR(old_bcode)
+#else
 	PTR(_old_bcode)
+#endif
 	PTR(_ad_path)
 	V(_evx,b,28) /* sizeof(EVB) */
 	PTR(_ad_stdesk)
@@ -566,14 +617,24 @@ _endvdibss: ds.b 0
 	PTR(_zlr)
 	INT(_gl_bpend)
 	INT(_gl_bvdisk)
+#if TOSVERSION == 0x102
+	INT(_gl_mx)
+	INT(_gl_my)
+#endif
 	ds.w 4 /* unused */
 	PTR(_g_wlist)
 	GRECT(_gl_rcenter)
 	INT(_gl_moff)
 	V(_hdr_buff,w,18)   /* RSHDR */
+#if TOSVERSION == 0x102
+	INT(_sh_iscart)
+#endif
 	V(_gl_ws,w,57)   /* workout */
 	INT(_gl_lcolor)
 	INT(_fpcnt)
+#if TOSVERSION == 0x102
+	INT(_tmpmon)
+#endif
 	INT(_button)
 	INT(_gl_graphic)
 	INT(_fc_x)
@@ -583,8 +644,14 @@ _endvdibss: ds.b 0
 	INT(_gl_mask)
 	INT(_DOS_AX)
 	INT(_gl_ticktime)
+#if TOSVERSION != 0x102
 	INT(_ADD_WIDTH)
+#endif
+#if TOSVERSION == 0x102
+	PTR(old_mcode)
+#else
 	PTR(_old_mcode)
+#endif
 	LONG(_gl_mlen)
 	PTR(_ad_envrn)
 	GRECT(_gl_rmnactv)
@@ -600,9 +667,7 @@ _endvdibss: ds.b 0
  * FIXME: new AES/DESKTOP variables of 1.02, the layout of the
  * AES+DESKTOP area still is the one of 1.00
  */
-	PTR(_g_flist)
-	V(_g_cartname,b,14) /* FIXME: size */
-	ds.b 34 /* unused */
+	ds.b 52 /* FIXME */
 #else
 	ds.b 52 /* unused */
 #endif

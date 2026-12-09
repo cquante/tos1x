@@ -126,7 +126,11 @@ _gsx_malloc:
 	move.l	#$00003400,_gl_mlen
 #endif
 	pea	 $3400
+#if TOSVERSION == 0x102
+	jsr	_dos_falloc
+#else
 	jsr	_dos_alloc
+#endif
 	move.l	 d0,_gl_tmp
 
 	lea	16(sp),sp		; clean up stack

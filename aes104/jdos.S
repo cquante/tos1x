@@ -734,8 +734,10 @@ generic:
 	jmp	(a0)			; ... anvd return
 
 	bss
+#if TOSVERSION != 0x102
 	xdef retaddr
 	comm retaddr,4		; saved return address
+#endif
 	text
 
 
@@ -782,5 +784,7 @@ _do_cdir:
 
 
     bss
+#if TOSVERSION != 0x102
     xdef tr_retsave
 	comm tr_retsave,4
+#endif

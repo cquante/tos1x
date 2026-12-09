@@ -384,7 +384,11 @@ PP(int16_t n;)
 		fs_sel(*psel, NORMAL);
 		*psel = 0;
 		fs_format(tree, curr, count);
+#if TOSVERSION == 0x102
+		gsx_fgclip(&r[0]);
+#else
 		gsx_gclip(&r[0]);
+#endif
 		ob_actxywh(tree, F1NAME, &r[1]);
 
 		sy = r[1].g_h;
@@ -543,7 +547,11 @@ PP(int16_t *pbutton;)
 	while (cont)
 	{
 		touchob = firsttime ? 0 : fm_do(tree, FSELECTION);
+#if TOSVERSION == 0x102
+		gsx_fmxmy(&mx, &my);
+#else
 		gsx_mxmy(&mx, &my);
+#endif
 		fpath_len = LSTCPY(DGLO->g_loc1, ad_fpath);
 		if (!streq(DGLO->g_dir, DGLO->g_loc1))
 		{
@@ -610,7 +618,11 @@ PP(int16_t *pbutton;)
 				fs_sel(sel, SELECTED);
 			}
 			/* get string and see if file or folder */
+#if TOSVERSION == 0x102
+			fs_fsget((OBJECT *)tree, touchob, gl_tmp1);
+#else
 			fs_sget((OBJECT *)tree, touchob, gl_tmp1);
+#endif
 			if (gl_tmp1[0] == ' ')
 			{
 				/* copy to selection */
@@ -682,3 +694,9 @@ PP(int16_t *pbutton;)
 
 	return TRUE;
 }
+
+#if (TOSVERSION == 0x102) & BINEXACT
+/* second entry in the Line-F table; must be defined after the call */
+asm("xdef _fs_fsget");
+asm("_fs_fsget equ 0");
+#endif
