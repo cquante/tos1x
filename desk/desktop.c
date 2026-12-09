@@ -456,7 +456,10 @@ PP(int16_t item;)
 		Blitmode(d->s_bitblt ? 0 : 1);
 		d->s_bitblt = !d->s_bitblt;
 		menu_icheck(d->g_atree[ADMENU], BITBLT, d->s_bitblt);
-#else
+		/* BUG: not checked whether call enabled blitter */
+		/* BUG: BITBLT item not disabled if blitter not present */
+		break;
+#endif
 #if TOSVERSION == 0x102
 		break;
 	case BITBLT:
@@ -464,7 +467,6 @@ PP(int16_t item;)
 		Blitmode(d->g_cdclkpref ? 0 : 1);
 		d->g_cdclkpref = !d->g_cdclkpref;
 		menu_icheck(d->g_atree[ADMENU], BITBLT, d->g_cdclkpref);
-#endif
 		/* BUG: not checked whether call enabled blitter */
 		/* BUG: BITBLT item not disabled if blitter not present */
 		break;

@@ -132,32 +132,35 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 - gembind.c: 1.02 has no wind_new, fsel_exinput; fsel_input still
   ignores the return value (bra L9995), the default case uses the
   constant ALRTNOFUNC (27) instead of no_aes.
-- **tos2.img links.** The code is identical with the ROM from $fd9b5c up to
-  do_optnmenu ($fe1c48) in desktop.c, except for act_chg (2 merged pushes,
-  see below). Done so far for 1.02 (all under `#if TOSVERSION`):
-  - AES: g_wsend (gemjstrt, hctl_window, ev_mesag/ev_multi), ctlmouse,
-    getmouse/putmouse, geminit (indisp, resolution in pred_dinf),
-    gembind, sh_main (sh_iscart instead of s_tail[0] == 0xff, no
-    sh_fixtail).
-  - Desktop: THEDSK without g_flist (separate allocated array `g_flist`,
-    g_xlen is long, size 0x4a96); read_inf/save_inf (2nd byte of #E keeps
-    the blitter bits in cdclk_save), set_infpath, app_blddesk, cnx_get,
-    d_dofcopy (rewritten), do_namecon/form_do (desk_wait), ap_init,
-    inf_show (message loop), ins_app, fun_d2desk, pro_chdir, cartridge
-    window handling (global buffer `g_cartname`, STROMRDONLY).
-- Line-F table: F314 is objc_change, F828 get_ctrl (were unknown).
-- **Next problem: the desktop resource of 1.02.** do_optnmenu uses a menu
-  item 44 (blitter, `d->g_cdclkpref` is used as s_bitblt) and form_alert
-  with literal (country dependent) strings for "save desktop" and
-  "hardcopy". desk/rsc/102 has the .rsc files, but no .h/.hrd yet; the
-  1.00 headers are still used.
-- act_chg: the target merges `move 4(a3),-(sp); move 2(a3),-(sp)` (first
-  pair), bin/linux/optimize merges the last pair. Elsewhere (desk
-  bindings) 1.02 merges the last pair too, so the source of act_chg
-  probably differs. Open.
-- RAM: new variables (g_flist, g_cartname, sh_iscart, g_wsend, _maddr,
-  mform) are only placed provisionally; the AES/desktop RAM layout is
-  still the one of 1.00 (THEDSK offsets differ too).
+- **State of tos2.img (AES + desktop):** the code is identical with the
+  ROM from $fd9b5c up to sh_copy ($feda4e) in deskdisk.c; 743 of 771
+  compared functions are identical. Remaining: sh_copy (new memory
+  handling in 1.02), the rest of deskdisk.c, the AES/desktop RAM layout
+  and the data sections (strings of deskshow102.S, see FIXME).
+- **Optimizer of 1.02** (bin/linux/optimize102, `cc68 --optimize-102`,
+  `RUN_OPTIMIZE_2`): used for all AES and desktop modules. It merges word
+  pushes pairwise starting with the first one (also the (sp) slot with the
+  first push, but not if the stack correction would no longer fit into
+  addq, and constants only when not stored to the slot); `clr` is only
+  merged with another `clr`; no `pea`, no `adda.w`. gembind.c used the full
+  optimizer, but without adda.w and without removing `clr R0`
+  (`--optimize-102-pea`, `RUN_OPTIMIZE_3`).
+- **Line-F second entries** (aliases like ob_fdelete, gr_fdragbox,
+  dos_ffree, dos_falloc, dos_fopen, dos_fclose, desk_wwait) are now
+  translated by as68; the callers use the alias name. as68 only translates
+  a call if the symbol is not yet defined at that point, and the linker
+  needs a definition, so the alias is defined *after* the calls (e.g.
+  `_ob_fdelete equ _ob_delete` at the end of gemoblib.c).
+- **Desktop resource 1.02:** desk/rsc/102/deskus.h was generated with
+  tools/rev/rsch.py (names transferred from the 1.00 and 1.04 headers by
+  aligning the object trees). The layout is the same for all countries.
+  New in 1.02: EXTRABOX, L6ITEM, BITBLT (blitter menu item, the flag is kept
+  in `g_cdclkpref`); no STACC1..6.
+- **Desktop strings** that are not in the resource are global data in
+  deskstr102.c (linked after deskdir.o), like in the ROM.
+- **showfile** (sh_type/sh_print) is hand written assembler in 1.02:
+  desk/deskshow102.S.
+- Many smaller 1.02 changes are under `#if TOSVERSION`; see git log.
 
 ## Next steps
 
