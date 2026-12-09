@@ -115,7 +115,7 @@ AESDESK_102_OBJS = \
 ../aes104/gemmnlib.o,\
 ../aes/gemobed.o,\
 ../aes104/gemoblib.o,\
-../aes104/gemrslib.o,\
+../aes/gemrslib.o,\
 ../aes104/gemsclib.o,\
 ../aes/gemshlib.o,\
 ../aes/gemwmlib.o,\

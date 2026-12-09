@@ -4503,7 +4503,7 @@
 "340": "ob_foffset",
 "344": "feveryobj",
 "356": "get_prev",
-"360": "ob_ddelete",
+"360": "ob_fdelete",
 "364": "just_draw",
 "2400": "fix_chpos",
 "2404": "get_addr",

@@ -101,7 +101,7 @@ F158 feveryobj
 F15C r_set
 F160 inside
 F164 get_prev
-F168 ob_ddelete
+F168 ob_fdelete
 F16C just_draw
 F170 LWCOPY
 F174 fs_sset

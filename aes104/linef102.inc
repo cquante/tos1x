@@ -89,7 +89,7 @@
 		dc.l _r_set                ; F15C
 		dc.l _inside               ; F160
 		dc.l _get_prev             ; F164
-		dc.l _ob_delete            ; F168 (ob_ddelete, second entry)
+		dc.l _ob_delete            ; F168 (ob_fdelete, second entry)
 		dc.l _just_draw            ; F16C
 		dc.l _LWCOPY               ; F170
 		dc.l _fs_sset              ; F174
