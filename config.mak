@@ -101,13 +101,14 @@ VARS_OBJS=$(VARS_$(TOSVERSION)_OBJS)
 
 #
 # Source directories.
-# TOS 1.00 and 1.02 differ too much from the later versions; they are
-# built from their own directories (bios100, bdos100, vdi100, aes100,
-# desk100, glue100). 1.02 additionally uses vdi/ and most modules of aes/
-# (shared with 1.04+, see vdi/README.102 and aes/README.102).
+# TOS 1.00 and 1.02 differ too much from the later versions in GEMDOS,
+# AES and desktop; these are built from their own directories (bdos100,
+# vdi100, aes100, desk100, glue100). The BIOS of all versions is in bios/,
+# 1.02 also uses vdi/ and most modules of aes/ (see vdi/README.102 and
+# aes/README.102).
 #
-BIOSDIR_100=bios100 bios
-BIOSDIR_102=bios100 bios
+BIOSDIR_100=bios
+BIOSDIR_102=bios
 BDOSDIR_100=bdos100
 BDOSDIR_102=bdos100
 VDIDIR_100=vdi100

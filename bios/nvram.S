@@ -12,11 +12,13 @@
 
 nvram_rtc_year_offset equ 1980-1968
 
+#if TOSVERSION >= 0x104
         xdef ngetdt
         xdef readRTCTime
         xdef writeRTCTime
         xdef checkRTC
 
+#endif
         text
 
 /* NVRAM_ADDR_REG  equ $ffff8961 */
@@ -26,6 +28,13 @@ rtc_sec         equ $fffffc20
 
 
 #if MSTECLK
+#if !(TOSVERSION >= 0x104)
+
+        xdef ngetdt
+        xdef readRTCTime
+        xdef writeRTCTime
+        xdef checkRTC
+#endif
 
 /* 206de: 00e01a96 */
 /* 104de: 00fc1f4c */
@@ -57,14 +66,20 @@ checkRTC:
 #if TP_76 /* ALARM */
 #include "../tospatch/patches/uhrpatch.S"
 #else
+#if TOSVERSION >= 0x104
 			SETBASEREG
+#endif
 			movea.w   #rtc_sec,a0
+#if TOSVERSION >= 0x104
             move.l    ABSW(_buserror),d2
             movea.l   sp,a2
             move.l    #chkRTC2,ABSW(_buserror)
+#endif
             move.b    #9,27(a0) /* select bank 1 */
 
+#if TOSVERSION >= 0x104
             move.l    d2,ABSW(_buserror)
+#endif
             move.w    #$a05,d0 /* write to alarm time minutes */
             movep.w   d0,5(a0)
             movep.w   5(a0),d1 /* read value back */
@@ -75,8 +90,10 @@ checkRTC:
             move.b    #8,27(a0) /* select bank 0 */
             move.b    #0,29(a0) /* clear test register */
             rts
+#if TOSVERSION >= 0x104
 chkRTC2:    movea.l   a2,sp
             move.l    d2,ABSW(_buserror)
+#endif
 chkRTC3:    ori       #1,ccr                    /* RTC not available */
             rts
 #endif /* TP_76 */

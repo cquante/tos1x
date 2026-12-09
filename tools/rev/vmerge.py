@@ -80,10 +80,10 @@ def key(l):
     if s.lstrip().startswith('*'): s=''
     return ' '.join(s.split())
 
-ADR=r'\b(ABSW2|ABSW|HWABS)\('
+ADR=r'\b(ABSW_OLDL|ABSW2|ABSW|HWABS|VECADR)\('
 def akey(l): return re.sub(ADR,'ADR(',key(l))
 
-COMBO={('ABSW','ABSW2'):'ABSW_OLDL',('ABSW2','ABSW'):'ABSW_NEWL',('ABSW','HWABS'):'HWABS'}
+COMBO={('ABSW','ABSW2'):'ABSW_OLDL',('ABSW2','ABSW'):'ABSW_NEWL',('ABSW','HWABS'):'HWABS',('ABSW','VECADR'):'VECADR'}
 used=set()
 def combine(a,b):
     ta=re.findall(ADR,key(a)); tb=re.findall(ADR,key(b))
@@ -164,6 +164,9 @@ def main():
         ca=A[lo:hi]; cb=B[b1:b2]
         if all(key(l)=='' for l in ca+cb):
             out+=ca+[l for l in cb if l not in ca]; continue
+        if (not ca or all(key(l)=='' for l in ca)) and all(key(l)=='' or key(l).startswith('#') for l in cb) and any(re.match(r'#\s*define',key(l)) for l in cb):
+            # only macro definitions: harmless for the new versions
+            out+=ca+cb; continue
         if not ca or all(key(l)=='' for l in ca):
             out+=ca+['#if !(%s)'%cond]+cb+['#endif']
         elif not cb:
@@ -179,7 +182,8 @@ def main():
         res.append(noapos([l])[0] if d>0 or allnoapos else l)
     out=res
     hdr=[]
-    defs={'ABSW_OLDL':('ABSW','ABSW2'),'ABSW_NEWL':('ABSW2','ABSW')}
+    # ABSW_OLDL is defined in common/asmdefs.h
+    defs={'ABSW_NEWL':('ABSW2','ABSW')}
     for n in sorted(used):
         if n in defs:
             hdr+=['/* %s: like %s for %s, %s otherwise */'%(n,defs[n][0],cond,defs[n][1]),

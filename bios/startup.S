@@ -46,7 +46,9 @@ save_siz equ nlevels*46+8
 /*       xref __edata       / * end of data section */
         xref _endvdibss    /* end of VDI BSS */
         xref _endgembss    /* end of GEM BSS */
+#if TOSVERSION >= 0x104
         xref __ebss        /* end of BSS */
+#endif
 
 		xref _supstk
 
@@ -106,13 +108,21 @@ TTLOW     equ 7
         xdef  _os_conf
         xdef  _os_dosdate
 
+#if TOSVERSION >= 0x104
         xdef _ui_mupb
 
+#endif
         xref  _root
         xref  _run
 
 _os_entry:
     bra.s   _main       /* os_entry, branch to _main */
+#if !(TOSVERSION >= 0x104)
+
+/* in TOS versions <= 1.02, this is always located at the end of the rom */
+_ui_mupb equ _os_entry+$2fff4
+
+#endif
 os_version:
     dc.w    ATOSVERSION  /* os_version, TOS version */
 reseth:
@@ -124,7 +134,11 @@ os_end:
 os_res1:
     dc.l    _main       /* os_res1, reserved */
 _os_magic:
-    dc.l    _ui_mupb    /* os_magic, pointer to GEM's MUPB */
+#if TOSVERSION >= 0x104
+    dc.l    _ui_mupb    /* os_magic, pointer to GEMs MUPB */
+#else
+    dc.l    _os_entry+$2fff4 /* os_magic, pointer to GEMs MUPB */
+#endif
 _os_date:
     dc.l   OS_DATE      /* os_date, Date of system build */
 _os_conf:               /* Flag for PAL version + country */
@@ -143,13 +157,23 @@ _os_conf:               /* Flag for PAL version + country */
 	/* hack for dutch version: apparently wrong language code used */
     dc.w   (CTRY_SA<<1)+OS_PAL
 #else
+#if TOSVERSION >= 0x104
     dc.w   (OS_COUNTRY<<1)+OS_PAL
+#else
+#if ((OS_COUNTRY == CTRY_DK) | (OS_COUNTRY == CTRY_FI)) & (TOSVERSION == 0x100)
+	/* hack for danish/finnish versions: apparently language code not patched */
+    dc.w   (CTRY_DE<<1)+OS_PAL
+#else
+    dc.w   (OS_COUNTRY<<1)+OS_PAL
+#endif
+#endif
 #endif
 #endif
 #endif
 #endif
 _os_dosdate:
     dc.w   OS_DOSDATE   /* os_date, Date of system build in GEMDOS format */
+#if TOSVERSION >= 0x104
 os_root:
     dc.l   _root        /* Pointer to the GEMDOS mem pool */
 os_kbshift:
@@ -157,7 +181,7 @@ os_kbshift:
 os_run:
     dc.l   _run         /* Pointer to a pointer to the actual basepage */
 os_dummy:
-    dc.l   0            /* _main should start at offset 0x30, shouldn't it? */
+    dc.l   0            /* _main should start at offset 0x30, shouldnt it? */
 
 
         data
@@ -165,6 +189,19 @@ _ui_mupb:
         dc.l GEM_MUPB_MAGIC
         dc.l _endgembss
         dc.l gemstart
+#else
+    /* following variables did not exist in 1.00 */
+#if TOSVERSION >= 0x102
+os_root:
+    dc.l   _root        /* Pointer to the GEMDOS mem pool */
+os_kbshift:
+    dc.l   _shifty      /* Pointer to the keyboard shift keys states */
+os_run:
+    dc.l   _run         /* Pointer to a pointer to the actual basepage */
+os_dummy:
+    dc.l   0            /* _main should start at offset 0x30, shouldnt it? */
+#endif
+#endif
 
 		text
 
@@ -197,7 +234,9 @@ _main:
 #else
         reset                  /* reset all hardware */
 #endif
+#if TOSVERSION >= 0x104
 		SETBASEREG
+#endif
 
 /*
  * Check for diagnostic cartridge
@@ -212,9 +251,13 @@ nodiag:
         bra       memchk
 memcret:
         bne.s     resetvec
-        move.b    ABSW(memctrl),ABSW(memconf)  /* initialize memory controller */
+        move.b    ABSW_OLDL(memctrl),ABSW_OLDL(memconf)  /* initialize memory controller */
 
 resetvec:
+#if !(TOSVERSION >= 0x104)
+		SETBASEREG
+
+#endif
 /*
  * Check, if we should jump to a reset vector after warmboot
  * The high byte of resvector must be zero,
@@ -235,7 +278,9 @@ resetvec:
 /* to a6, otherwise there will be an infinite loop. */
         jmp      (a0)                   /* jump to resvec */
 noreset:
+#if TOSVERSION >= 0x104
 		SETBASEREG
+#endif
 
 
 /*
@@ -251,7 +296,7 @@ noreset:
  */
 meminit:
 
-        lea.l     ABSW(psgsel),a0
+        lea.l     ABSW_OLDL(psgsel),a0
         move.b    #$07,(a0)  /* select mixer control */
         move.b    #$C0,2(a0) /* Port A+B = output */
         move.b    #$0E,(a0)  /* select Port A */
@@ -265,7 +310,7 @@ ret_1b:
 #if TP_02 /* COLOR_60HZ */
         move.b    #0,(v_syncmod).w          /* yes -- twiddle to 60hz */
 #else
-        move.b    #2,ABSW(v_syncmod)        /* yes -- twiddle to 50hz */
+        move.b    #2,ABSW_OLDL(v_syncmod)        /* yes -- twiddle to 50hz */
 #endif
 notpal:
 
@@ -273,7 +318,7 @@ notpal:
  * next, set up the palette(s)
  */
 
-        lea.l     ABSW(palette),a1
+        lea.l     ABSW_OLDL(palette),a1
         move.w    #16-1,d0
         lea.l     dflt_pal(pc),a0
 initpal:
@@ -281,9 +326,16 @@ initpal:
         dbf       d0,initpal
 
 /* set Video screen memory position to 0x10000 */
-        move.b    #$01,ABSW(v_bas_h)
+        move.b    #$01,ABSW_OLDL(v_bas_h)
+#if TOSVERSION >= 0x104
         clr.b     ABSW(v_bas_m)
+#else
+        move.b    #0,ABSW2(v_bas_m)
+#endif
 
+#if !(TOSVERSION >= 0x104)
+		SETBASEREG
+#endif
 #if TOSVERSION >= 0x106
 		clr.b     ABSW(v_bas_l)
 #endif
@@ -299,7 +351,7 @@ memcret2:
 /* First we try to configure the memory controller */
 
             clr.w     d6
-            move.b    #$a,ABSW(memconf)			/* default: setup controller for 2Mb/2Mb */
+            move.b    #$a,ABSW_OLDL(memconf)			/* default: setup controller for 2Mb/2Mb */
 
             movea.w   #$8,a0
             lea       $200008,a1				/* + 2Mb */
@@ -357,7 +409,13 @@ chkmem7:    sub.l     #$200000,d1				/* - 2Mb */
  * memory location) causes us to stop and size the memory accordingly.
  */
 
+#if TOSVERSION >= 0x104
         lea.l     $00008000,a7
+#else
+#if TOSVERSION >= 0x102
+        lea.l     $00008000,a7
+#endif
+#endif
         movea.l   (_buserror).l,a4
         lea.l     st_ramsize_done(pc),a0 /* bus error means end of ram */
         move.l    a0,(_buserror).l
@@ -389,6 +447,7 @@ st_ramsize_done:                    /* bus error or bad ram  */
         move.l    a0,d5               /* d5 = st ram size */
         move.l    a4,(_buserror).l
 
+#if TOSVERSION >= 0x104
 #if TOSVERSION < 0x106
 		SETBASEREG
 		move.l    d5,d0
@@ -403,8 +462,31 @@ st_ramsize_done:                    /* bus error or bad ram  */
 /* =========================================================================== */
 /* ==== This part is executed only on first boot ============================= */
 /* =========================================================================== */
+#else
+/* =========================================================================== */
+/* ==== This part is executed only on first boot ============================= */
+/* =========================================================================== */
+
+#endif
+#if !(TOSVERSION >= 0x104)
+#if TOSVERSION >= 0x102
+		move.l    d5,d0              /* set screen address below 32K stack */
+		sub.l     #$00008000,d0
+		lsr.w     #8,d0
+		move.b    d0,(v_bas_m).l
+		swap      d0
+		move.b    d0,(v_bas_h).l
+#endif
+#endif
 
         /* Clear the memory */
+#if !(TOSVERSION >= 0x104)
+#if TOSVERSION >= 0x102
+		movea.l   d5,a0
+#else
+        move.l    d5,a0
+#endif
+#endif
 #if TOSVERSION >= 0x106
 #if TP_04 /* MEM_INIT & !RAMRESET */
         movea.w   #$100,a0
@@ -426,6 +508,7 @@ clrmem:
 #else
         move.l    #sysvars_start,d4
 #endif
+#if TOSVERSION >= 0x104
         moveq.l   #0,d0
         moveq.l   #0,d1
         moveq.l   #0,d2
@@ -435,6 +518,23 @@ clrmem:
 		movem.l   d0-d3,-(a0)
 		movem.l   d0-d3,-(a0)
 		movem.l   d0-d3,-(a0)
+#else
+#if TOSVERSION >= 0x102
+        moveq.l   #0,d0
+        moveq.l   #0,d1
+        moveq.l   #0,d2
+        moveq.l   #0,d3
+clrmem:
+		movem.l   d0-d3,-(a0)
+		movem.l   d0-d3,-(a0)
+		movem.l   d0-d3,-(a0)
+		movem.l   d0-d3,-(a0)
+#else
+		movem.l   zeroes(pc),d0-d3
+clrmem:
+		movem.l   d0-d3,-(a0)
+#endif
+#endif
         cmpa.l    d4,a0
         bne.s     clrmem
 
@@ -446,7 +546,13 @@ clrmem:
 
         move.l    #$752019F3,ABSW(_memvalid) /* set memvalid to ok */
         move.l    #$237698AA,ABSW(_memval2)  /* set memval2 to ok */
+#if TOSVERSION >= 0x104
         move.l    #$5555AAAA,ABSW(_memval3)  /* set memval3 to ok */
+#else
+#if TOSVERSION >= 0x102
+        move.l    #$5555AAAA,ABSW(_memval3)  /* set memval3 to ok */
+#endif
+#endif
 
 #if TOSVERSION >= 0x106
 		clr.l     ABSW2(_ramtop)             /* no FASTRAM available */
@@ -462,7 +568,15 @@ nomemchk:
 
 /* clear the remainder of the BSS section */
 
+#if TOSVERSION >= 0x104
         movea.l   #__sbss,a0
+#else
+#if TOSVERSION >= 0x102
+        movea.l   #__sbss,a0
+#else
+        movea.w   #__sbss,a0
+#endif
+#endif
         movea.l   #$10000,a1
         moveq.l   #0,d0
 clrbss:
@@ -476,10 +590,15 @@ scrsize equ ((640*400)/8+$300)
 
         movea.l   ABSW(_phystop),a0
         suba.l    #scrsize,a0
+#if TOSVERSION >= 0x104
         move.w    #(scrsize/16)-1,d1
+#endif
         move.l    a0,ABSW(_v_bas_ad)
-        move.b    ABSW(_v_bas_ad+1),ABSW(v_bas_h)
-        move.b    ABSW(_v_bas_ad+2),ABSW(v_bas_m)
+        move.b    ABSW(_v_bas_ad+1),ABSW_OLDL(v_bas_h)
+        move.b    ABSW(_v_bas_ad+2),ABSW_OLDL(v_bas_m)
+#if !(TOSVERSION >= 0x104)
+        move.w    #(scrsize/16)-1,d1
+#endif
 #if TOSVERSION >= 0x106
         move.b    ABSW(_v_bas_ad+3),ABSW(v_bas_l)
 #endif
@@ -496,8 +615,8 @@ clrscr:
         beq.s     gemok
         lea.l     _os_beg(pc),a0
 gemok:
-        move.l    4(a0),ABSW(_end_os)
-        move.l    8(a0),ABSW(_exec_os)
+        move.l    4(a0),ABSW_OLDL(_end_os)
+        move.l    8(a0),ABSW_OLDL(_exec_os)
 
 /* =========================================================================== */
 /* initialize system variables */
@@ -529,6 +648,7 @@ gemok:
         move.l    #_os_entry,ABSW(_sysbase)          /* unnessary; will be overwritten by instoshdr below */
         move.l    #save_beg+save_siz,ABSW(_savptr)   /* register-save pointer for traps 13&14 */
         move.l    #bios_unimpl,ABSW(_swv_vec)        /* ignore monitor changes for now */
+#if TOSVERSION >= 0x104
         clr.l     ABSW(_drvbits)                     /* remove all drives */
 #if TOSVERSION >= 0x106
         move.l    #_do_bell,ABSW(_bell_hook)
@@ -563,7 +683,7 @@ nodmasound:
         bsr       instoshdr
         lea.l     cookies,a0
         move.l    a0,ABSW(_p_cookies)
-        move.l    #$5F435055,(a0)+ /* '_CPU' */
+        move.l    #$5F435055,(a0)+ /* _CPU */
 /* detect CPU type */
         moveq.l   #0,d1         /* assume 68000 */
         movea.w   #_illinst,a2
@@ -589,9 +709,9 @@ cpuexit:
         sne       (_longframe+1).l
 cooVDO:	move.l    #$5F56444F,(a0)+
 		move.l    #$10000,(a0)+             /* 1,0 = STE Shifter */
-		move.l    #$5F4D4348,(a0)+			/* '_MCH' */
+		move.l    #$5F4D4348,(a0)+			/* _MCH */
 		move.l    #$10000,(a0)+             /* 1,x = STE (520, 1040, 2080, 4160, Mega STE, ST Book) */
-        move.l    #$5F534E44,(a0)+ /* '_SND' */
+        move.l    #$5F534E44,(a0)+ /* _SND */
         moveq.l   #1,d1
 		moveq.l   #0,d0
 		move.w    ABSW(STConfig),d0
@@ -601,7 +721,7 @@ cooVDO:	move.l    #$5F56444F,(a0)+
         and.b     #$02,d2
         or.b      d2,d1
         move.l    d1,(a0)+
-        move.l    #$5F535749,(a0)+ /* '_SWI' */
+        move.l    #$5F535749,(a0)+ /* _SWI */
 		move.l    d0,(a0)+
 /* terminate cookie jar */
         clr.l     (a0)+
@@ -642,11 +762,60 @@ initexc:
         move.l    a3,(_zerodiv).l      /* ignore zero divide */
 noexc:
 
+#else
+#if TOSVERSION >= 0x102
+        clr.l     _drvbits                           /* remove all drives */
+#endif
+#if TOSVERSION >= 0x102
+        bsr       instoshdr
+#endif
+		
+/* =========================================================================== */
+/* initialize exception vectors */
+/* =========================================================================== */
+
+        lea.l     just_rte(pc),a3
+        lea.l     bios_unimpl(pc),a4
+		cmpi.l    #$FA52235F,cart_base
+		beq.s     noexc
+        lea.l     any_vec(pc),a1            /* default to exception handler displaying bombs */
+#if !P68010
+		adda.l    #$2000000,a1				/* exception number in top 8 bits of the address */
+#endif
+#if TP_05 /* SHELL_P */
+		clr.l     (_shell_p).w
+        lea.l     (2*4).w,a0
+        moveq     #64-3,d0
+#else
+        lea.l     (2*4).l,a0
+        move.w    #64-3,d0
+#endif
+initexc:
+        move.l    a1,(a0)+
+#if !P68010
+		adda.l    #$1000000,a1				/* increment the exception number */
+#endif
+        dbf       d0,initexc
+
+        move.l    a3,(_zerodiv).l      /* ignore zero divide */
+noexc:
+
+#endif
+#if TOSVERSION >= 0x104
         moveq.l   #6,d0
         lea.l     ABSW(_lvl1vec),a1
 initauto:
         move.l    #just_rte,(a1)+      /* ignore auto vectors */
         dbf       d0,initauto
+#else
+#if TOSVERSION >= 0x102
+        moveq.l   #6,d0
+        lea.l     ABSW(_lvl1vec),a1
+initauto:
+        move.l    #just_rte,(a1)+      /* ignore auto vectors */
+        dbf       d0,initauto
+#endif
+#endif
 
         move.l    #int_vbl,ABSW(_lvl4vec)      /* vblank handler */
         move.l    #int_hbl,ABSW(_lvl2vec)      /* hblank handler */
@@ -668,6 +837,7 @@ initvbl:
         clr.l     (a0)+
         dbf       d0,initvbl
 
+#if TOSVERSION >= 0x104
 /* init bios device vectors */
         lea.l     tconstat,a0
         movea.w   #_bconstat_vec,a1
@@ -675,12 +845,24 @@ initvbl:
 initcon:
         move.l    (a0)+,(a1)+
         dbf       d0,initcon
+#else
+#if TOSVERSION >= 0x102
+/* init bios device vectors */
+        lea.l     tconstat,a0
+        movea.w   #_bconstat_vec,a1
+        moveq.l   #31,d0
+initcon:
+        move.l    (a0)+,(a1)+
+        dbf       d0,initcon
+#endif
+#endif
 
 
 
 /* initialize MFP */
         bsr       initmfp
 
+#if TOSVERSION >= 0x104
 /* reset IKBD */
         move.l    #ikbdres,-(a7)
         move.w    #$0001,-(a7)
@@ -690,48 +872,70 @@ initcon:
 ikbdwait:
         bsr       nodiskboot
         dbf       d0,ikbdwait
+#else
+#if TOSVERSION >= 0x102
+/* reset IKBD */
+        move.l    #ikbdres,-(a7)
+        move.w    #$0001,-(a7)
+        jsr       _ikbdws
+        addq.l    #6,a7
+		move.l    #$00007FFF,d0
+ikbdwait:
+        bsr       nodiskboot
+        dbf       d0,ikbdwait
+#endif
+#endif
 
 /* Run all boot applications from the application cartridge,
  * before video initialization.
  */
         moveq.l   #2,d0
         bsr       _run_cartridge_applications
+#if TOSVERSION >= 0x104
 		SETBASEREG
+#endif
 
 /*
  * check monitor type, and set boot resolution
  */
-        move.b    ABSW(v_shf_mod),d0
+        move.b    ABSW_OLDL(v_shf_mod),d0
 		and.b     #$03,d0
 		cmp.b     #$03,d0
 		bne.s     shfmodok
 		moveq.l   #STHIGH,d0
 shfmodok:
-		move.b    d0,ABSW(_sshiftmod)  /* .. and also system var */
+		move.b    d0,ABSW_OLDL(_sshiftmod)  /* .. and also system var */
 
-		move.b    ABSW(MFP_GPIP),d0
+		move.b    ABSW_OLDL(MFP_GPIP),d0
 		bmi.s     nomonomon
 		lea.l     monchkret(pc),a6
 		bra       waitvbl
 monchkret:
-		move.b    #STHIGH,ABSW(v_shf_mod)
-		move.b    #STHIGH,ABSW(_sshiftmod)
+		move.b    #STHIGH,ABSW_OLDL(v_shf_mod)
+		move.b    #STHIGH,ABSW_OLDL(_sshiftmod)
 nomonomon:
 
+#if TOSVERSION >= 0x104
         bsr       blittest
         jsr       resetdev                /* linaA blitter/no-blitter table init */
+#else
+#if TOSVERSION >= 0x102
+        bsr       blittest
+        jsr       resetdev                /* linaA blitter/no-blitter table init */
+#endif
+#endif
         jsr       esc_init                /* clear screen, initialize cursor */
 
-		cmpi.b    #STMED,ABSW(_sshiftmod)
+		cmpi.b    #STMED,ABSW_OLDL(_sshiftmod)
 		bne.s     nomed
-		move.w    ABSW(palette+30),ABSW(palette+6)
+		move.w    ABSW_OLDL(palette+30),ABSW_OLDL(palette+6)
 nomed:
 
 /*
  * initialize video
  */
         move.l    #_main,ABSW(_swv_vec)     /* RESET system on monitor change */
-        move.w    #$0001,ABSW(_vblsem)      /* enable vblank processing */
+        move.w    #$0001,ABSW_OLDL(_vblsem)      /* enable vblank processing */
 
 /* Run all boot applications from the application cartridge,
  * after hardware initialization.
@@ -763,7 +967,7 @@ _int_priv:
 		movea.l   10(a7),a0       /* get exception pc */
 		move.w    (a0),d0         /* the offending instruction */
 		and.w     #$FFC0,d0       /* isolate move from SR opcode */
-		cmp.w     #$40C0,d0       /* we don't care where "To" was */
+		cmp.w     #$40C0,d0       /* we dont care where "To" was */
 		bne.s     pi_back         /* Not a MOVE SR,XX instruction */
 		move.b    #$42,(a0)       /* turn into move ccr,xx */
 		movem.l   (a7)+,d0/a0
@@ -777,16 +981,23 @@ pi_back:
  * continue with rest of bios initialization
  */
 biosinit: ds.b 0
+#if TOSVERSION >= 0x104
 #if TOSVERSION >= 0x106
 		nop
 #endif
 		jsr       _osinit            /* initialize DOS */
+#else
+		bsr       _osinit            /* initialize DOS */
+#endif
 
+#if TOSVERSION >= 0x104
 /* --- set the current system time and date */
         move.w    _os_dosdate,_date  /* use BIOS time as current time */
+#endif
 #if (HD_WAIT == 1) | (HD_WAIT == 2) | (HD_WAIT == 3)
 		bsr       hd_wait
 #endif
+#if TOSVERSION >= 0x104
         jsr       ngetdt             /* set current time to RTC time */
 #if TP_69 /* TIME_SAVE */
         /* swedish/czech versions have the TIME_SAVE patch applied */
@@ -794,6 +1005,21 @@ biosinit: ds.b 0
 #else
         bcc.s     clockdone
 #endif
+#else
+
+/* --- set the current system time and date */
+
+#if TOSVERSION >= 0x102
+        move.w    _os_dosdate,_date  /* use BIOS time as current time */
+        bsr       ngetdt             /* set current time to RTC time; no IKBD fallback yet in 1.02 */
+#else
+        move.w    _os_dosdate,-(a7)  /* use BIOS time as current time */
+        move.w     #$002B,-(a7)      /* Tsetdate */
+        trap       #1
+        addq.w     #4,a7
+#endif
+#endif
+#if TOSVERSION >= 0x104
         bsr       igetdt             /* read time from the keyboard controller */
         swap      d0
         tst.b     d0
@@ -802,6 +1028,7 @@ biosinit: ds.b 0
         swap      d0
         move.w    d0,_time
 clockdone:
+#endif
 
 /* boot eventually from a block device (floppy or harddisk) */
         bsr       diskboot
@@ -818,8 +1045,19 @@ clockdone:
         bsr       run_reset_resident
         tst.w     _cmdload                     /* load shell from disk? */
         beq.s     nocmd
+#if !(TOSVERSION >= 0x104)
+#if TOSVERSION < 0x102
+        bsr       esce
+#endif
+#endif
         bsr       autoexec
+#if TOSVERSION >= 0x104
         move.l    #_os_entry,_sysbase          /* -> base of OS */
+#else
+#if TOSVERSION >= 0x102
+        move.l    #_os_entry,_sysbase          /* -> base of OS */
+#endif
+#endif
         pea.l     emptystr(pc)                 /* null environment string */
         pea.l     emptystr(pc)                 /* null argument string */
         pea.l     command_prg(pc)              /* push shell filename */
@@ -828,10 +1066,24 @@ clockdone:
 nocmd:
 /* --- bring up GEM: */
         bsr       autoexec
+#if TOSVERSION >= 0x104
         move.l    #_os_entry,_sysbase
+#else
+#if TOSVERSION >= 0x102
+        move.l    #_os_entry,_sysbase
+#endif
+#endif
 /* --- kludge up an enviroment string */
         lea.l     default_env(pc),a0
+#if TOSVERSION >= 0x104
         movea.l   #gem_env,a1
+#else
+#if TOSVERSION >= 0x102
+        movea.l   #gem_env,a1
+#else
+        movea.w   #gem_env,a1
+#endif
+#endif
 copyenv:
         cmpi.b    #$23,(a0)                    /* look for drive# character */
         bne.s     nextenvc
@@ -883,8 +1135,16 @@ gem_prg:     dc.b 'GEM.PRG'
 
 emptystr: dc.b 0,0,0
 
+#if TOSVERSION >= 0x104
 ikbdres:
         dc.b $80,$01
+#else
+#if TOSVERSION >= 0x102
+ikbdres:
+        dc.b $80,$01
+#endif
+
+#endif
 
 /* Run all boot applications from the application cartridge.
  * Beware: Hatari features a special cartridge which is used
@@ -916,6 +1176,7 @@ nodiskboot:
 /* 206de: 00e0097a */
 /* 104de: 00fc054c */
 /* 106de: 00e0065c */
+/* 100fr: 00fc04a8 */
 dmaboot:
 /* --- boot from DMA device */
 dmadone:
@@ -926,11 +1187,17 @@ dmadone:
 #endif
 
 confdone:
+#if TOSVERSION >= 0x104
 		suba.l    a4,a4
+#endif
 dmadev:
         bsr.s     _dmaread             /* read first sector of this device */
         bne.s     nextdev
+#if TOSVERSION >= 0x104
         move.l    _dskbufp(a4),a0      /* buf = _dskbufp */
+#else
+        move.l    ABSW2(_dskbufp),a0   /* buf = _dskbufp */
+#endif
         move.w    #256-1,d1            /* 256 word checksum over the boot sector */
         moveq.l   #0,d0
 dmacrc:
@@ -939,7 +1206,11 @@ dmacrc:
         cmp.w     #$1234,d0            /* checksum == 0x1234? */
         bne.s     nextdev              
         /* execute this valid boot sector */
+#if TOSVERSION >= 0x104
         move.l    _dskbufp(a4),a0      /* buf = _dskbufp */
+#else
+        move.l    ABSW2(_dskbufp),a0   /* buf = _dskbufp */
+#endif
         jsr       (a0)                   /* execute boot sector */
 nextdev:
         add.b     #$20,d7
@@ -950,8 +1221,11 @@ nextdev:
         rts
 
 _dmaread:
+#if TOSVERSION >= 0x104
 		moveq.l   #1,d5
+#endif
 dmaread1:
+#if TOSVERSION >= 0x104
 		lea.l     $ffff8606(a4),a6
 		lea.l     $ffff8604(a4),a5
 		st        _flock(a4)
@@ -959,6 +1233,15 @@ dmaread1:
 		move.b    3(a7),$ffff860d(a4)
 		move.b    2(a7),$ffff860b(a4)
 		move.b    1(a7),$ffff8609(a4)
+#else
+		lea.l     ABSW2($ffff8606),a6
+		lea.l     ABSW2($ffff8604),a5
+		st        ABSW2(_flock)
+		move.l    ABSW2(_dskbufp),-(a7)
+		move.b    3(a7),ABSW2($ffff860d)
+		move.b    2(a7),ABSW2($ffff860b)
+		move.b    1(a7),ABSW2($ffff8609)
+#endif
 		addq.w    #4,a7
 		move.w    #$0098,(a6)
 		move.w    #$0198,(a6)
@@ -968,7 +1251,15 @@ dmaread1:
 		move.b    d7,d0
 		or.b      #$08,d0
 		swap      d0
+#if TOSVERSION >= 0x104
 		move.w    #$008A,d0
+#else
+#if (OS_COUNTRY == CTRY_FR) | (TOSVERSION >= 0x102)
+		move.w    #$008A,d0 /* fix from later TOS versions? */
+#else
+		move.w    #$0088,d0
+#endif
+#endif
 #if TOSVERSION >= 0x106
 		move.l     #2000,d1
 		sub.l      _hz_200.l,d1
@@ -1009,13 +1300,19 @@ dmaread6: ds.b 0
 		move.w    (a5),d0
 		and.w     #$00FF,d0
 		beq.s     dmaread4
+#if TOSVERSION >= 0x104
 		dbf       d5,dmaread1
+#endif
 dmaread3:
 		moveq.l   #-1,d0
 dmaread4:
 		move.w    #$0080,(a6)
 		tst.b     d0
+#if TOSVERSION >= 0x104
 		sf        _flock(a4)
+#else
+		sf        ABSW2(_flock)
+#endif
 		rts
 acmdtab:
 		dc.l      $0000008a,$0000008A,$0000008a,$0001008A
@@ -1025,11 +1322,23 @@ acsistat:
 		moveq.l   #10,d1
 #endif
 acsista0:
+#if TOSVERSION >= 0x104
 		add.l     _hz_200(a4),d1
+#else
+		add.l     ABSW2(_hz_200),d1
+#endif
 acsista1:
+#if TOSVERSION >= 0x104
 		btst      #5,MFP_GPIP(a4)
+#else
+		btst      #5,ABSW2(MFP_GPIP)
+#endif
 		beq.s     acsista2
+#if TOSVERSION >= 0x104
 		cmp.l     _hz_200(a4),d1
+#else
+		cmp.l     ABSW2(_hz_200),d1
+#endif
 #if TOSVERSION >= 0x106
 		bhi.s     acsista1
 #else
@@ -1040,6 +1349,7 @@ acsista2:
 		rts
 
 #endif /* TP_14 */
+
 
 
 /*
@@ -1076,6 +1386,7 @@ cartover:
 /* 306de: 00e00bee */
 /* 206de: 00e00b9a */
 /* 104de: 00fc0652 */
+/* 100fr: 00fc05c0 */
 bios_unimpl:
 		rts
 
@@ -1116,15 +1427,32 @@ memchk2:
 /* 306de: 00e00c06 */
 /* 206de: 00e00bb2 */
 /* 104de: 00fc066a */
+/* 100fr: 00fc05d8 */
 memchk:
 		SETBASEREG
         cmpi.l    #$752019F3,ABSW(_memvalid)     /* test memory configuration validation, check first magic number */
         bne.s     memchk3                      /* (mismatched -- return NE) */
         cmpi.l    #$237698AA,ABSW(_memval2)      /* check one more (for paranoia) */
+#if TOSVERSION >= 0x104
         bne.s     memchk3                      /* (mismatched -- return NE) */
         cmpi.l    #$5555AAAA,ABSW(_memval3)      /* check a third time (for more paranoia) */
+#else
+#if TOSVERSION >= 0x102
+        bne.s     memchk3                      /* (mismatched -- return NE) */
+        cmpi.l    #$5555AAAA,ABSW(_memval3)      /* check a third time (for more paranoia) */
+#endif
+#endif
 memchk3:
         jmp       (a6)                         /* return EQ/NE */
+#if !(TOSVERSION >= 0x104)
+
+#if TOSVERSION < 0x102
+/* four zeroes for memclr */
+zeroes:
+		dc.l 0,0,0,0
+#endif
+
+#endif
 
 /*
  * Default palette assignments.
@@ -1186,6 +1514,7 @@ dflt_pal:
 /* 206de: 00e00bf0 */
 /* 104de: 00fc06aa */
 /* 404: 00e00c9a */
+/* 100fr: 00fc061e */
 int_hbl:
         move.w    d0,-(a7)            /* save d0 */
         move.w    2(a7),d0            /* get status register from stack */
@@ -1206,6 +1535,7 @@ is_ipl:
 /* 208de: 00e00baa */
 /* 104de: 00fc06c0 */
 /* 404: 00e00cb0 */
+/* 100fr: 00fc0634 */
 int_vbl:
         addq.l    #1,_frclock         /* increase num of happened ints */
         subq.w    #1,_vblsem          /* check vbl semaphore */
@@ -1214,6 +1544,7 @@ int_vbl:
         addq.l    #1,_vbclock         /* count number of VBL interrupts */
 		SETBASEREG
 
+#if TOSVERSION >= 0x104
 #if TOSVERSION >= 0x106
 		move.w     sr,-(a7)
 		ori.w      #$0700,sr
@@ -1241,7 +1572,17 @@ nomoncheck:
 		and.b     #3,d0
 		cmp.b     #STHIGH,d0
 		bge.s     vbl_wasmono
+#else
+        move.b    ABSW2(v_shf_mod),d0
+		and.b     #3,d0
+		cmp.b     #STHIGH,d0
+		bge.s     vbl_wasmono
+#endif
+#if TOSVERSION >= 0x104
         btst      #7,d1
+#else
+        btst      #7,ABSW2(MFP_GPIP)
+#endif
         bne.s     vbl_nomonchg
 		move.w    #2000,d0
 vblloop:
@@ -1250,7 +1591,11 @@ vblloop:
 		move.b    #STHIGH,d0
         bra.s     vbl_monchg
 vbl_wasmono:
+#if TOSVERSION >= 0x104
         btst      #7,d1
+#else
+        btst      #7,ABSW2(MFP_GPIP)
+#endif
         beq.s     vbl_nomonchg
         move.b    ABSW(_defshiftmod),d0
 		cmp.b     #STHIGH,d0
@@ -1258,13 +1603,17 @@ vbl_wasmono:
         clr.b     d0 /* STLOW */
 vbl_monchg:
         move.b    d0,ABSW(_sshiftmod)
-		move.b    d0,ABSW(v_shf_mod)
+		move.b    d0,ABSW_OLDL(v_shf_mod)
         movea.l   ABSW(_swv_vec),a0
         jsr       (a0)
 
 vbl_nomonchg:
 
+#if TOSVERSION >= 0x104
         jsr       blink								/* blink cursor */
+#else
+        bsr       blink								/* blink cursor */
+#endif
 		SETBASEREG
 
 /* --- reload color palettes */
@@ -1272,7 +1621,7 @@ vbl_nomonchg:
         tst.l     ABSW(_colorptr)						/* reload color palettes, if(colorptr != NULL).... */
         beq.s     vbl_no_palette
         movea.l   ABSW(_colorptr),a0					/* a0 -> user's color base */
-        lea.l     ABSW(palette),a1					/* a1 -> hardware palette base */
+        lea.l     ABSW_OLDL(palette),a1					/* a1 -> hardware palette base */
         move.w    #16-1,d0								/* d0 = count */
 vbl_palette_loop:
         move.w    (a0)+,(a1)+
@@ -1283,12 +1632,20 @@ vbl_no_palette:
         tst.l     ABSW(_screenpt)
         beq.s     vbl_no_screenpt
         move.l    ABSW(_screenpt),ABSW(_v_bas_ad)
+#if TOSVERSION >= 0x104
 #if TOSVERSION >= 0x106
         move.b    ABSW(_v_bas_ad+3),ABSW(v_bas_l)
 #endif
 		/* BUG: writing any of those bytes will reset low byte to zero */
         move.b    ABSW(_v_bas_ad+2),ABSW(v_bas_m)
         move.b    ABSW(_v_bas_ad+1),ABSW(v_bas_h)
+#else
+		move.l    ABSW(_v_bas_ad),d0
+		lsr.l     #8,d0
+        move.b    d0,ABSW2(v_bas_m)
+		lsr.w     #8,d0
+        move.b    d0,ABSW2(v_bas_h)
+#endif
 vbl_no_screenpt:
 
 /* ------ Call deferred interrupt vectors */
@@ -1323,8 +1680,10 @@ vbl_end:
 /* 306de: 00e00d78 */
 /* 206de: 00e00d1a */
 /* 104de: 00fc07a0 */
+/* 100fr: 00fc0724 */
 just_rte:
         rte
+
 
 /*
  * XBIOS #37 - Vsync - wait for next vblank
@@ -1341,6 +1700,7 @@ vsyncwait:
         beq.s     vsyncwait
         move.w    (a7)+,sr
         rts
+
 
 /*
  * _callcrit - critical error handler binding for C
@@ -1396,9 +1756,11 @@ critret:
 /* 206de: 00e00d3e */
 /* 104de: 00fc07c4 */
 /* 404: 00e00d76 */
+/* 100fr: 00fc074c */
 _xbiostrap:
         lea.l     xbios_vecs(pc),a0
         bra.s     biosxbios
+
 
 /* ==== Trap 13 - BIOS entry point ========================================== */
 
@@ -1467,6 +1829,7 @@ trph3:
 /* 206de: 00e00da4 */
 /* 104de: 00fc0818 */
 /* 106de: 00e009a6 */
+/* 100fr: 00fc079c */
 #define INDIRECT $80000000
 bios_vecs:
         dc.w 12
@@ -1482,6 +1845,7 @@ bios_vecs:
         dc.l _hdv_mediach+INDIRECT /* Mediach */
         dc.l _drvmap
         dc.l _kbshift
+
 
 /* ------ jump table for XBIOS functions: */
 /* 306de: 00e00e2c */
@@ -1530,6 +1894,7 @@ xbios_vecs:
         dc.l _vsync
         dc.l _supexec
         dc.l _puntaes
+#if TOSVERSION >= 0x104
         dc.l bios_unimpl
         dc.l _floprate
 #if TP_64 /* IDE_BOOT */
@@ -1559,7 +1924,41 @@ xbios_vecs:
         dc.l bios_unimpl
         dc.l bios_unimpl
         dc.l _blitmode
+#else
+#if TOSVERSION >= 0x102
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+#if TP_64 /* IDE_BOOT */
+        dc.l dmaread
+#else
+        dc.l bios_unimpl
+#endif
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l bios_unimpl
+        dc.l _blitmode
+#endif
+#endif
 xbvecsend:
+
 
 
 
@@ -1602,9 +2001,28 @@ _supexec:
 /* 306de: 00e00fd6 */
 /* 206de: 00e00ee2 */
 /* 104de: 00fc0956 */
+/* 100fr: 00fc0876 */
+/* 1.02 addresses the device vectors absolute, 1.04 relative to a5 */
+#if TOSVERSION == 0x102
+#define VECADR(x) x
+#else
+#define VECADR(x) ABSW(x)
+#endif
+
 _bbconstat:
+#if TOSVERSION >= 0x104
         lea.l     ABSW(_bconstat_vec),a0
         bra.s     doxconxx
+#else
+#if TOSVERSION >= 0x102
+        lea.l     VECADR(_bconstat_vec),a0
+        bra.s     doxconxx
+#else
+        lea.l     tconstat(pc),a0
+        bra.s     doxconxx
+#endif
+
+#endif
 
 /*
  * BIOS #2 - Bconin  - Get character from device
@@ -1624,8 +2042,19 @@ _bbconstat:
 /* 206de: 00e00eea */
 /* 104de: 00fc095c */
 _bbconin:
+#if TOSVERSION >= 0x104
         lea.l     ABSW(_bconin_vec),a0
         bra.s     doxconxx
+#else
+#if TOSVERSION >= 0x102
+        lea.l     VECADR(_bconin_vec),a0
+        bra.s     doxconxx
+#else
+        lea.l     tconstat+6*4(pc),a0
+        bra.s     doxconxx
+#endif
+
+#endif
 
 /*
  * BIOS #8 - Bcostat - Read status of output device
@@ -1638,8 +2067,19 @@ _bbconin:
 /* 206de: 00e00ef2 */
 /* 104de: 00fc0962 */
 _bbcostat:
+#if TOSVERSION >= 0x104
         lea.l     ABSW(_bcostat_vec),a0
         bra.s     doxconxx
+#else
+#if TOSVERSION >= 0x102
+        lea.l     VECADR(_bcostat_vec),a0
+        bra.s     doxconxx
+#else
+        lea.l     tconstat+12*4(pc),a0
+        bra.s     doxconxx
+#endif
+
+#endif
 
 /*
  * BIOS #3 - Bconout - Print character to output device
@@ -1649,13 +2089,22 @@ _bbcostat:
 /* 104de: 00fc0968 */
 /* 106de: 00e00af6 */
 _bbconout:
+#if TOSVERSION >= 0x104
         lea.l     ABSW(_bconout_vec),a0
+#else
+#if TOSVERSION >= 0x102
+        lea.l     VECADR(_bconout_vec),a0
+#else
+        lea.l     tconstat+18*4(pc),a0
+#endif
+#endif
 
 doxconxx:
         move.w    4(a7),d0            /* get device number */
         lsl.w     #2,d0             /* turn into longword index */
         movea.l   0(a0,d0.w),a0     /* get address of handler */
         jmp       (a0)              /* jump to it */
+
 
 
 /*
@@ -1684,32 +2133,64 @@ tconstat:
         dc.l      _bcon3stat
         dc.l      bios_unimpl
         dc.l      bios_unimpl
+#if TOSVERSION >= 0x104
         dc.l      bios_unimpl
         dc.l      bios_unimpl
+#else
+#if TOSVERSION >= 0x102
+        dc.l      bios_unimpl
+        dc.l      bios_unimpl
+#endif
+
+#endif
         dc.l      _bcon0in
         dc.l      _bcon6in      /* BIOS device 1 (AUX) defaults to RS232 port */
         dc.l      _bcon2in
         dc.l      _bcon3in
         dc.l      bios_unimpl
         dc.l      bios_unimpl
+#if TOSVERSION >= 0x104
         dc.l      bios_unimpl
         dc.l      bios_unimpl
+#else
+#if TOSVERSION >= 0x102
+        dc.l      bios_unimpl
+        dc.l      bios_unimpl
+#endif
+
+#endif
         dc.l      _bco0stat
         dc.l      _bco6stat     /* BIOS device 1 (AUX) defaults to RS232 port */
         dc.l      _bco2stat
         dc.l      _bco4stat     /* BUG compatibility with early TOS versions: MIDI(3) and KBD(4) are swapped */
         dc.l      _bco3stat
         dc.l      bios_unimpl
+#if TOSVERSION >= 0x104
         dc.l      bios_unimpl
         dc.l      bios_unimpl
+#else
+#if TOSVERSION >= 0x102
+        dc.l      bios_unimpl
+        dc.l      bios_unimpl
+#endif
+
+#endif
         dc.l      _bcon0out
         dc.l      _bcon6out     /* BIOS device 1 (AUX) defaults to RS232 port */
         dc.l      _bcon2out
         dc.l      _bcon3out
         dc.l      _bcon4out
         dc.l      _bcon5out
+#if TOSVERSION >= 0x104
         dc.l      bios_unimpl
         dc.l      bios_unimpl
+#else
+#if TOSVERSION >= 0x102
+        dc.l      bios_unimpl
+        dc.l      bios_unimpl
+#endif
+
+#endif
 
 /*
  * BIOS #10 - Drvmap - Read drive bitmap
@@ -1747,6 +2228,7 @@ _drvmap:
 /* 206de: 00e00fb6 */
 /* 104de: 00fc09fe */
 /* 106de: 00e00b8c */
+/* 100fr: 00fc08fe */
 _kbshift:
         moveq.l   #0,d0
         move.b    ABSW(_shifty),d0
@@ -1755,6 +2237,7 @@ _kbshift:
         move.b    d1,ABSW(_shifty)
 kbshift1:
         rts
+
 
 /*
  * BIOS #0 - Getmpb - Load Memory parameter block
@@ -1804,6 +2287,7 @@ _getmpb:
 /* 206de: 00e00ff4 */
 /* 104de: 00fc0a3c */
 /* 106de: 00e00bca */
+/* 100fr: 00fc093c */
 _setexc:
         move.w    4(a7),d0          /* d0 = vector # */
         lsl.w     #2,d0             /* turn into longword index */
@@ -1823,10 +2307,16 @@ setexc1:
 /* 206de: 00e0100c */
 /* 104de: 00fc0a54 */
 /* 106de: 00e00be2 */
+/* 100fr: 00fc0954 */
 _tickcal:
+#if TOSVERSION >= 0x104
         moveq.l   #0,d0
+#else
+        clr.l     d0
+#endif
         move.w    ABSW(_timer_ms),d0
         rts
+
 
 /*
  * XBIOS #2 - Physbase - Get the screen's physical base address
@@ -1839,9 +2329,9 @@ _tickcal:
 /* 106de: 00e00bea */
 _physbase:
         moveq.l   #0,d0             /* cleanup pointer-to-be */
-        move.b    ABSW(v_bas_h),d0    /* load and shift bits 16..23 */
+        move.b    ABSW_OLDL(v_bas_h),d0    /* load and shift bits 16..23 */
         lsl.w     #8,d0
-        move.b    ABSW(v_bas_m),d0    /* load and shift bits 8..15 */
+        move.b    ABSW_OLDL(v_bas_m),d0    /* load and shift bits 8..15 */
         lsl.l     #8,d0
 #if TOSVERSION >= 0x106
         move.b    ABSW(v_bas_l),d0    /* load bits 0..7 */
@@ -1857,9 +2347,11 @@ _physbase:
 /* 206de: 00e01030 */
 /* 104de: 00fc0a6c */
 /* 106de: 00e00bfe */
+/* 100fr: 00fc0970 */
 _logbase:
         move.l    ABSW(_v_bas_ad),d0
         rts
+
 
 /*
  * XBIOS #4 - Getrez - Get the screen's current resolution
@@ -1875,6 +2367,7 @@ _getrez:
 		move.b    ABSW(v_shf_mod),d0          /* get screen rezolution */
         and.b     #3,d0                     /* strip garbage bits */
         rts
+
 
 /*
  * XBIOS #5 - Setscreen/VsetScreen - Set the screen locations
@@ -1898,8 +2391,8 @@ nosetl:
 /* --- set physical location: */
         tst.l     8(a7)                      /* if(physloc < 0) then ignore it */
         bmi.s     nosetp
-        move.b    9(a7),ABSW(v_bas_h)
-        move.b    10(a7),ABSW(v_bas_m)
+        move.b    9(a7),ABSW_OLDL(v_bas_h)
+        move.b    10(a7),ABSW_OLDL(v_bas_m)
 #if TOSVERSION >= 0x106
         move.b    11(a7),ABSW(v_bas_l)
 #endif
@@ -1909,10 +2402,10 @@ nosetp:
         bmi.s     nosetr
         move.b    13(a7),ABSW(_sshiftmod)      /* set software shadow */
         bsr       _vsync
-        move.b    ABSW(_sshiftmod),ABSW(v_shf_mod) /* set hardware location */
+        move.b    ABSW(_sshiftmod),ABSW_OLDL(v_shf_mod) /* set hardware location */
         clr.w     ABSW(_vblsem)                /* disable vblank processing */
         jsr       esc_init                   /* re-initialize glass tty routines */
-        move.w    #1,ABSW(_vblsem)             /* re-enable vblanks */
+        move.w    #1,ABSW_OLDL(_vblsem)             /* re-enable vblanks */
 nosetr:
         rts
 
@@ -1927,9 +2420,11 @@ nosetr:
 /* 206de: 00e0108e */
 /* 104de: 00fc0ac4 */
 /* 106de: 00e00c5c */
+/* 100fr: 00fc09d0 */
 _setpalette:
         move.l    4(a7),ABSW(_colorptr)     /* next VBL will do this */
         rts
+
 
 /*
  * XBIOS #7 - Setcolor - Set the palette number
@@ -1948,7 +2443,7 @@ _setcolor:
         move.w    4(a7),d1                   /* get color number */
         add.w     d1,d1                      /* turn into word index */
         and.w     #$001F,d1                  /* force color range (prevent buserr) */
-        lea.l     ABSW(palette),a0             /* a0 -> base of palette memory */
+        lea.l     ABSW_OLDL(palette),a0          /* a0 -> base of palette memory */
         move.w    0(a0,d1.w),d0              /* return old color */
 #if TOSVERSION >= 0x106
         and.w     #$0FFF,d0                  /* mask dirty bits */
@@ -1971,11 +2466,12 @@ setcol3:
 /* 306de: 00e01202 */
 /* 206de: 00e010c8 */
 /* 104de: 00fc0af0 */
+/* 100fr: 00fc09fe */
 _puntaes:
         movea.l   _os_magic(pc),a0           /* get pointer to magic */
         cmpi.l    #$87654321,(a0)            /* is the magic still there? */
         bne.s     puntaes1                   /* no -- just return */
-        cmpa.l    ABSW(_phystop),a0            /* is it in ROM? */
+        cmpa.l    ABSW_OLDL(_phystop),a0         /* is it in ROM? */
         bge.s     puntaes1                   /* yes -- we can't do anything about it */
         clr.l     (a0)                       /* clobber AES! */
         bra       _main                      /* restart the system */
@@ -1991,23 +2487,28 @@ puntaes1:
 /* 306de: 00e0121c */
 /* 206de: 00e010e2 */
 /* 104de: 00fc0b0a */
+/* 100fr: 00fc0a1a */
 any_vec:
 #if P68000 | (TOSVERSION < 0x200)
 		bsr.s     savp_2                     /* stack PC */
 		nop
 savp_2:
+#if TOSVERSION >= 0x104
 		SETBASEREG
-		move.l    (sp)+,ABSW(_proc_enum)       /* save bogus PC + exception number */
+#endif
+		move.l    (sp)+,ABSW_OLDL(_proc_enum)    /* save bogus PC + exception number */
 #else
 #if !P68010
 		jsr       savp_2                     /* stack PC */
 savp_2:
+#if TOSVERSION >= 0x104
 		SETBASEREG
-		move.l    (sp)+,ABSW(_proc_enum)       /* save bogus PC + exception number */
+#endif
+		move.l    (sp)+,ABSW_OLDL(_proc_enum)    /* save bogus PC + exception number */
 #endif
 #endif
 /* dump the registers, including SSP */
-        movem.l   d0-d7/a0-a7,ABSW(_proc_dregs)
+        movem.l   d0-d7/a0-a7,ABSW_OLDL(_proc_dregs)
 #if P68010
         move.l    2(a7),ABSW(_proc_enum)
 /* get the exception number from the format word */
@@ -2019,28 +2520,34 @@ savp_2:
 #endif
 /* dump the correct value for USP */
         move.l    usp,a0
-        move.l    a0,ABSW(_proc_usp)
+        move.l    a0,ABSW_OLDL(_proc_usp)
 /* dump 16 words from the stack */
         moveq.l   #15,d0
-        lea.l     ABSW(_proc_stk),a0
+        lea.l     ABSW_OLDL(_proc_stk),a0
         movea.l   a7,a1
 any_vec1:
         move.w    (a1)+,(a0)+
         dbf       d0,any_vec1
 /* magic value */
-        move.l    #$12345678,ABSW(_proc_lives)
+        move.l    #$12345678,ABSW_OLDL(_proc_lives)
 
 /* --- draw an appropriate number of 'shrooms on the screen: */
         moveq.l   #0,d1
-        move.b    ABSW(_proc_enum),d1
+        move.b    ABSW_OLDL(_proc_enum),d1
         subq.w    #1,d1
         bsr.s     drawbombs
 /* restore a sane stack (should have probably been done before calling subroutine above) */
-        move.l    #save_beg+save_siz,ABSW(_savptr)        /* clobber BIOS top level */
+        move.l    #save_beg+save_siz,ABSW_OLDL(_savptr)     /* clobber BIOS top level */
+#if TOSVERSION >= 0x104
         move.w    #-1,-(a7)                             /* "error" return condition */
         move.w    #$004C,-(a7)                          /* Pterm */
+#else
+        move.w    #1,-(a7)                              /* "error" return condition */
+        clr.l     -(a7)                                 /* Pterm0; nonsense above: Pterm0 does not pass exitcode */
+#endif
         trap      #1
         bra       _main
+
 
 /*
  * do_shroom - draw little mushroom clouds on the screen
@@ -2054,13 +2561,17 @@ any_vec1:
 /* 104de: 00fc0b56 */
 /* 106de: 00e00cee */
 drawbombs:
-        move.b    ABSW(v_shf_mod),d7
+        move.b    ABSW_OLDL(v_shf_mod),d7
         and.w     #3,d7
         add.w     d7,d7                      /* d7 = rez index */
+#if TOSVERSION >= 0x104
         moveq.l   #0,d0
-        move.b    ABSW(v_bas_h),d0
+#else
+        clr.l     d0
+#endif
+        move.b    ABSW_OLDL(v_bas_h),d0
         lsl.w     #8,d0
-        move.b    ABSW(v_bas_m),d0
+        move.b    ABSW_OLDL(v_bas_m),d0
         lsl.l     #8,d0
 #if TOSVERSION >= 0x106
         move.b    ABSW(v_bas_l),d0
@@ -2070,7 +2581,11 @@ drawbo1:
         adda.w    bofftab(pc,d7.w),a0
 drawbo3:
         lea.l     bombimage,a1               /* a1 -> source from */
+#if TOSVERSION >= 0x104
         move.w    #$000F,d6                  /* d6 = scanline count */
+#else
+        move.w    #16-1,d6                   /* d6 = scanline count */
+#endif
 drawbo4:
         move.w    d1,d2                      /* d2 = # to draw on this line */
         movea.l   a0,a2                      /* safe ptr to beg of line */
@@ -2131,6 +2646,7 @@ _chdv_init:
 autopath:                      dc.b $5c,'AUTO',$5c
 autoname:                      dc.b '*.PRG',0
         dc.l $12345678,$9abcdef0
+
 
 
 /*
@@ -2277,10 +2793,21 @@ autosca4:
 /* 206de: 00e013b2 */
 /* 104de: 00fc0da2 */
 /* 106de: 00e00f3e */
+/* 100any: 00fc0cc4 */
 bombimage:
 #if TP_16 == 0 /* Bomb */
+#if TOSVERSION >= 0x104
         dc.b $06,$00,$29,$00,$00,$80,$48,$40,$11,$f0,$01,$f0,$07,$fc,$0f,$fe
         dc.b $0d,$fe,$1f,$ff,$1f,$ef,$0f,$ee,$0f,$de,$07,$fc,$03,$f8,$00,$e0
+#else
+#if TOSVERSION == 0x102
+        dc.b $06,$00,$29,$00,$00,$80,$48,$40,$11,$f0,$01,$f0,$07,$fc,$0f,$fe
+        dc.b $0d,$fe,$1f,$ff,$1f,$ef,$0f,$ee,$0f,$de,$07,$fc,$03,$f8,$00,$e0
+#else
+        dc.b $06,$00,$29,$00,$00,$80,$48,$40,$11,$f0,$01,$f0,$07,$fc,$0f,$fe
+        dc.b $0f,$fe,$1f,$ff,$1f,$ef,$0f,$ee,$0f,$de,$07,$fc,$03,$f8,$00,$e0
+#endif
+#endif
 #endif
 #if TP_16 == 1 /* PILZE */
         dc.b $07,$c0,$1f,$f0,$3b,$f8,$77,$f4,$b7,$fa,$bb,$fa,$df,$f6,$66,$fc
@@ -2309,6 +2836,7 @@ bombimage:
 /* 206de: 00e013d2 */
 /* 104de: 00fc0dc2 */
 /* 106de: 00e00f5e */
+/* 100any: 00fc0ce4 */
 waitvbl:    lea       MFP_TBDR,a0           /* a0 -> timer B data register */
             lea       MFP_TBCR,a1           /* a1 -> timer B control register */
             move.b    #$10,(a1)             /* reset timer B */
@@ -2326,6 +2854,7 @@ waitvbl4:   cmp.b     (a0),d4
             dbra      d3,waitvbl4
             move.b    #$10,(a1)             /* timer b: reset */
             jmp       (a6)
+
 
 
 /*
@@ -2368,8 +2897,9 @@ run_res2:
 run_res3:
         rts
 
+#if TOSVERSION >= 0x104
 /*
- * XBIOS #23 - Gettime - Gets intelligent keyboard's time and date
+ * XBIOS #23 - Gettime - Gets intelligent keyboards time and date
  *
  * Returns that value (in DOS format) as a 32-bit word.
  * (Time in the low word, date in the high word).
@@ -2384,9 +2914,9 @@ _gettime:
         bra.s     gsettime
 
 /*
- * XBIOS #22 - Settime - Sets the intelligent keyboard's time and date.
+ * XBIOS #22 - Settime - Sets the intelligent keyboards time and date.
  *
- * 'datetime' is a 32-bit DOS-format date and time (time in the low word,
+ * datetime is a 32-bit DOS-format date and time (time in the low word,
  * date in the high word).
  */
 /* 306de: 00e0157c */
@@ -2406,8 +2936,52 @@ gsettime:
         movea.l   a4,a3
 gsettim1:
         jmp       (a3)
+#else
+#if TOSVERSION >= 0x102
+/*
+ * XBIOS #23 - Gettime - Gets intelligent keyboards time and date
+ *
+ * Returns that value (in DOS format) as a 32-bit word.
+ * (Time in the low word, date in the high word).
+ * Since 1.02, the Mega ST realtime clock is used if present.
+ */
+/* 306de: 00e0156e */
+/* 206de: 00e01446 */
+/* 104de: 00fc0e3e */
+/* 106de: 00e00fda */
+/* 102de: 00fc0e96 */
+		xdef _gettime
+_gettime:
+        lea.l     readRTCTime,a3
+        lea.l     igetdt,a4
+        bra.s     gsettime
+
+/*
+ * XBIOS #22 - Settime - Sets the intelligent keyboards time and date.
+ *
+ * datetime is a 32-bit DOS-format date and time (time in the low word,
+ * date in the high word).
+ */
+/* 306de: 00e0157c */
+/* 206de: 00e01454 */
+/* 104de: 00fc0e4c */
+/* 106de: 00e00fe8 */
+/* 102de: 00fc0ea4 */
+		xdef _settime
+_settime:
+        lea.l     writeRTCTime,a3
+        lea.l     isetdt,a4
+gsettime:
+        bsr       checkRTC
+        bcc.s     gsettim1
+        movea.l   a4,a3
+gsettim1:
+        jmp       (a3)
+#endif
+#endif
 
 
+#if TOSVERSION >= 0x104
 /*
  * copy sysbase into memory and patch it
  */
@@ -2432,8 +3006,37 @@ jmpop:
         jmp       $00000000.l
 braop:
         bra.s     jmpop
+#else
+#if TOSVERSION >= 0x102
+/*
+ * copy sysbase into memory and patch it
+ */
+/* 306de: 00e015a2 */
+/* 206de: 00e0147a */
+/* 104de: 00fc0e62 */
+/* 106de: 00e00ffe */
+instoshdr:
+        lea.l     _os_entry(pc),a0
+        lea.l     oshdr+6,a1
+        moveq.l   #47,d0
+instos1:
+        move.b    0(a0,d0.w),0(a1,d0.w)
+        dbf       d0,instos1
+        move.w    jmpop(pc),-6(a1)              /* copy JMP instruction just before */
+        move.l    4(a1),-4(a1)                  /* copy ROM reseth into this JMP */
+        move.w    braop(pc),(a1)                /* patch BRA at the beginning of sysbase copy to hit the JMP */
+        move.w    30(a1),28(a1)                 /* copy os_date into os_conf WTF? */
+        move.l    a1,_sysbase                   /* set new sysbase pointer */
+        rts
+jmpop:
+        jmp       $00000000.l
+braop:
+        bra.s     jmpop
+#endif
+#endif
 
 
+#if TOSVERSION >= 0x104
 /*
  * XBIOS #64 - Blitmode
  *
@@ -2458,7 +3061,7 @@ _blitmode:
         move.w    4(a7),d0                      /* new blitter status */
         bmi.s     blitmod1                      /* <0 just return the status */
         and.w     d5,d0                         /* mask blitter status out */
-        or.w      d4,d0                         /* or'd blitter available status */
+        or.w      d4,d0                         /* ord blitter available status */
         jsr       _SETBLT                       /* disable/enable blitter */
 blitmod1:
         move.w    d3,d0
@@ -2487,6 +3090,71 @@ noblitter:
         move.w    d1,sr
         movea.l   a2,a7
         rts
+#else
+#if TOSVERSION >= 0x102
+/*
+ * XBIOS #64 - Blitmode
+ *
+ * Returns: d0.w - bit 0 - blitter enabled
+ *                 bit 1 - blitter available
+ */
+/* 306de: 00e015dc */
+/* 206de: 00e014b4 */
+/* 104de: 00fc0e9e */
+/* 106de: 00e0103a */
+_blitmode:
+#if TP_18 /* IGNORE_BLITTER */
+		moveq     #0,d0
+#else
+        bsr.s     blittest                      /* test if blitter is installed */
+        move.w    d0,d4                         /* d4 = blitter status */
+        move.w    d0,d5
+        lsr.w     #1,d5
+        or.w      #$FFFE,d5                     /* d5 = blitter enable mask */
+#if TOSVERSION == 0x102
+        bsr       _GETBLT
+#else
+        jsr       _GETBLT
+#endif
+        move.w    d0,d3                         /* d3 = blitter active */
+        move.w    4(a7),d0                      /* new blitter status */
+        bmi.s     blitmod1                      /* <0 just return the status */
+        and.w     d5,d0                         /* mask blitter status out */
+        or.w      d4,d0                         /* ord blitter available status */
+#if TOSVERSION == 0x102
+        bsr       _SETBLT                       /* disable/enable blitter */
+#else
+        jsr       _SETBLT                       /* disable/enable blitter */
+#endif
+blitmod1:
+        move.w    d3,d0
+#endif
+        rts
+
+/*
+ * blittest - test if the blitter is installed
+ */
+/* 306de: 00e01604 */
+/* 206de: 00e014dc */
+/* 104de: 00fc0ec6 */
+/* 106de: 00e01062 */
+blittest:
+        move.w    sr,d1
+        move.w    #0,d0                         /* d0 = 0 -> blitter not installed */
+        suba.l    a0,a0
+        movea.l   a7,a2
+        ori.w     #$0700,sr
+        movea.l   _buserror(a0),a1
+        move.l    #noblitter,_buserror(a0)
+        tst.w     $ffff8a00(a0)
+        moveq.l   #2,d0                         /* d0 = 2 -> blitter installed */
+noblitter:
+        move.l    a1,_buserror(a0)
+        move.w    d1,sr
+        movea.l   a2,a7
+        rts
+#endif
+#endif
 
 #if HD_WAIT == 1
 #include "../tospatch/patches/hdwait1.S"
@@ -2570,9 +3238,11 @@ noblitter:
 		xdef _prtconfig
 		comm _prtconfig,2
 		
+#if TOSVERSION >= 0x104
 		xdef _bootpref
 		comm _bootpref,2
 
+#endif
 		xdef dsb
 		comm dsb,16
 

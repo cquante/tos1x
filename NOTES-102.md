@@ -3,8 +3,8 @@
 Developed on branch `tos102` (based on `TOS_100`), now merged into master.
 
 **Directory names:** these notes were written on the tos102 branch. In the
-merged tree the directories are named: `bios` -> `bios100`, `bdos` ->
-`bdos100`, `vdi` -> `vdi100`, `aes` -> `aes100`, `desk` -> `desk100`,
+merged tree the directories are named: `bios` -> merged into `bios`
+(1.00-only parts in flop100.S and chr100.S), `bdos` -> `bdos100`, `vdi` -> `vdi100`, `aes` -> `aes100`, `desk` -> `desk100`,
 `glue` -> `glue100`, `aes104` -> merged into `aes`, `vdi104` -> merged into `vdi`,
 `common/vars.S` -> `common/vars100.S`, `bin/linux/lineftab.txt` (1.00) ->
 `bin/linux/lineftab100.txt`.

@@ -6,7 +6,7 @@ include Makefile.sil
 SUBDIRS = common tools $(BIOSDIR) $(VDIDIR) $(BDOSDIR) $(AESDIR) $(DESKDIR) system $(GLUEDIR)
 
 # clean all directories that may have been used by any version
-CLEANDIRS = $(sort common tools bios vdi bdos aes desk system glue bios100 bdos100 vdi100 aes100 desk100 glue100)
+CLEANDIRS = $(sort common tools bios vdi bdos aes desk system glue bdos100 vdi100 aes100 desk100 glue100)
 
 EXTRA_DIST1 = \
 	Makefile \

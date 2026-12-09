@@ -11,8 +11,10 @@
 
 /* from VDI */
 		xdef line1010
+#if TOSVERSION >= 0x104
 		xdef _SETBLT
 		xdef _GETBLT
+#endif
 		xdef esc_init
 		xdef resetdev
 		xdef blink
@@ -72,6 +74,9 @@ bdoslmul  equ BDOSTBASE+$51BE
 
 
 /* from AES */
+#if TOSVERSION >= 0x104
 		xdef gemstart
 
 gemstart  equ AESTBASE
+
+#endif

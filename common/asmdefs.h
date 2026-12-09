@@ -111,3 +111,13 @@
 #	define ABSW2(x) (x).w
 #   define SETBASEREG
 #endif
+
+/*
+ * ABSW_OLDL: like ABSW from TOS 1.04 on, absolute long (ABSW2) in
+ * TOS 1.00/1.02, which did not use a5 relative addressing everywhere
+ */
+#if TOSVERSION >= 0x104
+#	define ABSW_OLDL(x) ABSW(x)
+#else
+#	define ABSW_OLDL(x) ABSW2(x)
+#endif

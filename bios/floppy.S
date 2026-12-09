@@ -18,12 +18,6 @@
 #include "asmdefs.h"
 #include "tosvars.inc"
 #include "biosdefs.h"
-/* ABSW_OLDL: like ABSW for TOSVERSION >= 0x104, ABSW2 otherwise */
-#if TOSVERSION >= 0x104
-#define ABSW_OLDL(x) ABSW(x)
-#else
-#define ABSW_OLDL(x) ABSW2(x)
-#endif
 
 
 

@@ -21,7 +21,7 @@ all::
 
 include $(top_srcdir)/config.mak
 -include $(top_srcdir)/common/sections.mak
-include ../bios100/SRCFILES
+include ../bios/SRCFILES
 include ../$(VDIDIR)/SRCFILES
 include ../bdos100/SRCFILES
 include aesdesk.mak
@@ -33,7 +33,7 @@ include SRCFILES
 
 STARTUP = startup.o
 
-OBJS = $(STARTUP) vars.o tosvars.o ../bios100/bios.a ../bdos100/bdos.a ../$(VDIDIR)/vdi.a ../$(AESLIBDIR)/aes.a ../desk100/desk.a
+OBJS = $(STARTUP) vars.o tosvars.o ../bios/bios.a ../bdos100/bdos.a ../$(VDIDIR)/vdi.a ../$(AESLIBDIR)/aes.a ../desk100/desk.a
 
 
 BIOSLINK_OBJS := $(BIOSVDI_OBJS),tosrsc$(COUNTRY).o
@@ -89,7 +89,7 @@ CCLIBS := `$(CC) -print-file-name=libgcc.a`
 LDFLAGS := -nostdlib -nostartfiles -Wl,--script=../common/rom.ld,--entry=_os_entry,-Ttext=0x$(rombase),-Tbss=0 -Wl,-Map,tos.map
 
 tos.img: $(STARTUP) $(LIBS) tosrsc$(COUNTRY).o vars.o tosvars.o ebss.o
-	$(AM_V_LD)$(LD) $(LDFLAGS) -o $@ $(STARTUP) vars.o tosvars.o ../bios100/bios.a ../$(VDIDIR)/vdi.a ../bdos100/bdos.a ../$(VDIDIR)/vdi.a ../bios100/bios.a ../$(AESLIBDIR)/aes.a ../desk100/desk.a tosrsc$(COUNTRY).o $(CCLIBS)
+	$(AM_V_LD)$(LD) $(LDFLAGS) -o $@ $(STARTUP) vars.o tosvars.o ../bios/bios.a ../$(VDIDIR)/vdi.a ../bdos100/bdos.a ../$(VDIDIR)/vdi.a ../bios/bios.a ../$(AESLIBDIR)/aes.a ../desk100/desk.a tosrsc$(COUNTRY).o $(CCLIBS)
 
 $(IMG): tos.img $(MKROM)
 	$(MKROM) pad $(ROMSIZE) tos.img $@
@@ -108,7 +108,7 @@ vars.o: ../common/vars100.S $(top_srcdir)/common/config.h
 tosvars.o: ../common/tosvars.S $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(CPPFLAGS) -c -o $@ $<
 
-biosext.o: ../bios100/biosext.S $(top_srcdir)/common/config.h
+biosext.o: ../bios/biosext.S $(top_srcdir)/common/config.h
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 include gluer.mak

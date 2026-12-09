@@ -1,5 +1,5 @@
 BIOSVDI_100_OBJS = \
-../bios100/startup.o,\
+../bios/startup.o,\
 ../bios/blkdev.o,\
 ../bios/floppy.o,\
 ../bios/ikbdclk.o,\
@@ -60,7 +60,7 @@ BIOSVDI_100_OBJS = \
 ../vdi100/stcolor.o,\
 ../vdi100/cbssdefs.o,\
 \
-../bios100/gemstart.o\
+../bios/gemstart.o\
 $(empty)
 
 BIOSVDI_OBJS = ${BIOSVDI_${TOSVERSION}_OBJS}
@@ -68,7 +68,7 @@ BIOSVDI_OBJS = ${BIOSVDI_${TOSVERSION}_OBJS}
 
 # TOS 1.02: link order reconstructed from the 1.02de ROM
 BIOSVDI_102_OBJS = \
-../bios100/startup.o,\
+../bios/startup.o,\
 ../bios/blkdev.o,\
 ../bios/floppy.o,\
 ../bios/ikbdclk.o,\
@@ -81,7 +81,7 @@ BIOSVDI_102_OBJS = \
 ../bdos100/bdosmain.o,\
 ../bdos100/lmul.o,\
 ../bios/zeromem.o,\
-../bios100/nvram.o,\
+../bios/nvram.o,\
 ../vdi/blitinit.o,\
 ../vdi/routines.o,\
 ../bdos100/osinit.o,\
@@ -136,5 +136,5 @@ BIOSVDI_102_OBJS = \
 ../vdi/font8x16.o,\
 ../vdi/cbssdefs.o,\
 \
-../bios100/gemstart.o\
+../bios/gemstart.o\
 $(empty)

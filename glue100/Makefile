@@ -10,7 +10,7 @@ all:: $(IMG)
 
 include $(top_srcdir)/config.mak
 -include $(top_srcdir)/common/sections.mak
-include ../bios100/SRCFILES
+include ../bios/SRCFILES
 include ../vdi100/SRCFILES
 include ../bdos100/SRCFILES
 include aesdesk.mak
@@ -20,7 +20,7 @@ include SRCFILES
 
 STARTUP = startup.o
 
-OBJS = $(STARTUP) vars.o tosvars.o ../bios100/bios.a ../bdos100/bdos.a ../vdi100/vdi.a ../aes100/aes.a ../desk100/desk.a
+OBJS = $(STARTUP) vars.o tosvars.o ../bios/bios.a ../bdos100/bdos.a ../vdi100/vdi.a ../aes100/aes.a ../desk100/desk.a
 
 BIOSLINK_OBJS := $(BIOSVDI_OBJS),tosrsc$(COUNTRY).o
 AESLINK_OBJS := $(AESDESK_OBJS)
@@ -82,7 +82,7 @@ tosvars.o: ../common/tosvars.S $(top_srcdir)/common/config.h
 	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i $@
 	$(AM_V_at)${RM} $*.i
 
-biosext.o: ../bios100/biosext.S $(top_srcdir)/common/config.h
+biosext.o: ../bios/biosext.S $(top_srcdir)/common/config.h
 	$(AM_V_AS)${BIN}cp68${EXEEXT} ${CPPFLAGS} -P $< $*.i
 	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i $@
 	$(AM_V_at)${RM} $*.i

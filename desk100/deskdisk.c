@@ -58,7 +58,7 @@
 #define	BADSECT		-16
 #define MAXBAD		16					/* max number of bad sector allowed */
 
-#include "../bios100/bpb.h"
+#include "../bios/bpb.h"
 
 #if TOSVERSION == 0x102
 /* global in deskstr102.c */

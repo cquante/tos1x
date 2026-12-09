@@ -14,7 +14,7 @@
 
 #include "config.h"
 #include "../bdos100/bdosdefs.h"
-#include "../bios100/biosdefs.h"
+#include "../bios/biosdefs.h"
 #include "../aes100/aesdefs.h"
 #include "../vdi100/vdidefs.h"
 #include "../vdi100/lineaequ.inc"

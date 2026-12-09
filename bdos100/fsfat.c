@@ -5,7 +5,7 @@
 #include "bios.h"
 #include "mem.h"
 #include <toserrno.h>
-#include "../bios100/biosdefs.h"
+#include "../bios/biosdefs.h"
 
 #undef min
 #define min(a,b) (((a) < (b)) ? (a) : (b))

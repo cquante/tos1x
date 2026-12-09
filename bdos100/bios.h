@@ -106,7 +106,7 @@ typedef int32_t SSN;
  * Data Structures
  */
 
-#include "../bios100/bpb.h"
+#include "../bios/bpb.h"
 
 ERROR login PROTO((BPB *b, int drv));
 

@@ -10,7 +10,7 @@
 #include "tos.h"
 #include "fs.h"
 #include "bios.h"
-#include "../bios100/biosdefs.h"
+#include "../bios/biosdefs.h"
 #include "mem.h"
 #include <toserrno.h>
 #include "btools.h"
