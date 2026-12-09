@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""
+Emulate the older optimizer pass that was used for the AES and the
+desktop of TOS 1.02, on top of bin/linux/optimize (which is the one
+of TOS 1.04).
+
+The 1.02 optimizer did merge pushes of constants and of adjacent words
+(e.g. "clr (sp); clr -(sp)" -> "clr.l -(sp)"), but
+- it did not generate pea for "move.l Rn,(sp); add.l #k,(sp)",
+- it did not shorten "adda.l #n,sp" to "adda.w #n,sp",
+- it did not merge a store to the (sp) argument slot when the
+  stack correction after the call would no longer fit into addq.
+
+usage: optimize102 file.s
+"""
+import sys, os, re, subprocess, difflib
+
+path = sys.argv[1]
+orig = open(path).read().split('\n')
+
+# hide the patterns for pea
+peapat = re.compile(r'^(add|sub)\.l #(-?[0-9]+),\(sp\)$')
+hidden = [peapat.sub(r'\1.l #\2,(R15)', l) for l in orig]
+open(path, 'w').write('\n'.join(hidden))
+optimize = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'optimize')
+if subprocess.call([optimize, '-q', path]) != 0:
+    sys.exit(1)
+opt = open(path).read().split('\n')
+opt = [l[:-5] + '(sp)' if l.endswith('(R15)') else l for l in opt]
+opt = [re.sub(r'^adda\.w #', 'adda.l #', l) for l in opt]
+
+sm = difflib.SequenceMatcher(None, orig, opt, autojunk=False)
+ops = sm.get_opcodes()
+keep = [True] * len(ops)
+for k, (tag, i1, i2, j1, j2) in enumerate(ops):
+    if tag != 'replace':
+        continue
+    o = orig[i1:i2]
+    n = opt[j1:j2]
+    if any(re.match(r'^addq\.l #[0-9]+,sp$', l) for l in o) and any(re.match(r'^add\.w #[0-9]+,sp$', l) for l in n):
+        # stack correction grew beyond addq: the merge was not done by 1.02
+        keep[k] = False
+        for m in range(k - 1, -1, -1):
+            t, a1, a2, b1, b2 = ops[m]
+            if t == 'replace' and any(re.match(r'^\S+ [^,]+,\(sp\)$', l) for l in orig[a1:a2]):
+                keep[m] = False
+                break
+out = []
+for k, (tag, i1, i2, j1, j2) in enumerate(ops):
+    if keep[k]:
+        out.extend(opt[j1:j2])
+    elif tag == 'replace' and i2 - i1 == 2 * (j2 - j1):
+        # several merged pairs: only undo the one storing to the (sp) slot
+        for p in range(j2 - j1):
+            pair = orig[i1 + 2 * p:i1 + 2 * p + 2]
+            if re.match(r'^\S+ [^,]+,\(sp\)$', pair[0]):
+                out.extend(pair)
+            else:
+                out.append(opt[j1 + p])
+    else:
+        out.extend(orig[i1:i2])
+open(path, 'w').write('\n'.join(out))

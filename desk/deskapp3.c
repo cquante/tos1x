@@ -33,7 +33,7 @@ VOID app_blddesk(NOTHING)
 	int16_t bvect;
 	register APP *pa;
 	register THEDSK *d;
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	int rez;
 	int unused;
 
@@ -45,7 +45,7 @@ VOID app_blddesk(NOTHING)
 	obj_wfree(DROOT, 0, 0, gl_width, gl_height);
 
 	/* see also sh_main in AES */
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	rez = Getrez();
 	d->g_screen[DROOT].ob_spec = rez == 2 || rez == 4 ? 0x00001143L : 0x00001173L;
 #else

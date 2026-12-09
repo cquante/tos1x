@@ -104,17 +104,16 @@ if $compile; then
 					status=0
 					if $optimize; then
 						if $oldoptimize; then
-							# the optimizer used for parts of TOS 1.02 did only merge
-							# pushes of constants; hide the patterns for pea
-							# and undo the adda.w
-							sed -e 's/^\(add\|sub\)\.l #\(-*[0-9]*\),(sp)$/\1.l #\2,(R15)/' ${base}.s > ${base}.o1 && mv ${base}.o1 ${base}.s
-						fi
-						test "$V" = 1 && echo "${BIN}optimize -q ${base}.s"
-						if ! ${BIN}optimize -q ${base}.s; then
-							status=1
-						fi
-						if $oldoptimize; then
-							sed -e 's/(R15)$/(sp)/' -e 's/^adda\.w #/adda.l #/' ${base}.s > ${base}.o1 && mv ${base}.o1 ${base}.s
+							# emulate the older optimizer used for parts of TOS 1.02
+							test "$V" = 1 && echo "${BIN}optimize102 ${base}.s"
+							if ! ${BIN}optimize102 ${base}.s; then
+								status=1
+							fi
+						else
+							test "$V" = 1 && echo "${BIN}optimize -q ${base}.s"
+							if ! ${BIN}optimize -q ${base}.s; then
+								status=1
+							fi
 						fi
 					fi
 					if ! $generate_asm; then

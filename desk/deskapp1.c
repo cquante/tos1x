@@ -604,7 +604,11 @@ BOOLEAN read_inf(NOTHING)
 	
 				/* window's x position */
 				pcurr = scan_2(pcurr, &pws->gr_save.g_x);
+#if TOSVERSION >= 0x102
+				if (pws->gr_save.g_x >= gl_ncols)
+#else
 				if (pws->gr_save.g_x > gl_ncols)
+#endif
 					pws->gr_save.g_x /= 2;
 	
 				pws->gr_save.g_x *= gl_wchar;
@@ -650,13 +654,24 @@ BOOLEAN read_inf(NOTHING)
 #if TOSVERSION >= 0x104
 				d->g_cnxsave.covwr_save = envr & 0x01;
 #else
+#if TOSVERSION < 0x102
 				d->g_cnxsave.cdclk_save = envr & 0x07;
+#endif
 #endif
 				pcurr = scan_2(pcurr, &envr);
 #if TOSVERSION >= 0x104
 				d->g_cnxsave.cbit_save = (envr & 0xf0) >> 4;
+#else
+#if TOSVERSION >= 0x102
+				/* 1.02 keeps the blitter bits in the place of the double click speed */
+				d->g_cnxsave.cdclk_save = (envr & 0xf0) >> 4;
 #endif
+#endif
+#if TOSVERSION == 0x102
+				envr = envr & 6; /* BUG? */
+#else
 				envr = envr & 3;
+#endif
 				envr++;
 				d->g_cnxsave.pref_save = gl_restype - 1;
 				/* break; */
@@ -685,21 +700,36 @@ BOOLEAN read_inf(NOTHING)
 	d->g_nmtext = 5;
 	memset(d->g_xyicon, 0, 9 * sizeof(d->g_xyicon[0])); /* BUG */
 	d->g_xyicon[0] = gl_wschar << 2;
+#if TOSVERSION >= 0x102
+	d->g_xyicon[2] = d->g_xyicon[0];
+	d->g_xyicon[3] = d->g_hicon - gl_wschar - 2;
+	d->g_xyicon[5] = d->g_xyicon[3];
+#else
 	d->g_xyicon[2] = gl_wschar << 2;
 	d->g_xyicon[3] = d->g_hicon - gl_wschar - 2;
 	d->g_xyicon[5] = d->g_hicon - gl_wschar - 2;
+#endif
 	d->g_xyicon[7] = d->g_hicon;
 	d->g_xyicon[8] = d->g_wicon;
 	d->g_xyicon[9] = d->g_hicon;
 	d->g_xyicon[10] = d->g_wicon;
 	d->g_xyicon[11] = d->g_hicon - gl_wschar - 2;
 	d->g_xyicon[12] = gl_wschar << 3;
+#if TOSVERSION >= 0x102
+	d->g_xyicon[13] = d->g_xyicon[11];
+	d->g_xyicon[14] = gl_wschar << 3;
+	d->g_xyicon[16] = d->g_xyicon[0];
+	memset(d->g_xytext, 0, 5 * sizeof(d->g_xytext[0])); /* BUG */
+	d->g_xytext[2] = gl_wchar * 12;
+	d->g_xytext[4] = d->g_xytext[2];
+#else
 	d->g_xyicon[13] = d->g_hicon - gl_wschar - 2;
 	d->g_xyicon[14] = gl_wschar << 3;
 	d->g_xyicon[16] = gl_wschar << 2;
 	memset(d->g_xytext, 0, 5 * sizeof(d->g_xytext[0])); /* BUG */
 	d->g_xytext[2] = gl_wchar * 12;
 	d->g_xytext[4] = gl_wchar * 12;
+#endif
 	d->g_xytext[5] = gl_hchar;
 	d->g_xytext[7] = gl_hchar;
 	return TRUE;
@@ -802,7 +832,7 @@ PP(BOOLEAN todisk;)
 	envr |= (d->g_cnxsave.sitem_save << 5) & 0x60;
 	envr |= d->g_cnxsave.cdele_save ? 0x10 : 0x00;
 	envr |= d->g_cnxsave.ccopy_save ? 0x08 : 0x00;
-#if TOSVERSION < 0x104
+#if TOSVERSION < 0x102
 	envr |= d->g_cnxsave.cdclk_save;
 #endif
 	pcurr = save_2(pcurr, envr);
@@ -811,6 +841,10 @@ PP(BOOLEAN todisk;)
 	envr |= d->g_cnxsave.pref_save;
 #if TOSVERSION >= 0x104
 	envr |= (d->g_cnxsave.cbit_save << 4);			/* High order bit       */
+#else
+#if TOSVERSION >= 0x102
+	envr |= (d->g_cnxsave.cdclk_save << 4);			/* High order bit       */
+#endif
 #endif
 	pcurr = save_2(pcurr, envr);
 
@@ -933,6 +967,12 @@ PP(BOOLEAN todisk;)
 
 LINEF_STATIC VOID set_infpath(NOTHING)
 {
+#if TOSVERSION >= 0x102
+	infdrv = dos_gdrv();
+	dos_gdir(infdrv + 1, infpath);
+	dos_sdrv(set_defdrv() ? 2 : 0);
+	dos_chdir("\\");
+#else
 	char root[4];
 	
 	infdrv = dos_gdrv();
@@ -944,6 +984,7 @@ LINEF_STATIC VOID set_infpath(NOTHING)
 	if (set_defdrv())
 		root[0] = 'C';
 	dos_chdir(root);
+#endif
 }
 
 

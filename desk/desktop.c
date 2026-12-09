@@ -835,7 +835,11 @@ VOID cnx_get(NOTHING)
 	d->g_ccachepref = d->ccache_save;
 #endif
 #if !TP_48 /* ARROWFIX */
+#if TOSVERSION == 0x102
+	evnt_dclick(3, 1);
+#else
 	d->g_cdclkpref = evnt_dclick(d->g_cdclkpref, 1);
+#endif
 #endif
 #if TOSVERSION <= 0x102
 	gl_nextrez = d->g_cnxsave.pref_save + 1;
