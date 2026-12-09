@@ -197,6 +197,10 @@ PP(DESKWIN *thewin;)
 	if (!streq(thedesk->p_cartname, thewin->w_name))
 		pro_chdir(thewin->w_name[1], &thewin->w_name[4]);
 #endif
+#if TOSVERSION == 0x102
+	if (!streq(str_cartname, thewin->w_name))
+		pro_chdir(thewin->w_name[1], &thewin->w_name[4]);
+#endif
 }
 
 
@@ -221,7 +225,15 @@ DESKWIN *win_ontop(NOTHING)
 		if (!streq(d->p_cartname, pw->w_name))
 			pro_chdir(pw->w_name[1], &pw->w_name[4]);
 #endif
+#if TOSVERSION == 0x102
+		DESKWIN *pw;
+		pw = &g_wlist[tail - NUM_ROBS];
+		if (!streq(str_cartname, pw->w_name))
+			pro_chdir(pw->w_name[1], &pw->w_name[4]);
+		return pw;
+#else
 		return &g_wlist[tail - NUM_ROBS];
+#endif
 	} else
 	{
 		return NULL;

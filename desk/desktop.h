@@ -302,6 +302,10 @@ typedef struct {
 #if TOSVERSION == 0x102
 /* 1.02 keeps the name of the cartridge window in a global buffer */
 extern char g_cartname[];
+/* strings that are global data in deskglob.c in 1.02 */
+extern char const str_cartname[];
+extern char const str_savetop[];
+extern char const str_printtop[];
 #define CARTNAME(d) g_cartname
 #else
 #define CARTNAME(d) ((d)->p_cartname)

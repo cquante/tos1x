@@ -41,3 +41,10 @@ VOID desk_free(NOTHING)
 	dos_free(g_flist);
 #endif
 }
+
+#if TOSVERSION == 0x102
+#include "deskstr.h"
+char const str_cartname[] = S_CARTNAME;
+char const str_savetop[] = S_SAVETOP;
+char const str_printtop[] = S_PRINTTOP;
+#endif

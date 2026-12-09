@@ -12,7 +12,11 @@
 #endif
 
 #if (OS_COUNTRY == CTRY_DE) | (OS_COUNTRY == CTRY_SG)
+#if TOSVERSION == 0x102
+#define S_CARTNAME  "ROM-Modul"
+#else
 #define S_CARTNAME  "ROMMODUL"
+#endif
 #define S_PRINT     "DRUCKE: "
 #define S_MORE      "-MEHR-"
 #define S_EOF       "-ENDE DER DATEI-"
@@ -59,6 +63,7 @@
 
 #if (OS_COUNTRY == CTRY_SE)
 /* FIXME: other strings */
+#define S_CARTNAME  "Cartridge"
 /* 1.02 only, in 1.04 part of the resource */
 #define S_SAVETOP   "[1][Ska DESKTOP sparas?][ OK |AVBRYT]"
 #define S_PRINTTOP  "[1][Utskrift av bildsk\204rmen ?][ OK |AVBRYT]"

@@ -15,9 +15,6 @@
 
 
 #include "desktop.h"
-#if TOSVERSION == 0x102
-#include "deskstr.h"
-#endif
 #include "taddr.h"
 
 THEDSK *thedesk;
@@ -432,7 +429,7 @@ PP(int16_t item;)
 		if (fun_alert(1, SAVETOP, NULL) == 1)
 #endif
 #if TOSVERSION == 0x102
-		if (form_alert(1, S_SAVETOP) == 1)
+		if (form_alert(1, str_savetop) == 1)
 #endif
 		{
 			desk_wait(TRUE);
@@ -446,7 +443,7 @@ PP(int16_t item;)
 		if (fun_alert(1, PRINTTOP, NULL) == 1)
 #endif
 #if TOSVERSION == 0x102
-		if (form_alert(1, S_PRINTTOP) == 1)
+		if (form_alert(1, str_printtop) == 1)
 #endif
 		{
 			desk_wait(TRUE);
@@ -912,6 +909,9 @@ BOOLEAN deskmain(NOTHING)
 #define blitter_present done /* reuse register */
 	register int16_t flags;
 	int16_t ev_which;
+#if TOSVERSION == 0x102
+	OBJECT *tree;
+#endif
 	int16_t mx, my;
 	int16_t bstate;
 	int16_t k_state;
@@ -994,7 +994,9 @@ BOOLEAN deskmain(NOTHING)
 	/* set up initial prefs */
 	d->g_ccopypref = TRUE;
 	d->g_cdelepref = TRUE;
+#if TOSVERSION != 0x102
 	d->g_cdclkpref = 3;
+#endif
 
 	/* initialize desktop and its objects */
 	app_blddesk();
@@ -1014,6 +1016,25 @@ BOOLEAN deskmain(NOTHING)
 	d->g_wlastsel = DESK;
 
 	cnx_get();
+#if TOSVERSION == 0x102
+	tree = d->g_atree[ADMENU];
+	blitter_present = Blitmode(-1);
+	if (blitter_present & 2)
+	{
+		LWSET(OB_TAIL(EXTRABOX), BITBLT);
+		LWSET(OB_NEXT(PRINTITEM), L6ITEM);
+		LWSET(OB_HEIGHT(EXTRABOX), gl_hchar * 8);
+		/* the blitter flag is kept in the place of the double click speed */
+		d->g_cdclkpref = d->g_cnxsave.cdclk_save;
+		menu_icheck(d->g_atree[ADMENU], BITBLT, d->g_cdclkpref);
+		Blitmode(d->g_cdclkpref);
+	} else
+	{
+		LWSET(OB_TAIL(EXTRABOX), PRINTITEM);
+		LWSET(OB_NEXT(PRINTITEM), EXTRABOX);
+		LWSET(OB_HEIGHT(EXTRABOX), gl_hchar * 6);
+	}
+#endif
 	
 #if TOSVERSION >= 0x104
 	tree = d->g_atree[ADMENU];

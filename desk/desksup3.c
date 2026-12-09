@@ -342,7 +342,11 @@ PP(register GRECT *pt;)
 	UNUSED(ret);
 	if (drv == CHAR_FOR_CARTRIDGE)
 	{
+#if TOSVERSION == 0x102
+		strcpy(pw->w_name, str_cartname);
+#else
 		strcpy(pw->w_name, S_CARTNAME);
+#endif
 #if TOSVERSION == 0x102
 		strcpy(g_cartname, pw->w_name);
 #endif
