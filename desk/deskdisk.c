@@ -127,7 +127,9 @@ LINEF_STATIC VOID fc_draw PROTO((NOTHING));
 LINEF_STATIC VOID fc_clfix PROTO((int16_t cl, uint16_t num, BPB *bpb, VOIDPTR fat));
 LINEF_STATIC VOID fc_do PROTO((OBJECT *tree, int16_t depth, BOOLEAN fmdo, int16_t startfld));
 LINEF_STATIC VOID do1_alert PROTO((int16_t err, int16_t dev));
+#if TOSVERSION < 0x102
 LINEF_STATIC BOOLEAN fc_alloc PROTO((VOIDPTR *buf, long *size));
+#endif
 LINEF_STATIC int16_t fc_rwtracks PROTO((int16_t op, intptr_t buf, intptr_t sktable, int16_t dev, int16_t side, int16_t w_inc, int16_t track, int16_t numtracks, char *cmd));
 
 VOID fc_swp68 PROTO((uint16_t *val));
@@ -384,6 +386,141 @@ VOID sh_copy(P(char *) fname, P(char *) cmd)
 PP(char *fname;)
 PP(char *cmd;)
 {
+#if TOSVERSION >= 0x102
+	/*
+	 * 1.02: the buffer is allocated before the dialog, and the
+	 * boot sector is copied together with the first tracks
+	 */
+	register int devnos;
+	register int devnod;
+	register int side;
+	register int trackno;
+	register int ret;
+	register DSB *dsbs;
+	register DSB *dsbd;
+	VOIDPTR buf;
+	VOIDPTR bootbuf;
+	int i;
+	int j;
+	int16_t w_inc;
+	BOOLEAN doboot;
+	long bufsize;
+	int trackbufs;
+	int trkops;
+	int16_t bar_max;
+	long unused;
+	int16_t sides;
+	int16_t tracks;
+	long sktables;
+	long sktabled;
+
+	UNUSED(unused);
+
+	bufsize = dos_avail();
+	if (bufsize - 0x400 < MAXSPT * SECSIZE)
+		return;
+	buf = dos_alloc(bufsize - 0x400);
+	bootbuf = dos_alloc(600L);
+	if (bootbuf == NULL)
+		return;
+	fc_init();
+	
+	fc_ted[2].te_ptext = fname;
+	fc_ted[3].te_ptext = fname + 3;
+	devnos = fname[0] - 'A';
+	devnod = fname[3] - 'A';
+	fc_tree[FCBOXS].ob_next = FCSIDEBOX;
+	fc_tree[FCPROGRESS].ob_tail = FCSINGLE;
+	fc_cmd = cmd;
+	while (TRUE)
+	{
+		fc_do(&fc_tree[FCCOPYBOX], 1, TRUE, ROOT);
+		if (fc_tree[FCEXIT].ob_state != NORMAL)
+		{
+			fc_tree[FCEXIT].ob_state = NORMAL;
+			break;
+		}
+		fc_tree[FCCOPY].ob_state = NORMAL;
+		
+		dsbd = (DSB *)Getbpb(devnod);
+		sktabled = Dbmsg(devnod); /* WTF */
+		dsbs = (DSB *)Getbpb(devnos);
+		sktables = Dbmsg(devnos);
+		desk_wait(FALSE);
+		if (dsbs == NULL)
+			break;
+		if (dsbd == NULL)
+			break;
+		if (dsbs->tracks != dsbd->tracks ||
+			dsbs->sides != dsbd->sides)
+		{
+			do1_alert(0, devnos);
+			break;
+		}
+		tracks = dsbs->tracks;
+		sides = dsbs->sides;
+		fc_tree[FCCMD].ob_spec = (intptr_t)cmd;
+		fc_bar(&w_inc, &bar_max, tracks);
+		ret = 0;
+		doboot = FALSE;
+		for (side = 0; side < sides && ret == 0; side++)
+		{
+			fc_tree[FCBARS].ob_width = 0;
+			fc_tree[FCBARD].ob_width = 0;
+			trackno = 0;
+			trackbufs = bufsize / (MAXSPT * SECSIZE);
+			trkops = tracks / trackbufs;
+			for (j = 0; j < 2 && ret == 0; j++)
+			{
+				for (i = 0; i < trkops; i++)
+				{
+					if (fc_rwtracks(8, (intptr_t)buf, sktables, devnos, side, w_inc, trackno, trackbufs, cmd) != 0)
+					{
+						ret = 1;
+						break;
+					}
+					if (doboot)
+					{
+						Floprd(bootbuf, sktables, devnos, 1, 0, 0, 1);
+						/* change the serialno */
+						Protobt(bootbuf, 0x01000000L, -1, -1);
+					}
+					if (fc_rwtracks(9, (intptr_t)buf, sktabled, devnod, side, w_inc, trackno, trackbufs, cmd) != 0)
+					{
+						ret = 1;
+						break;
+					}
+					if (doboot)
+					{
+						Flopwr(bootbuf, sktabled, devnod, 1, 0, 0, 1);
+						doboot = FALSE;
+					}
+					trackno += trackbufs;
+				}
+				if (side == 0)
+					doboot = TRUE;
+				trackbufs = tracks % trackbufs;
+				trkops = 1;
+			}
+			if (ret == 0)
+			{
+				for (i = 21; i < 26; i += 4)
+				{
+					fc_tree[i].ob_spec = 0x11100L;
+					fc_do(&fc_tree[i], 0, FALSE, ROOT);
+					fc_tree[i].ob_spec = 0x111A1L;
+				}
+			}
+		}
+		desk_wait(FALSE);
+	}
+	fc_tree[FCBOXS].ob_next = ROOT;
+	fc_tree[FCPROGRESS].ob_tail = FCLABEL;
+	dos_free((VOIDPTR) buf);
+	dos_free(fc_tree); /* WTF */ /* BUG: not allocated */
+	dos_free(bootbuf);
+	rsrc_free();
+#else
 	register int devnos;
 	register int devnod;
 	register int side;
@@ -499,6 +636,7 @@ PP(char *cmd;)
 		dos_free(fc_tree); /* WTF */ /* BUG: not allocated */
 		rsrc_free();
 	}
+#endif
 }
 
 
@@ -595,6 +733,7 @@ PP(char *cmd;)
 }
 
 
+#if TOSVERSION < 0x102
 /* 100de: 00fee2fa */
 LINEF_STATIC BOOLEAN fc_alloc(P(VOIDPTR *) buf, P(long *)size)
 PP(VOIDPTR *buf;)
@@ -606,6 +745,7 @@ PP(long *size;)
 	*buf = dos_alloc(*size);
 	return TRUE;
 }
+#endif
 
 
 /* 100de: 00fee32c */
