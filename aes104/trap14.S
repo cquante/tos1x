@@ -66,6 +66,19 @@
 /* 404: 00e3576c */
 /* 104de: 00fe7582 */
 /* 106de: 00e29e74 */
+#if TOSVERSION < 0x104
+/* 1.02: still here, as in 1.00 */
+	xdef _fc_swp68
+_fc_swp68:
+	link       a6,#0
+	movea.l    8(a6),a0
+	move.w     (a0),d0
+	ror.w      #8,d0
+	move.w     d0,(a0)
+	unlk       a6
+	rts
+#endif
+
 	xdef _bios
 	xdef _trp13
 	xdef _trp13int

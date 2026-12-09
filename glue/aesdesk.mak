@@ -70,11 +70,12 @@ AESDESK_100_OBJS = \
 $(empty)
 
 
-# TOS 1.02: AES modules of 1.04 (aes104/), desktop still like 1.00
+# TOS 1.02: AES modules mostly of 1.04 (aes104/), some still of 1.00 (aes/),
+# chosen by tools/rev/objscore.py; desktop still like 1.00
 # FIXME: order of the AES modules not yet verified
 AESDESK_102_OBJS = \
-../aes104/gemjstrt.o,\
-../aes104/geminit.o,\
+../aes/gemjstrt.o,\
+../aes/geminit.o,\
 ../aes104/apgrlib.o,\
 ../aes104/apgsxif.o,\
 ../desk/deskapp1.o,\
@@ -91,45 +92,43 @@ AESDESK_102_OBJS = \
 ../desk/desksup2.o,\
 ../desk/desktop.o,\
 ../desk/deskwin.o,\
-../aes104/jdispa.o,\
+../aes/jdispa.o,\
 ../aes104/jdos.o,\
-../aes104/jbind.o,\
-../aes104/gemaints.o,\
-../aes104/gemasync.o,\
+../aes/jbind.o,\
+../aes/gemaints.o,\
+../aes/gemasync.o,\
 ../aes104/gemcli.o,\
-../aes104/gemctrl.o,\
-../aes104/gemdisp.o,\
+../aes/gemctrl.o,\
+../aes/gemdisp.o,\
 ../aes104/gemflag.o,\
-../aes104/geminput.o,\
-../aes104/gempd.o,\
-../aes104/gemqueue.o,\
-../aes104/gemwrect.o,\
+../aes/geminput.o,\
+../aes/gemqueue.o,\
+../aes/gemwrect.o,\
 ../aes104/gembind.o,\
-../aes104/gemaplib.o,\
-../aes104/gemevlib.o,\
+../aes/gemaplib.o,\
+../aes/gemevlib.o,\
 ../aes104/gemfmalt.o,\
-../aes104/gemfmlib.o,\
+../aes/gemfmlib.o,\
 ../aes104/gemfslib.o,\
 ../aes104/gemgrlib.o,\
 ../aes104/gemgsxif.o,\
 ../aes104/gemmnlib.o,\
-../aes104/gemobed.o,\
+../aes/gemobed.o,\
 ../aes104/gemoblib.o,\
 ../aes104/gemrslib.o,\
 ../aes104/gemsclib.o,\
-../aes104/gemshlib.o,\
-../aes104/gemwmlib.o,\
+../aes/gemshlib.o,\
+../aes/gemwmlib.o,\
 ../aes104/gsx2.o,\
-../aes104/large.o,\
+../aes/large.o,\
 ../aes104/optimize.o,\
-../aes104/function.o,\
 ../aes104/gemobjop.o,\
-../aes104/ratrbp.o,\
+../aes/ratrbp.o,\
 ../aes104/romcart.o,\
 ../desk/deskshow.o,\
 ../desk/deskdisk.o,\
-../aes104/trap14.o,\
-../aes104/gemrom.o,\
+../aes/trap14.o,\
+../aes/gemrom.o,\
 ../aes104/gemglobe.o,\
 ../desk/deskglob.o,\
 ../aes104/linefhdl.o,\

@@ -53,6 +53,13 @@
 	bss
 	even
 	
+#if TOSVERSION >= 0x102
+/* used by gembind:graf_mouse as a flag */
+	xdef _maddr
+	comm _maddr,4
+	xdef mform
+	comm mform,74  /* sizeof(MFORM) */
+#endif
 	xdef trp13aret
 	comm trp13aret,4
 	xdef trp14aret
@@ -153,3 +160,29 @@ _trp14: ds.b 0
 	trap	#14
 	move.l	trp14aret,-(sp)
 	rts
+
+#if TOSVERSION >= 0x102
+/* 102de: 00fee102 */
+	xdef _getmouse
+_getmouse:
+	dc.w	$A000
+	suba.l	#$358,a0
+	move.l	a0,_maddr
+	move.w	#74,-(a7)
+	move.l	a0,-(a7)
+	move.l	#mform,-(a7)
+	dc.w	$4eb9		; jsr _LBCOPY, not translated to Line-F here
+	dc.l	_LBCOPY
+	adda.l	#10,a7
+	rts
+
+	xdef _putmouse
+_putmouse:
+	move.w	#74,-(a7)
+	move.l	#mform,-(a7)
+	move.l	_maddr,-(a7)
+	dc.w	$4eb9		; jsr _LBCOPY, not translated to Line-F here
+	dc.l	_LBCOPY
+	adda.l	#10,a7
+	rts
+#endif

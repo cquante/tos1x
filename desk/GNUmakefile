@@ -19,6 +19,10 @@ CFLAGS = $(OPTS) $(WARN)
 all:: desk.a
 
 include $(top_srcdir)/config.mak
+ifeq ($(TOSVERSION),102)
+# 1.02 AES was run through the optimizer, e.g. "clr.l -(sp)" for two word args
+RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}
+endif
 -include $(top_srcdir)/common/sections.mak
 
 # only TOS versions <= 1.04 have the linef hack

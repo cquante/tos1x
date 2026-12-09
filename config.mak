@@ -39,7 +39,8 @@ RAMVERSION=0
 
 -include $(top_srcdir)/localcnf.mak
 
-# TOS version 1.00 did not have the optimizer pass
+# TOS version 1.00 did not have the optimizer pass;
+# in 1.02, the AES and DESKTOP were optimized (see AES_OPTIMIZE_102)
 RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_0}
 
 #
@@ -97,8 +98,11 @@ VDIDIR=$(VDIDIR_$(TOSVERSION))
 
 # same for the AES (the desktop still includes headers from aes/)
 AESDIR_100=aes
-AESDIR_102=aes104
+AESDIR_102=aes aes104
 AESDIR=$(AESDIR_$(TOSVERSION))
+AESLIBDIR_100=aes
+AESLIBDIR_102=aes104
+AESLIBDIR=$(AESLIBDIR_$(TOSVERSION))
 VARS_100_OBJS=vars.o
 VARS_104_OBJS=vars.o
 VARS_106_OBJS=vars.o

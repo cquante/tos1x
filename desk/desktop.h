@@ -763,6 +763,10 @@ VOID unfmt_str PROTO((const char *instr, char *outstr));
 VOID inf_sset PROTO((OBJECT *tree, int16_t obj, const char *pstr));
 VOID fs_sget PROTO((OBJECT *tree, int16_t obj, char *pstr));
 VOID fs_ssget PROTO((OBJECT *tree, int16_t obj, char *pstr));
+#if TOSVERSION >= 0x102
+/* 1.02 uses the assembler version from optimize.S, which has no fs_ssget */
+#define fs_ssget fs_sget
+#endif
 int16_t inf_gindex PROTO((OBJECT *tree, int16_t baseobj, int16_t numobj));
 VOID merge_str PROTO((char *pdst, const char *ptmp, const uint16_t *parms));
 int16_t wildcmp PROTO((const char *pwild, const char *ptest));

@@ -457,3 +457,45 @@ PP(int16_t pid;)
 	/* create process to execute it */
 	return pstart(&ctlmgr, "SCRENMGR.LOC", ldaddr);
 }
+
+
+#if TOSVERSION >= 0x102
+/*
+ * ctlmouse() was moved here from mn_do() etc. in 1.02
+ * (taken from the 1.04 sources)
+ */
+STATIC int16_t tmpmoff;
+STATIC int16_t tmpmon;
+
+/* 102de: 00fe4702 */
+VOID ctlmouse(P(BOOLEAN) mon)
+PP(BOOLEAN mon;)
+{
+	if (mon)							/* turn on and show the mouse   */
+	{
+		getmouse();
+		tmpmon = gl_mouse;				/* mouse on flag        */
+		tmpmoff = gl_moff;
+		gsx_mfset(ad_armice);			/* change the mouse form    */
+		if (!gl_mouse)					/* if currently the mouse is    */
+		{
+			gsx_1acode(SHOW_CUR, 0);	/* off, then turn it on     */
+			gl_mouse = TRUE;			/* set the flag         */
+		}
+		gl_moff = 0;					/* reset the flag to make bbset */
+	} else
+	{
+		gsx_ncode(HIDE_CUR, 0L);		/* turn off the mouse anyway    */
+		putmouse();						/* put the mouse back to the    */
+		gl_mouse = FALSE;				/* way it was           */
+
+		if (tmpmon)						/* the mouse was on     */
+		{
+			gsx_ncode(SHOW_CUR, 0L);
+			gl_mouse = TRUE;
+		}
+
+		gl_moff = tmpmoff;
+	}
+}
+#endif

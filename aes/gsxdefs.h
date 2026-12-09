@@ -167,6 +167,11 @@ VOID gsx_1code PROTO((int16_t code, int16_t value));
 VOID gsx_ncode PROTO((int16_t code, int16_t nptsin, int16_t nintin));
 VOID gsx_mxmy PROTO((int16_t *pmx, int16_t *pmy));
 VOID gsx_moff PROTO((NOTHING));
+#if TOSVERSION >= 0x102
+extern BOOLEAN gl_mouse;
+/* same function as gsx_1code, but with a different linef entry */
+VOID gsx_1acode PROTO((int16_t code, int16_t value));
+#endif
 VOID gsx_init PROTO((NOTHING));
 VOID gsx_graphic PROTO((BOOLEAN tographic));
 VOID gsx_escapes PROTO((int16_t esc_code));

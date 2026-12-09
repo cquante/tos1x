@@ -443,6 +443,10 @@ VOID ctlmgr PROTO((NOTHING));
 PD *ictlmgr PROTO((int16_t pid));
 VOID ctlmouse PROTO((int mon));
 VOID take_ownership PROTO((BOOLEAN beg_ownit));
+#if TOSVERSION >= 0x102
+VOID getmouse PROTO((NOTHING));
+VOID putmouse PROTO((NOTHING));
+#endif
 
 
 /*

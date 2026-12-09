@@ -197,7 +197,7 @@ rettrue:	moveq	#1,d0
  *
  *  Print a bell on the console (hard BIOS console)
  */
-#if 0
+#if TOSVERSION < 0x104 /* 1.02 */
 	xdef	_bellout
 _bellout:
 	move.w	#7,-(sp)			; Bconout(CON, 7)
@@ -555,7 +555,8 @@ la_string:	dc.b	':\*.*',0
  *
  *sp_buf	=	-16
  */
-#if 0
+#if TOSVERSION < 0x104 /* 1.02 */
+sp_buf	equ	-16
 	xdef	_dos_space
 _dos_space:
 	link	a6,#sp_buf

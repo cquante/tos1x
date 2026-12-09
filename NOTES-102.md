@@ -110,14 +110,33 @@ Similarity of 1.02de (instruction sequences, addresses masked):
   in the listing, e.g. rc_fequal = rc_equal); they are marked "unused" for
   now, the call sites using them must be fixed later. 29 entries are never
   called via Line-F; their names are still unknown (dc.l 0, FIXME).
-- Undefined when linking tos2.img: LSTRLEN, akbin, ini_dlongs (1.00
-  functions, see above).
+- Module choice (by tools/rev/objscore.py, see glue/aesdesk.mak,
+  AESDESK_102_OBJS): from aes/ (1.00 sources, built with 1.02 additions
+  under `#if TOSVERSION >= 0x102`): gemctrl (+ ctlmouse, new in 1.02),
+  gemobed, gemjstrt, gemshlib, gemwmlib, ratrbp, gemasync, gemdisp, jbind,
+  trap14 (+ getmouse/putmouse, which use LBCOPY in 1.02), gemaplib,
+  gemfmlib, geminput, large, geminit, gemrom, gemaints, gemwrect,
+  gemqueue (contains the pd functions, gempd.c of 1.04 is not used),
+  jdispa, gemevlib; everything else from aes104/. function.c is replaced
+  by the assembler version optimize.S, like in 1.04 (1.02 has no fs_ssget,
+  the desktop calls fs_sget directly).
+- **1.02 ran the AES (and desktop) through the optimizer**, 1.00 did not:
+  two word arguments `clr (sp); clr -(sp)` become `clr.l -(sp)` with
+  `addq #6` instead of `addq #4`. BIOS/GEMDOS/VDI are not optimized
+  (they are byte identical without). aes/, aes104/ and desk/ GNUmakefile
+  set `RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}` for 102.
+- gembind.c: 1.02 has no wind_new, fsel_exinput; fsel_input still
+  ignores the return value (bra L9995), the default case uses the
+  constant ALRTNOFUNC (27) instead of no_aes.
+- **tos2.img links** (stub: do_1alert of the desktop). First difference
+  is at $fd9b9d; drift.py shows the layout. 372 of 434 compared
+  functions are already identical on the mnemonic level.
 
 ## Next steps
 
-1. AES/desktop: RAM layout (rammap.py on tos2.img), desktop resource
-   header for 1.02, then the code (drift.py/regdiff.py on tos2.img;
-   needs a 1.02 map of the AES/desktop part).
+1. AES/desktop: follow drift.py on tos2.img from the start (begin,
+   gr_inside, quit ...), RAM layout (rammap.py), Line-F second entries at
+   the call sites, desktop 1.02 changes (do_1alert etc.).
 2. `common/sections.inc`: real section lengths for 1.02 (currently the 1.00 values).
 3. Then other countries (us, fr, uk, sg, se).
 

@@ -855,6 +855,16 @@ PP(register VOIDPTR *addr_in;)
 #endif
 	
 	/* File Selector Manager */
+#if TOSVERSION < 0x104
+	case FSEL_INPUT:
+		/* ret = BUG: no return value */
+		fs_input(FS_IPATH, FS_ISEL, &FS_BUTTON);
+#if ASM_HACKS
+		asm("bra        L9995");
+#else
+		break;
+#endif
+#else
 #if ASM_HACKS
 	case FSEL_INPUT:
 		asm("move.l     _ad_fsel,-(a7)");
@@ -879,6 +889,7 @@ PP(register VOIDPTR *addr_in;)
 		ret = fs_input(FS_IPATH, FS_ISEL, &FS_BUTTON, FS_LABEL);
 		break;
 #endif
+#endif /* TOSVERSION < 0x104 */
 
 	/* Window Manager */
 	case WIND_CREATE:
@@ -988,12 +999,14 @@ PP(register VOIDPTR *addr_in;)
 		break;
 #endif
 
+#if AESVERSION >= 0x140
 	case WIND_NEW:
 		ret = wm_new();
 #if ASM_HACKS
 		asm("bra        L9999")
 #else
 		break;
+#endif
 #endif
 
 	/* Resource Manager */
@@ -1146,7 +1159,11 @@ PP(register VOIDPTR *addr_in;)
 		asm("Ldefault:");
 		asm("move.l     #1,-(a7)");
 		asm("move.w     #0,-(a7)");
+#if TOSVERSION < 0x104
+		asm("move.w     #27,-(a7)"); /* ALRTNOFUNC */
+#else
 		asm("move.w     _no_aes,-(a7)");
+#endif
 		asm("jsr        _fm_show");
 		asm("addq.w     #8,a7");
 		ret = -1;
@@ -1219,7 +1236,7 @@ PP(intptr_t pcrys_blk;)
 
 	if (AIN_LEN)
 	{
-#if ASM_HACKS
+#if ASM_HACKS & (TOSVERSION >= 0x104) /* 1.02: not in xif */
 		asm("clr.w      d0");
 		asm("move.w     -2(a6),d0");
 		asm("lsl.w      #1,d0");
@@ -1236,7 +1253,7 @@ PP(intptr_t pcrys_blk;)
 #endif
 	}
 
-#if ASM_HACKS
+#if ASM_HACKS & (TOSVERSION >= 0x104) /* 1.02: not in xif */
 	asm("pea.l      -62(a6)");
 	asm("pea.l      -54(a6)");
 	asm("pea.l      -40(a6)");
@@ -1266,3 +1283,27 @@ PP(intptr_t pcrys_blk;)
 	if (OP_CODE == RSRC_GADDR)
 		LLSET(ADDR_OUT, ad_rso);
 }
+
+
+#if TOSVERSION < 0x104
+/*
+ *	Supervisor entry point.  Stack frame must be exactly like
+ *	this if supret is to work.
+ *	1.02: still as in 1.00 (super is called from jbind.S)
+ */
+VOID super PROTO((int16_t crystal, int16_t dummy, intptr_t pcrys_blk));
+VOID supret PROTO((int16_t));
+
+VOID super(P(int16_t) crystal, P(int16_t) dummy, P(intptr_t) pcrys_blk)
+PP(int16_t crystal;)
+PP(int16_t dummy;)
+PP(intptr_t pcrys_blk;)
+{
+	UNUSED(dummy);
+	if (crystal == 200)
+		xif(pcrys_blk);
+
+	dsptch();
+	supret(0);
+}
+#endif

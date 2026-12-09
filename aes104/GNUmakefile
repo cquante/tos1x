@@ -19,6 +19,10 @@ CFLAGS = $(OPTS) $(WARN)
 all:: aes.a
 
 include $(top_srcdir)/config.mak
+ifeq ($(TOSVERSION),102)
+# 1.02 AES was run through the optimizer, e.g. "clr.l -(sp)" for two word args
+RUN_OPTIMIZE_ = ${RUN_OPTIMIZE_1}
+endif
 -include $(top_srcdir)/common/sections.mak
 
 ifeq ($(USE_CROSS_ALCYON),1)
@@ -51,6 +55,7 @@ aes.o: $(VARS_OBJS) $(STARTUP) $(AES_OBJS) aesext.o $(top_srcdir)/common/section
 #
 # ugly hack for even more ugly assembly in gembind.c
 #
+ASMHACK_102 = $(SED) -e 's/bra L2/bra L9999/' $*.s > $*.i; $(MV) $*.i $*.s
 ASMHACK_104 = $(SED) -e 's/bra L2/bra L9999/' $*.s > $*.i; $(MV) $*.i $*.s
 ASMHACK_106 = $(SED) -e 's/bra L2/bra L9999/' $*.s > $*.i; $(MV) $*.i $*.s
 ASMHACK_162 = $(SED) -e 's/bra L2/bra L9999/' $*.s > $*.i; $(MV) $*.i $*.s
@@ -84,3 +89,4 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak
+linefhdl.o: linefhdl.S linef102.inc

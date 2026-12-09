@@ -113,7 +113,7 @@ VRT_CPY	equ	 6*3
 VSL_WID	equ	 7*3
 
 
-#if 0
+#if TOSVERSION < 0x104 /* 1.02 */
 	xdef _gsx_malloc
 _gsx_malloc:
 
