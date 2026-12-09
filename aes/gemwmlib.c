@@ -1601,6 +1601,10 @@ PP(register int16_t *poutwds;)							/* return values */
 		break;
 	case WF_SCREEN:
 		gsx_mret((VOIDPTR *)poutwds, (int32_t *)(poutwds + 2));
+#if TOSVERSION == 0x102
+		break;
+		break; /* generates an extra jump */
+#endif
 #if 0 /* PC-GEM only; conflicts with WF_COLOR */
     case WF_TATTRB:
         poutwds[0] = D.w_win[w_handle].w_flags >> 3;
@@ -1783,6 +1787,9 @@ PP(register int16_t *pinwds;)							/* values to change to */
 		UNUSED(blen);
 		UNUSED(minw);
 		break;
+#if TOSVERSION == 0x102
+		break; /* generates an extra jump */
+#endif
 #if 0 /* PC-GEM only; conflicts with WF_COLOR */
 	case WF_TATTRB:
 		if (pinwds[0] & WA_SUBWIN)
