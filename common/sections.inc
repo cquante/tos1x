@@ -686,6 +686,71 @@
 #endif /* TOSVERSION == 0x100 */
 
 
+#if TOSVERSION == 0x102
+
+#define BIOSTBASE   $00FC0000
+/* FIXME: lengths below are still the values of 1.00 */
+
+/*
+ * these are identical in almost all language versions
+ */
+#define BDOSTLEN    $00005148
+#define VDITLEN     $00007EBE
+#define BIOSDLEN    $00000096
+#define BDOSDLEN    $0000032C
+#define VDIDLEN     $00002A96
+#define AESTLEN     $00000000 /* included in desk */
+#define AESDLEN     $00000000 /* included in desk */
+
+#define BTLEN_US    $00004B00
+
+#if OS_COUNTRY == CTRY_DE
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#if OS_COUNTRY == CTRY_US
+#define BIOSTLEN    BTLEN_US
+#define DESKTLEN    $00016436
+#define DESKDLEN    $00000A02
+#define GLUELEN     $00004850
+#endif
+
+#if OS_COUNTRY == CTRY_UK
+#define BIOSTLEN    BTLEN_US
+#define DESKTLEN    $00016436
+#define DESKDLEN    $00000A02
+#define GLUELEN     $00004850
+#endif
+
+#if OS_COUNTRY == CTRY_FR
+#define BIOSTLEN    BTLEN_US+$78
+#define DESKTLEN    $00016406
+#define DESKDLEN    $00000A0E
+#define GLUELEN     $000047FA
+#endif
+
+#if OS_COUNTRY == CTRY_DK
+/* patched german version */
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#if OS_COUNTRY == CTRY_FI
+/* patched german version */
+#define BIOSTLEN    BTLEN_US+$5A
+#define DESKTLEN    $00016406
+#define DESKDLEN    $000009DC
+#define GLUELEN     $000044E0
+#endif
+
+#endif /* TOSVERSION == 0x102 */
+
+
 #ifndef BIOSTBASE
 #if RAMVERSION
 #define BIOSTBASE   $00380000

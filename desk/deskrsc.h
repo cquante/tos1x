@@ -48,7 +48,7 @@
 #endif
 #endif /* TOSVERSION == 0x104 */
 
-#if (TOSVERSION == 0x100)
+#if TOSVERSION <= 0x102
 /*
  * We can use the same header file for all languages.
  */

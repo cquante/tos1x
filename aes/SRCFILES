@@ -129,3 +129,6 @@ EXTRA_DIST1:=\
 EXTRA_DIST2:=\
 	GNUmakefile \
 	${empty}
+
+# TOS 1.02: initially same as 1.00
+AES_102_OBJS = $(AES_100_OBJS)

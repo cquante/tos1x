@@ -29,6 +29,9 @@ endif
 ifeq ($(TOSVERSION),100)
 CPPFLAGS += -A
 endif
+ifeq ($(TOSVERSION),102)
+CPPFLAGS += -A
+endif
 endif
 
 include SRCFILES

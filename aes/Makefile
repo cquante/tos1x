@@ -206,3 +206,7 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak
+
+# TOS 1.02: initially same as 1.00
+LINEF_AFLAGS_102 = $(LINEF_AFLAGS_100)
+LINEF_CFLAGS_102 = $(LINEF_CFLAGS_100)

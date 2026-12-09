@@ -512,7 +512,7 @@ _oscall:
  ******************************************************************************/
 
 #if TOSVERSION >= 0x102
-	xdef xbgettime
+	xdef _xbgettime
 	xref _date
 	xref _time
 _xbgettime:

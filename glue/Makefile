@@ -97,3 +97,6 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak *.img
+
+# TOS 1.02: initially same as 1.00
+ROMSIZE_102 = $(ROMSIZE_100)

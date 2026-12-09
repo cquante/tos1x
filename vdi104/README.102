@@ -1,0 +1,11 @@
+This directory is a copy of the VDI sources of the TOS 1.04 tree (master),
+used to build TOS 1.02, whose VDI (with the new blitter support) is much
+closer to 1.04 than to 1.00. Changes for 1.02:
+
+- escape.S: "bra.w ringbell" for TOSVERSION < 0x104, because in 1.02
+  escape.o is linked right after the BIOS (like in 1.00)
+- SRCFILES: VDI_102_OBJS
+- link order is given in glue/biosvdi.mak (BIOSVDI_102_OBJS),
+  reconstructed from the 1.02de ROM
+
+Goal is to merge vdi/ and vdi104/ again once 1.02 builds binary exact.

@@ -79,8 +79,24 @@ all:: tosversion_$(TOSVERSION) country_$(COUNTRY)
 
 country_us country_de country_fr country_uk country_es country_it country_se country_sf country_sg country_cz country_nl country_dk country_fi:
 tosversion_100:
+tosversion_102:
+tosversion_104:
+tosversion_106:
+tosversion_162:
 
 VARS_102_OBJS=vars.o
+
+#
+# 1.02 introduced the blitter-aware VDI, which is much closer to 1.04.
+# Until the two VDI trees are merged, 1.02 is built from a copy of the
+# 1.04 VDI sources in vdi104/ (see vdi104/README.102).
+#
+VDIDIR_100=vdi
+VDIDIR_102=vdi104
+VDIDIR=$(VDIDIR_$(TOSVERSION))
 VARS_100_OBJS=vars.o
+VARS_104_OBJS=vars.o
+VARS_106_OBJS=vars.o
+VARS_162_OBJS=vars.o
 
 VARS_OBJS=$(VARS_$(TOSVERSION)_OBJS)

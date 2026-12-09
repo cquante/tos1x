@@ -22,7 +22,7 @@ all::
 include $(top_srcdir)/config.mak
 -include $(top_srcdir)/common/sections.mak
 include ../bios/SRCFILES
-include ../vdi/SRCFILES
+include ../$(VDIDIR)/SRCFILES
 include ../bdos/SRCFILES
 include aesdesk.mak
 include biosvdi.mak
@@ -33,7 +33,7 @@ include SRCFILES
 
 STARTUP = startup.o
 
-OBJS = $(STARTUP) vars.o tosvars.o ../bios/bios.a ../bdos/bdos.a ../vdi/vdi.a ../aes/aes.a ../desk/desk.a
+OBJS = $(STARTUP) vars.o tosvars.o ../bios/bios.a ../bdos/bdos.a ../$(VDIDIR)/vdi.a ../aes/aes.a ../desk/desk.a
 
 
 BIOSLINK_OBJS := $(BIOSVDI_OBJS),tosrsc$(COUNTRY).o
@@ -74,8 +74,8 @@ tos1.mak:
 	$(AM_V_GEN)$(BC) -q < tos1.2 > $@
 	$(AM_V_at)$(RM) tos1.i tos1.1 tos1.2
 
-tos.rel: $(STARTUP) $(OBJS) tosrsc$(COUNTRY).o ../vdi/vdivar.o ../aes/gembase.o sbss.o ebss.o
-	$(AM_V_at)$(CP) ../vdi/cbssdefs.o .
+tos.rel: $(STARTUP) $(OBJS) tosrsc$(COUNTRY).o ../$(VDIDIR)/vdivar.o ../aes/gembase.o sbss.o ebss.o
+	$(AM_V_at)$(CP) ../$(VDIDIR)/cbssdefs.o .
 	$(AM_V_at)$(CP) ../aes/gembase.o .
 	$(AM_V_LD)$(LINK68) '[abs,relocs=td,text[$(rombase)],bss[0]]' tosrel.tmp=vars.o,tosvars.o,$(LINK_OBJS) > $@
 	$(AM_V_at)$(RM) tosrel.tmp
@@ -89,7 +89,7 @@ CCLIBS := `$(CC) -print-file-name=libgcc.a`
 LDFLAGS := -nostdlib -nostartfiles -Wl,--script=../common/rom.ld,--entry=_os_entry,-Ttext=0x$(rombase),-Tbss=0 -Wl,-Map,tos.map
 
 tos.img: $(STARTUP) $(LIBS) tosrsc$(COUNTRY).o vars.o tosvars.o ebss.o
-	$(AM_V_LD)$(LD) $(LDFLAGS) -o $@ $(STARTUP) vars.o tosvars.o ../bios/bios.a ../vdi/vdi.a ../bdos/bdos.a ../vdi/vdi.a ../bios/bios.a ../aes/aes.a ../desk/desk.a tosrsc$(COUNTRY).o $(CCLIBS)
+	$(AM_V_LD)$(LD) $(LDFLAGS) -o $@ $(STARTUP) vars.o tosvars.o ../bios/bios.a ../$(VDIDIR)/vdi.a ../bdos/bdos.a ../$(VDIDIR)/vdi.a ../bios/bios.a ../aes/aes.a ../desk/desk.a tosrsc$(COUNTRY).o $(CCLIBS)
 
 $(IMG): tos.img $(MKROM)
 	$(MKROM) pad $(ROMSIZE) tos.img $@
@@ -99,7 +99,7 @@ endif
 $(MKROM)::
 	$(MAKE) -C $(top_srcdir)/tools mkrom
 
-vdivar.o: ../vdi/vdivar.S
+vdivar.o: ../$(VDIDIR)/vdivar.S
 	$(AM_V_AS)$(AS) $(ASFLAGS) $(CPPFLAGS) -c -o $@ $<
 	
 vars.o: ../common/vars.S $(top_srcdir)/common/config.h
@@ -121,3 +121,6 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak *.img
+
+# TOS 1.02: initially same as 1.00
+ROMSIZE_102 = $(ROMSIZE_100)

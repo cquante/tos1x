@@ -57,3 +57,6 @@ EXTRA_DIST2:=\
 	${empty}
 
 SRCS:=${BIOS_SRCS}
+
+# TOS 1.02: initially same as 1.00
+BIOS_102_OBJS = $(BIOS_100_OBJS) nvram.o
