@@ -125,7 +125,7 @@ AESDESK_102_OBJS = \
 ../aes104/gemobjop.o,\
 ../aes/ratrbp.o,\
 ../aes104/romcart.o,\
-../desk/deskshow.o,\
+../desk/deskshow102.o,\
 ../desk/deskdisk.o,\
 ../aes/trap14.o,\
 ../aes/gemrom.o,\
