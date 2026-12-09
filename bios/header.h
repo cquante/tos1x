@@ -24,13 +24,13 @@
 #undef OS_DATE
 #undef OS_DOSDATE
 /* unfortunately, that seems to be different */
-#if (OS_COUNTRY == CTRY_DE) | (OS_COUNTRY == CTRY_DK)
-#define OS_DATE $02061986
-#define OS_DOSDATE $0C46
-#endif
 #if (OS_COUNTRY == CTRY_US) | (OS_COUNTRY == CTRY_UK)
 #define OS_DATE $11201985
 #define OS_DOSDATE $0B74
+#endif
+#if (OS_COUNTRY == CTRY_DE) | (OS_COUNTRY == CTRY_DK) | (OS_COUNTRY == CTRY_FI) | (OS_COUNTRY == CTRY_SG)
+#define OS_DATE $02061986
+#define OS_DOSDATE $0C46
 #endif
 #if (OS_COUNTRY == CTRY_FR)
 #define OS_DATE $04241986
@@ -43,6 +43,18 @@
 #undef OS_DOSDATE
 #define OS_DATE $04221987
 #define OS_DOSDATE $0E96
+#if OS_COUNTRY == CTRY_SG
+#undef OS_DATE
+#undef OS_DOSDATE
+#define OS_DATE $09161987
+#define OS_DOSDATE $0F30
+#endif
+#if OS_COUNTRY == CTRY_SE
+#undef OS_DATE
+#undef OS_DOSDATE
+#define OS_DATE $09151987
+#define OS_DOSDATE $0F2F
+#endif
 #endif
 
 #if TOSVERSION >= 0x104

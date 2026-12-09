@@ -1,8 +1,8 @@
 BIOSVDI_100_OBJS = \
 ../bios100/startup.o,\
-../bios100/blkdev.o,\
+../bios/blkdev.o,\
 ../bios100/floppy.o,\
-../bios100/ikbdclk.o,\
+../bios/ikbdclk.o,\
 ../bios100/chardev.o,\
 ../bios/prtblk.o,\
 ../bios/prt.o,\
@@ -69,9 +69,9 @@ BIOSVDI_OBJS = ${BIOSVDI_${TOSVERSION}_OBJS}
 # TOS 1.02: link order reconstructed from the 1.02de ROM
 BIOSVDI_102_OBJS = \
 ../bios100/startup.o,\
-../bios100/blkdev.o,\
+../bios/blkdev.o,\
 ../bios100/floppy.o,\
-../bios100/ikbdclk.o,\
+../bios/ikbdclk.o,\
 ../bios100/chardev.o,\
 ../bios/prtblk.o,\
 ../bios/prt.o,\

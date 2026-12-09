@@ -1,7 +1,7 @@
 #include "bios.h"
 #include <toserrno.h>
 #include "tosvars.h"
-#include "../bdos/bdosdefs.h"
+#include "../bdos100/bdosdefs.h"
 
 /* read/write flags */
 #define RW_READ             0
@@ -50,7 +50,11 @@ VOID bhdv_init(NOTHING)
 	char unused[10];
 	
 	UNUSED(unused);
+#if TOSVERSION >= 0x104
 	fd_mediach = 82;
+#else
+	fd_mediach = 300;
+#endif
 	for (dev = curflop = nflops = 0; dev < NUMFLOPPIES; dev++)
 	{
 		drivechange[dev] = MEDIANOCHANGE;
@@ -90,6 +94,7 @@ VOID bhdv_init(NOTHING)
 /* 306de: 00e05652 */
 /* 104de: 00fc1732 */
 /* 106de: 00e0190a */
+/* 100any: 00fc0ddc */
 ERROR dbmsg(P(int16_t) rsrvd, P(int16_t) msg_num, P(int32_t) msg_arg)
 PP(int16_t rsrvd;)
 PP(int16_t msg_num;)
@@ -109,6 +114,7 @@ PP(int32_t msg_arg;)
 /* 306de: 00e0565c */
 /* 104de: 00fc173c */
 /* 106de: 00e01914 */
+/* 100any: 00fc0de6 */
 /* 404: 00e0480c */
 BPB *bhdv_getbpb(P(int16_t) dev)
 PP(int16_t dev;)
@@ -126,12 +132,7 @@ PP(int16_t dev;)
 	bdev = &blkdev[dev];
 	bpb = &bdev->bpb;
 	do {
-#if BINEXACT
-		/* 0L = ugly hack to pass 2 zeroes */
-		err = floprd(dskbufp, NULL, dev, 1, 0L, BPBSECT);
-#else
 		err = floprd(dskbufp, NULL, dev, 1, 0, 0, BPBSECT);
-#endif
 		if (err < 0)
 		{
 			err = callcrit((int16_t)err, dev);
@@ -169,7 +170,9 @@ PP(int16_t dev;)
 	bpb->rdlen = (getiword(BS->dir) << 5) / bpb->recsiz;
 	bpb->datrec = bpb->fatrec + bpb->rdlen + bpb->fsiz;
 	bpb->numcl = (getiword(BS->sec) - bpb->datrec) / bpb->clsiz;
+#if TOSVERSION >= 0x104
 	bpb->b_flags = 0;
+#endif
 #if FAT1_SUPPORT
 	if (BS->fat < 2)
 	{
@@ -203,6 +206,7 @@ PP(int16_t dev;)
 /* 306de: 00e058ae */
 /* 104de: 00fc18ec */
 /* 106de: 00e01ac4 */
+/* 100any: 00fc0f96 */
 /* 404: 00e04a6c */
 int16_t bhdv_mediach(P(int16_t) dev)
 PP(int16_t dev;)
@@ -218,12 +222,17 @@ PP(int16_t dev;)
 		return MEDIACHANGE;
 	if (fd_latch[d])
 		*p = MEDIAMAYCHANGE;
+#if TOSVERSION >= 0x104
 	return ((frclock - fd_lastacc[d]) < fd_mediach) ? MEDIANOCHANGE : *p;
+#else
+	return ((hz_200 - fd_lastacc[d]) < fd_mediach) ? MEDIANOCHANGE : *p;
+#endif
 }
 
 
 /* 306de: 00e05918 */
 /* 104de: 00fc1956 */
+/* 100any: 00fc1000 */
 static int ckmediach(P(int16_t) _dev)
 PP(int16_t _dev;)
 {
@@ -241,12 +250,7 @@ PP(int16_t _dev;)
 	} else if (ret == MEDIAMAYCHANGE)
 	{
 		do {
-#if BINEXACT
-			/* 0L = ugly hack to pass 2 zeroes */
-			err = floprd(dskbufp, NULL, dev, 1, 0L, BPBSECT);
-#else
 			err = floprd(dskbufp, NULL, dev, 1, 0, 0, BPBSECT);
-#endif
 			if (err < 0)
 			{
 				err = callcrit((int16_t)err, dev);
@@ -279,6 +283,7 @@ PP(int16_t _dev;)
 /* 306de: 00e05a96 */
 /* 104de: 00fc1a24 */
 /* 106de: 00e01bfc */
+/* 100any: 00fc10d2 */
 /* 404: 00e04c5c */
 ERROR bhdv_rwabs(P(int16_t) rw, P(char *) buf, P(int16_t) cnt, P(RECNO) recnr, P(int16_t) dev, P(LRECNO) lrecnr)
 PP(int16_t rw;)
@@ -319,6 +324,7 @@ PP(LRECNO lrecnr;) /* not supported by TOS */
 /* 306de: 00e05b1e */
 /* 104de: 00fc1aac */
 /* 106de: 00e01c84 */
+/* 100any: 00fc115c */
 static ERROR dorwabs(P(int16_t) rw, P(char *) buf, P(RECNO) recnr, P(int16_t) dev, P(int16_t) cnt)
 PP(int16_t rw;)
 PP(char *buf;)
@@ -408,6 +414,7 @@ PP(int16_t cnt;)
 /* 306de: 00e05d38 */
 /* 104de: 00fc1c76 */
 /* 106de: 00e01e4e */
+/* 100any: 00fc132c */
 long random(NOTHING)
 {
 	if (rseed == 0)
@@ -426,12 +433,14 @@ long random(NOTHING)
 /* 306de: 00e05d88 */
 /* 104de: 00fc1cc6 */
 /* 106de: 00e01e9e */
+/* 100any: 00fc137c */
 /* 404: 00e04f54 */
 int16_t bhdv_boot(NOTHING)
 {
 	register int ret;
 	
 	chdv_init();
+#if TOSVERSION >= 0x104
 #if !TP_26 /* KILL_BOOT */
 	if (nflops != 0
 #if TP_27 /* NORM_BOOT */
@@ -440,12 +449,7 @@ int16_t bhdv_boot(NOTHING)
 	)
 	{
 		ret = 2;   /* couldn't load */
-#if BINEXACT
-		/* 0L = ugly hack to pass 2 zeroes */
-		if (floprd(dskbufp, NULL, 0, 1, 0L, 1) == 0)
-#else
 		if (floprd(dskbufp, NULL, 0, 1, 0, 0, 1) == 0)
-#endif
 		{
 			ret = 0;
 		} else if (fd_wp[0] == 0)
@@ -457,6 +461,22 @@ int16_t bhdv_boot(NOTHING)
 	{
 		ret = 1;   /* no floppy */
 	}
+
+#else
+
+	ret = nflops != 0 ? 1 : 2;
+	if (nflops != 0 && bootdev < NUMFLOPPIES)
+	{
+		if (floprd(dskbufp, NULL, bootdev, 1, 0, 0, 1) == 0)
+		{
+			ret = 0;
+		} else if (fd_wp[0] == 0)
+		{
+			return 3;   /* unreadable */
+		}
+	}
+#endif
+
 	if (ret != 0)
 		return ret;
 	if (sectsum((const int16_t *)dskbufp, SECTOR_SIZE / 2) == BOOTABLE_CHECKSUM)
@@ -471,7 +491,11 @@ static char const proto_data[NUM_PROTOBT_ENTRIES * 19] = {
 	/* bps               spc res     fat dir       sec         media spf      spt      sides   hid */
 	   LEW(SECTOR_SIZE), 1,  LEW(1), 2,  LEW(64),  LEW(360),   0xfc, LEW(2),  LEW(9),  LEW(1), LEW(0),   /* 0 = SS, 40 tracks, SD */
 	   LEW(SECTOR_SIZE), 2,  LEW(1), 2,  LEW(112), LEW(720),   0xfd, LEW(2),  LEW(9),  LEW(2), LEW(0),   /* 1 = DS, 40 tracks, SD */
+#if TOSVERSION >= 0x104
 	   LEW(SECTOR_SIZE), 2,  LEW(1), 2,  LEW(112), LEW(720),   0xf9, LEW(5),  LEW(9),  LEW(1), LEW(0),   /* 2 = SS, 80 tracks, SD */
+#else
+	   LEW(SECTOR_SIZE), 2,  LEW(1), 2,  LEW(112), LEW(720),   0xf8, LEW(5),  LEW(9),  LEW(1), LEW(0),   /* 2 = SS, 80 tracks, SD */
+#endif
 	   LEW(SECTOR_SIZE), 2,  LEW(1), 2,  LEW(112), LEW(1440),  0xf9, LEW(5),  LEW(9),  LEW(2), LEW(0),   /* 3 = DS, 80 tracks, SD */
 #undef LEW
 };
@@ -482,6 +506,7 @@ static char const proto_data[NUM_PROTOBT_ENTRIES * 19] = {
 /* 306de: 00e05e04 */
 /* 104de: 00fc1d42 */
 /* 106de: 00e01f1a */
+/* 100any: 00fc1414 */
 VOID protobt(P(VOIDPTR) buf, P(int32_t) serialno, P(int16_t) disktype, P(int16_t) execflag)
 PP(VOIDPTR buf;)
 PP(int32_t serialno;)
@@ -515,7 +540,7 @@ PP(int16_t execflag;)
 		/* BUG: serial2 checked by floppy mediach detection, but not set here */
 	}
 	
-	if (disktype >= 0)
+	if (disktype >= 0) /* BUG: no range check here (TOS 2.x has more entries) */
 	{
 		idx = disktype * 19;
 		for (i = 0; i < 19; idx++, i++)
@@ -537,6 +562,7 @@ PP(int16_t execflag;)
 
 /* 306de: 00e05ef8 */
 /* 104de: 00fc1e2e */
+/* 100any: 00fc1500 */
 static int16_t sectsum(P(const int16_t *) buf, P(int) count)
 PP(const int16_t *buf;)
 PP(int count;)
@@ -551,6 +577,7 @@ PP(int count;)
 
 /* 306de: 00e05f22 */
 /* 104de: 00fc1e5e */
+/* 100any: 00fc1530 */
 static int16_t getiword(P(const uint8_t *) addr)
 PP(const uint8_t *addr;)
 {
