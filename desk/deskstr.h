@@ -31,8 +31,13 @@
 #if (OS_COUNTRY == CTRY_US) | (OS_COUNTRY == CTRY_UK)
 #define S_CARTNAME  "Cartridge"
 #define S_PRINT     "PRINTING  "
+#if TOSVERSION == 0x102
+#define S_MORE      "-MORE-"
+#define S_EOF       "-END OF FILE-"
+#else
 #define S_MORE      "--MORE--"
 #define S_EOF       "---END OF FILE---"
+#endif
 #define S_FMTERR    "[3][An error has occurred during|format or copy. Target disk|may be unusable.][ OK ]"
 #define S_NOTSAME   "[3][The source disk is not|the same type as the|destination disk.][ OK ]"
 #define S_FREESPACE "[1][This disk has %L bytes|available to user.][ OK ]"
@@ -62,8 +67,13 @@
 #endif
 
 #if (OS_COUNTRY == CTRY_SE)
-/* FIXME: other strings */
 #define S_CARTNAME  "Cartridge"
+#define S_PRINT     "UTSKRIFT P\217G\217R..."
+#define S_MORE      "-MER-"
+#define S_EOF       "-SLUT P\217 FILEN-"
+#define S_FMTERR    "[3][Ett fel uppstod under|formatering eller kopiering.|Disken kan vara obrukbar.][ OK ]"
+#define S_NOTSAME   "[3][Den disk du kopierar fr\206n \204r|ej av samma typ som den du|kopierar till.][ OK ]"
+#define S_FREESPACE "[1][Denna disk har %L bytes|tillg\204ngliga f\224r anv\204ndaren.][ OK ]"
 /* 1.02 only, in 1.04 part of the resource */
 #define S_SAVETOP   "[1][Ska DESKTOP sparas?][ OK |AVBRYT]"
 #define S_PRINTTOP  "[1][Utskrift av bildsk\204rmen ?][ OK |AVBRYT]"
