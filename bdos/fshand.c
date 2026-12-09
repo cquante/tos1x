@@ -1234,7 +1234,11 @@ PP(register DMD *dm;)
 	if (dm->m_16)
 	{
 		swp68((uint16_t *)&link);
+#if TOSVERSION >= 0x102
+		pos = (long) (cl) << 1;
+#else
 		pos = (long) (cl << 1); /* BUG: cast too late */
+#endif
 		ixlseek(dm->m_fatofd, pos);
 		ixwrite(dm->m_fatofd, 2L, &link);
 		return;
@@ -1294,7 +1298,11 @@ PP(register DMD *dm;)
 
 	if (dm->m_16)
 	{
+#if TOSVERSION >= 0x102
+		ixlseek(dm->m_fatofd, (long) (cl) << 1);
+#else
 		ixlseek(dm->m_fatofd, (long) (cl << 1)); /* BUG: cast too late */
+#endif
 		ixread(dm->m_fatofd, 2L, f);
 		swp68(&f[0]);
 		return f[0];

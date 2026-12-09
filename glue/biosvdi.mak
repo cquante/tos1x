@@ -79,11 +79,11 @@ BIOSVDI_102_OBJS = \
 ../vdi104/escape.o,\
 \
 ../bdos/bdosmain.o,\
+../bdos/lmul.o,\
 ../bios/zeromem.o,\
 ../bios/nvram.o,\
 ../vdi104/blitinit.o,\
 ../vdi104/routines.o,\
-../bdos/lmul.o,\
 ../bdos/osinit.o,\
 ../bdos/fshand.o,\
 ../bdos/osmem.o,\

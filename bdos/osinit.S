@@ -516,16 +516,22 @@ _oscall:
 	xref _date
 	xref _time
 _xbgettime:
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 #if (GEMDOS >= 0x18) | !BINEXACT | (TOSVERSION >= 0x106)
 	move.w    #$0017,-(a7)
 	trap      #14
 	addq.l    #2,a7
 #else
 	/* WTF: directly calling internal bios functions */
+#if TOSVERSION == 0x102
+	bsr       checkRTC
+	bcs.s     _xbgett1
+	bsr       readRTCTime
+#else
 	jsr       checkRTC
 	bcs.s     _xbgett1
 	jsr       readRTCTime
+#endif
 #endif
 	move.w    sr,d1
 	ori.w     #$0700,sr
@@ -547,7 +553,7 @@ _xbgett1:
 	xref _date
 	xref _time
 _xbsettime:
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
     /* BUG: access must be made atomic, too */
 	move.w    _time,-(a7)
 	move.w    _date,-(a7)

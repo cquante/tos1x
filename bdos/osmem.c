@@ -948,8 +948,12 @@ PP(PD *pdptr;)
 		zeromem(relocstart, relocstart + blen);
 	}
 #else
+#if TOSVERSION >= 0x102
+	zeromem(relocstart, relocstart + blen);
+#else
 	for (fixp = (intptr_t)relocstart, n = 3; n < blen; n += 4, fixp += 4)
 		*((int32_t *)fixp) = 0;
+#endif
 #endif
 	
 	xclose(fh);

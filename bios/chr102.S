@@ -2408,8 +2408,12 @@ midivec1:
         cmp.w     head(a0),d1                   /* head=tail? */
         beq.s     midivec2                      /* yes */
         movea.l   buf(a0),a2                    /* get buffer pointer */
+#if TOSVERSION == 0x102
+        move.b    d0,0(a2,d1.w)
+#else
         and.l     #$0000FFFF,d1
-        move.b    d0,0(a2,d1.l)                 /* store the data */
+        move.b    d0,0(a2,d1.l)
+#endif                 /* store the data */
         move.w    d1,tail(a0)                   /* store the new buftail pointer */
 midivec2:
         rts
@@ -2451,6 +2455,7 @@ keymous4:
 mousekey:  dc.b      $47,$c7,$52,$d2
 
 
+#if TOSVERSION >= 0x104
 /* 306de: 00e0380c */
 /* 206de: 00e03466 */
 /* 404: 00e0398c */
@@ -2483,6 +2488,7 @@ coldbool:	movem.l   d0-d7,(a0)
 coldbooe:   move.l    ABSW(4),a0
             jmp       (a0)
 coldbend:   dc.w 0
+#endif /* TOSVERSION >= 0x104 */
 
 
 /*************************************************************************
@@ -2789,7 +2795,11 @@ _xbtimer:
         bmi.s     imrts
         movea.l   10(a7),a2                     /* setup for initint call */
         moveq.l   #0,d1                         /* clear long */
+#if TOSVERSION == 0x102
+        lea.l     xbtimtab,a1
+#else
         lea.l     xbtimtab(pc),a1               /* point to timer -> interrupt # translation tab */
+#endif
         andi.l    #$000000FF,d0                 /* mask off the highest three bytes in register */
         move.b    0(a1,d0.w),d0                 /* setup for initint call */
         bsr       initint
@@ -3031,7 +3041,11 @@ timercint:
         rol.w     _tim_c_sieve                  /* rotate divisor bits */
         bpl.s     timerci3                      /* if not 4th interrupt, then return */
         movem.l   d0-d7/a0-a6,-(a7)
+#if TOSVERSION == 0x102
+		lea.l     (0).l,a5
+#else
 		SETBASEREG
+#endif
 		
         bsr.s     soundirq                      /* process sounds */
 
@@ -3096,7 +3110,11 @@ timerci3:
 soundirq:
         movem.l   d0-d1/a0,-(a7)
         move.l    ABSW(_sndtable),d0            /* get current sound ptr */
+#if TOSVERSION == 0x102
+        beq       soundir7
+#else
         beq.s     soundir7                      /* br to exit if zero, inactive */
+#endif
         movea.l   d0,a0                         /* ptr to a0 */
         move.b    ABSW(_snddelay),d0            /* check delay timer */
         beq.s     soundir1                      /* br over delay timer update if not on */
@@ -3108,20 +3126,20 @@ soundir1:
         move.b    (a0)+,d0                      /* pick up next sound command */
         bmi.s     soundir3                      /* if minus, go do special */
 
-        move.b    d0,ABSW(psgsel)               /* else, register load command--select this */
+        move.b    d0,HWABS(psgsel)               /* else, register load command--select this */
         cmpi.b    #$07,d0                       /* reg. 7 selected? */
         bne.s     soundir2                      /* br if no */
 
         move.b    (a0)+,d1                      /* get data to write to reg 7 */
         andi.b    #$3F,d1                       /* always leave i/o port settings alone */
-        move.b    ABSW(psgsel),d0               /* get mixer contents */
+        move.b    HWABS(psgsel),d0               /* get mixer contents */
         andi.b    #$C0,d0                       /* mask off non-useful info... */
         or.b      d1,d0                         /* generate new setting */
-        move.b    d0,ABSW(psgwr)                /* write data */
+        move.b    d0,HWABS(psgwr)                /* write data */
         bra.s     soundir1                      /* go for next command */
 
 soundir2:
-        move.b    (a0)+,ABSW(psgwr)             /* write next byte as data directly to reg */
+        move.b    (a0)+,HWABS(psgwr)             /* write next byte as data directly to reg */
         bra.s     soundir1                      /* go for next command */
 /*  special case command */
 soundir3:
@@ -3138,11 +3156,11 @@ soundir4:
         cmpi.b    #$82,d0                       /* command greater than 129 */
         bne.s     soundir5                      /* br if yes--must be set timer */
 /*  command 129 */
-        move.b    (a0)+,ABSW(psgsel)            /* 129--select register */
+        move.b    (a0)+,HWABS(psgsel)            /* 129--select register */
         move.b    (a0)+,d0                      /* get increment step (signed) */
         add.b     d0,ABSW(_sndtmp)              /* add to aux data */
         move.b    (a0)+,d0                      /* terminating value */
-        move.b    ABSW(_sndtmp),ABSW(psgwr)     /* load reg from data in auxd */
+        move.b    ABSW(_sndtmp),HWABS(psgwr)     /* load reg from data in auxd */
         cmp.b     ABSW(_sndtmp),d0              /* reached end of cycle? */
         beq.s     soundir6                      /* br if so */
 /*  still within loop, reset sound pointer to iterate for next irq */

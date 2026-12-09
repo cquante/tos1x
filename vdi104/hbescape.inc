@@ -214,11 +214,19 @@ hb_scrup:
 	move.w	d2,(a5)			; scroll the screen
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d4
+su_sync:
+	bset	d4,(a5)		; restart blt
+	nop
+	bne	su_sync
+#else
 su_sync:
 
 	tas	(a5)			; restart blt
 	nop				; blt restarts after this is executed
 	bmi	su_sync			; quit if blt had already finished
+#endif
 
 #if P68030
 	CACR_D0			; d0 <- cache control register
@@ -280,11 +288,19 @@ hb_scrdn:
 	move.w	#BM_GO+BM_PF,(a5)	; GO: (xfer right to left) (skew=0)
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d2
+sd_sync:
+	bset	d2,(a5)		; restart blt
+	nop
+	bne	sd_sync
+#else
 sd_sync:
 
 	tas	(a5)			; restart blt
 	nop				; blt restarts after this is executed
 	bmi	sd_sync			; quit if blt had already finished
+#endif
 
 #if P68030
 	CACR_D0			; d0 <- cache control register
@@ -413,11 +429,19 @@ blank_loop:
 	move.w	d3,(a5)			; dispatch BLASTER
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d5
+blank_sync:
+	bset	d5,(a5)		; restart blt
+	nop
+	bne	blank_sync
+#else
 blank_sync:
 
 	tas	(a5)			; restart blt
 	nop				; blt restarts after this is executed
 	bmi	blank_sync		; quit if blt had already finished
+#endif
 
 blank_cont:
 

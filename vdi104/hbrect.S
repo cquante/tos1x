@@ -148,11 +148,19 @@ s1b_loop:
 	move.w	d4,(a5)			; start the BLASTER
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d5
+s1b_sync:
+	bset	d5,(a5)		; restart blt
+	nop
+	bne	s1b_sync
+#else
 s1b_sync:
 
 	tas	(a5)			; restart blt
 	nop
 	bmi	s1b_sync
+#endif
 
 s1b_cont:
 
@@ -203,11 +211,19 @@ smb_loop:
 	move.w	d4,(a5)			; start the BLASTER
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d5
+smb_sync:
+	bset	d5,(a5)		; restart blt
+	nop
+	bne	smb_sync
+#else
 smb_sync:
 
 	tas	(a5)			; restart blt
 	nop
 	bmi	smb_sync
+#endif
 
 smb_cont:
 
@@ -268,11 +284,19 @@ sd2_blast:
 	move.w	d1,(a5)			 ; start the BLASTER
 *******************************************************************************
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d2
+sd2_sync:
+	bset	d2,(a5)		; restart blt
+	nop
+	bne	sd2_sync
+#else
 sd2_sync:
 
 	tas	(a5)			 ; restart the blt
 	nop
 	bmi	sd2_sync
+#endif
 
 sd2_cont:
 

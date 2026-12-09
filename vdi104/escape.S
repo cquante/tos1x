@@ -348,7 +348,11 @@ esc_ch1:
 	bmi	exit_conout		; value. Exit if invalid.
 
 	cmp.w	#12,d1			; If in the range A-M go handle
+#if TOSVERSION < 0x104
+	ble.s	range_A2M
+#else
 	ble		range_A2M
+#endif
 
 	cmp.w	#24,d1			; <esc> Y is direct cursor addressing
 	bne.s	check_low_case		; and takes 2 additional characters
@@ -370,10 +374,12 @@ exit_conout:
 get_row:
 
 	sub.w	#$20,d1			; Remove space bias
+#if TOSVERSION >= 0x104
 	cmp.w	LV((v_celmy)+O6,a4),d1		; d1 <- maximum row number
 	bls	row_ok			; if value is too large ...
 
 	move.w	LV((v_celmy)+O6,a4),d1		; clamp it to the maximum
+#endif
 
 row_ok:	move.w	d1,_save_row		; and save until command complete
 	lea	get_column(pc),a0	; now, fetch the cell X
@@ -383,10 +389,12 @@ row_ok:	move.w	d1,_save_row		; and save until command complete
 get_column:
 
 	sub.w	#$20,d1			; Remove space bias
+#if TOSVERSION >= 0x104
 	cmp.w	LV((v_celmx)+O6,a4),d1		; d1 <- maximum column number
 	bls	col_ok
 
 	move.w	LV((v_celmx)+O6,a4),d1		; clamp to maximum column
+#endif
 
 col_ok:	move.w	d1,d0			; d0 <- cell X
 	move.w	_save_row,d1		; d1 <- cell Y

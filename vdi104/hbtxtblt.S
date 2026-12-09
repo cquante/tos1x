@@ -1385,11 +1385,19 @@ blt_0_loop:
 
 	addq.l	#2,a1			; a1 -> new DST plane
 
+#if TOSVERSION < 0x104
+	moveq.l	#7,d6
+blt_0_sync:
+	bset	d6,(a5)		; restart blt
+	nop
+	bne	blt_0_sync
+#else
 blt_0_sync:
 
 	tas	(a5)			; restart bitblt
 	nop
 	bmi	blt_0_sync
+#endif
 
 blt_0_count:
 
