@@ -4,12 +4,18 @@ Branch `tos102`, based on `TOS_100`.
 
 ## State
 
-- **BIOS, GEMDOS and VDI ($FC0000-$FD9B5C, 105308 bytes) are byte
-  identical with the 1.02de ROM** (glue/tos1.img).
-- AES/desktop (glue/tos2.img): work in progress, tos2.img does not link
-  yet (see below).
-- 94 unknown bytes at the end of the VDI bss (vars.S, FIXME).
-- TOS 1.00 (all 7 countries) still builds binary exact.
+**All six known TOS 1.02 images are rebuilt bit-identical** from the
+sources (`make TOSVERSION=102 COUNTRY=xx`, xx = de, fr, us, uk, sg, se).
+TOS 1.00 (all 7 countries) still builds binary exact.
+
+Open points (do not affect the result, but are not understood):
+
+- 94 unknown bytes at the end of the VDI bss, 182 at the end of the
+  AES/desktop bss (not in the SG build), 12 + 4 unknown bytes inside the
+  AES bss (vars.S, FIXME).
+- `common/sections.inc` still has the 1.00 values.
+- Names of some Line-F entries that are never called (taken from their
+  addresses, `unused` in tools/rev/linef102.json).
 
 ## How 1.02 relates to 1.00 and 1.04
 
@@ -132,11 +138,11 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 - gembind.c: 1.02 has no wind_new, fsel_exinput; fsel_input still
   ignores the return value (bra L9995), the default case uses the
   constant ALRTNOFUNC (27) instead of no_aes.
-- **State of tos2.img (AES + desktop):** the code is identical with the
-  ROM from $fd9b5c up to sh_copy ($feda4e) in deskdisk.c; 743 of 771
-  compared functions are identical. Remaining: sh_copy (new memory
-  handling in 1.02), the rest of deskdisk.c, the AES/desktop RAM layout
-  and the data sections (strings of deskshow102.S, see FIXME).
+- **AES/desktop RAM layout:** common/vars.S has a 1.02 variant of the
+  AES+DESKTOP bss; several variables that are `comm` in the sources
+  (retaddr, tr_retsave, g_wsend, gl_play, tbutton, g_flist, old_mcode,
+  old_bcode, maddr/mform, sf_pos/sf_eof/sf_len, ...) are placed there
+  explicitly. Found with tools/rev/rammap.py.
 - **Optimizer of 1.02** (bin/linux/optimize102, `cc68 --optimize-102`,
   `RUN_OPTIMIZE_2`): used for all AES and desktop modules. It merges word
   pushes pairwise starting with the first one (also the (sp) slot with the
@@ -146,8 +152,11 @@ Similarity of 1.02de (instruction sequences, addresses masked):
   optimizer, but without adda.w and without removing `clr R0`
   (`--optimize-102-pea`, `RUN_OPTIMIZE_3`).
 - **Line-F second entries** (aliases like ob_fdelete, gr_fdragbox,
-  dos_ffree, dos_falloc, dos_fopen, dos_fclose, desk_wwait) are now
-  translated by as68; the callers use the alias name. as68 only translates
+  dos_ffree, dos_falloc, dos_fopen, dos_fclose, desk_wwait, wm_fupdate,
+  dos_fread, fs_fsget, gsx_aclip, ob_mchange, ev_mmulti, and the f-names
+  of apgsxif/gemgsxif) are translated by as68; the callers use the alias
+  name (in the desktop and in aes/gemobed.c, aes/gemwmlib.c via `#define`
+  for 1.02). as68 only translates
   a call if the symbol is not yet defined at that point, and the linker
   needs a definition, so the alias is defined *after* the calls (e.g.
   `_ob_fdelete equ _ob_delete` at the end of gemoblib.c).
@@ -161,14 +170,22 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 - **showfile** (sh_type/sh_print) is hand written assembler in 1.02:
   desk/deskshow102.S.
 - Many smaller 1.02 changes are under `#if TOSVERSION`; see git log.
+- **Countries:** US/UK: no E_NODELDIR case in fm_error, other
+  showfile strings. FR: no extra 4 bss bytes. SG and SE are later builds
+  (09/1987, other header date): keyboard tables changed; in SG the keyboard
+  tables and sounds are in the data segment of chardev and the AES bss has
+  no padding at the end. The Swedish 1.04 patches (TP_13/15/69/70/73) are
+  not in 1.02se.
+- GEM_MUPB (aes/ui_mupb.o) must be the last object; mkrom copies it to
+  the end of the ROM.
 
 ## Next steps
 
-1. AES/desktop: follow drift.py on tos2.img from the start (begin,
-   gr_inside, quit ...), RAM layout (rammap.py), Line-F second entries at
-   the call sites, desktop 1.02 changes (do_1alert etc.).
-2. `common/sections.inc`: real section lengths for 1.02 (currently the 1.00 values).
-3. Then other countries (us, fr, uk, sg, se).
+1. Understand the FIXME bss areas and the unknown Line-F entries.
+2. `common/sections.inc` with real 1.02 values.
+3. Clean up: merge the many `TOSVERSION == 0x102` special cases where
+   1.00/1.04 sources could share code; check that 1.04 still builds when
+   the branches are merged.
 
 ## Tools
 
