@@ -465,7 +465,11 @@ PP(char *pname;)
 		} else
 		{
 			/* DOS-based document been selected */
+#if TOSVERSION == 0x102
+			ret = fun_alert(1, STNOAPPL, NULL);
+#else
 			ret = fun_alert(3, STNOAPPL, NULL);
+#endif
 			pcmd = d->g_cmd;
 			ptail = &d->g_tail[1];
 			switch (ret)

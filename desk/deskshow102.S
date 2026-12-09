@@ -59,7 +59,7 @@ _showfile:
 	beq.s	sf_1
 sf_err:
 	clr.w	d0
-	dc.w	$6000,sf_ret-*		/* bra.w sf_ret (as68 would make it short) */
+	dc.w	$6000,sf_ret-*-2		/* bra.w sf_ret (as68 would make it short) */
 sf_1:
 	move.l	a6,-(a7)
 	jsr	_dos_falloc
@@ -160,7 +160,7 @@ sf_disp:
 	move.w	#$0009,-(a7)			/* Cconws */
 	jsr	_trap
 	addq.l	#6,a7
-	dc.w	$6100,sf_page-*		/* bsr.w sf_page */
+	dc.w	$6100,sf_page-*-2		/* bsr.w sf_page */
 sfd_1:
 	cmpi.w	#$FFFF,_sf_pos
 	bne.s	sfd_3

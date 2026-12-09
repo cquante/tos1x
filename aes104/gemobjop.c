@@ -213,6 +213,9 @@ PP(register LPTREE tree;)
 PP(register int16_t obj;)
 {
 	register int16_t pobj;
+#if (TOSVERSION == 0x102) & BINEXACT
+	register int16_t unused1;
+#endif
 
 	pobj = obj;
 

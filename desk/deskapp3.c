@@ -47,7 +47,10 @@ VOID app_blddesk(NOTHING)
 	/* see also sh_main in AES */
 #if TOSVERSION >= 0x102
 	rez = Getrez();
-	d->g_screen[DROOT].ob_spec = rez == 2 || rez == 4 ? 0x00001143L : 0x00001173L;
+	if (rez == 2 || rez == 4)
+		d->g_screen[DROOT].ob_spec = 0x00001143L;
+	else
+		d->g_screen[DROOT].ob_spec = 0x00001173L;
 #else
 	d->g_screen[DROOT].ob_spec = Getrez() != 2 ? 0x00001173L : 0x00001143L;
 #endif

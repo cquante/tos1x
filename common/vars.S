@@ -667,7 +667,7 @@ _endvdibss: ds.b 0
  * FIXME: new AES/DESKTOP variables of 1.02, the layout of the
  * AES+DESKTOP area still is the one of 1.00
  */
-	ds.b 52 /* FIXME */
+	ds.b 182 /* FIXME: unknown, makes _endgembss match */
 #else
 	ds.b 52 /* unused */
 #endif

@@ -130,9 +130,10 @@ AESDESK_102_OBJS = \
 ../desk/deskdisk.o,\
 ../aes/trap14.o,\
 ../aes/gemrom.o,\
-../aes104/gemglobe.o,\
+../aes/gemglobe.o,\
 ../desk/deskglob.o,\
 ../aes104/linefhdl.o,\
-../aes104/gembase.o
+../aes104/gembase.o,\
+../aes/ui_mupb.o
 
 AESDESK_OBJS = $(AESDESK_$(TOSVERSION)_OBJS)
