@@ -29,6 +29,8 @@ BIOS_ASRCS = \
 	startup.S \
 	ikbdclk.S \
 	chardev.S \
+	chr100.S \
+	chr102.S \
 	floppy.S \
 	flop100.S \
 	flop102.S \

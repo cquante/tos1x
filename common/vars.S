@@ -109,6 +109,17 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 #if TOSVERSION >= 0x104
 	INT(baudrate)
 #endif
+#if TOSVERSION >= 0x102
+	V(rs232ibuf,b,SERIAL_BUFSIZE)
+	V(rs232obuf,b,SERIAL_BUFSIZE)
+	V(rs232iorec,b,2*14+6)
+
+	V(ikbdiorec,b,14)
+	V(ikbdbuf,b,SERIAL_BUFSIZE)
+
+	V(midiiorec,b,14)
+	V(midibuf,b,128)
+#else
 	V(rs232ibuf,b,SERIAL_BUFSIZE)
 	V(rs232obuf,b,SERIAL_BUFSIZE)
 	V(ikbdbuf,b,SERIAL_BUFSIZE)
@@ -119,6 +130,7 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 	V(ikbdiorec,b,14)
 
 	V(midiiorec,b,14)
+#endif
 
 	V(_kbdvecs,b,38)
 
