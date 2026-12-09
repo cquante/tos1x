@@ -424,7 +424,11 @@ PP(BOOLEAN usetrue;)
 	GRECT c;
 
 	/* start with window's true size as clip */
+#if TOSVERSION >= 0x102
+	if (wh == gl_wtop || usetrue)
+#else
 	if (usetrue)
+#endif
 	{
 		w_getsize(WS_TRUE, wh, &c);
 	} else

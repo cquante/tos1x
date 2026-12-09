@@ -211,6 +211,14 @@ PP(const char *ptail;)
 	LBCOPY(ad_shcmd, pcmd, CMDLEN);
 	LBCOPY(ad_shtail, ptail, CMDLEN);
 
+#if TOSVERSION >= 0x102
+	/* 1.02: isover not checked anymore */
+	UNUSED(isover);
+	sh_doexec = doex;
+	sh_special = FALSE;
+	sh_dodef = FALSE;
+	sh_isgem = !isgem ? FALSE : TRUE;	/* isgem may not = 1    */
+#else
 	if (isover)
 	{
 		sh_doexec = doex;
@@ -219,9 +227,7 @@ PP(const char *ptail;)
 		sh_isgem = !isgem ? FALSE : TRUE;	/* isgem may not = 1    */
 	} else
 	{
-#if TOSVERSION < 0x102
 		sh_fixtail();
-#endif
 		if (sh_find(ad_shcmd, NULL))
 		{
 			sh_draw(ad_shcmd, ROOT, 1);
@@ -231,6 +237,7 @@ PP(const char *ptail;)
 			return FALSE;
 		}
 	}
+#endif
 
 	return TRUE;						/* for the future   */
 }
@@ -293,8 +300,15 @@ BOOLEAN sh_tographic(NOTHING)
 	gsx_graphic(TRUE);					/* convert to graphic   */
 	gsx_sclip(&gl_rscreen);				/* set initial clip rect */
 	gsx_malloc();						/* allocate screen space BUG: not checked */
+#if (TOSVERSION == 0x102) & BINEXACT
+	/* the argument for gsx_mfset is already stored before the call to ratinit */
+	asm("move.l     _ad_hgmice,(a7)");
+	ratinit();							/* start up the mouse   */
+	asm("jsr        _gsx_mfset");		/* put mouse to hourglass */
+#else
 	ratinit();							/* start up the mouse   */
 	gsx_mfset(ad_hgmice);				/* put mouse to hourglass */
+#endif
 
 	return TRUE;
 }
@@ -635,6 +649,9 @@ VOID sh_main(NOTHING)
 	BOOLEAN badtry;
 	int16_t ret;
 	int16_t doserr;
+#if TOSVERSION >= 0x102
+	int16_t i;
+#endif
 	register LPTREE tree;
 	register THEGLO *DGLO;
 
@@ -701,9 +718,17 @@ VOID sh_main(NOTHING)
 		{
 			desk_alloc();
 			ret = deskmain();
+#if TOSVERSION >= 0x102
+			gl_bpend = 0;
+			desk_free();
+			i = Getrez();
+			if (i != 2 && i != 4)
+				LLSET(ad_stdesk + 12, 0x00001173L);
+#else
 			desk_free();
 			if (Getrez() != 2)
 				LLSET(ad_stdesk + 12, 0x00001173L);
+#endif
 			
 			if (ret)
 				sh_dodef = FALSE;
