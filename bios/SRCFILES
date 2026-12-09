@@ -2,8 +2,8 @@ BIOS_162_OBJS=startup.o floppy.o blkdev.o prt.o zeromem.o nvram.o prtblk.o ikbdc
 BIOS_106_OBJS=startup.o floppy.o blkdev.o prt.o zeromem.o nvram.o prtblk.o ikbdclk.o chardev.o keytbl.o sounds.o
 BIOS_104_OBJS=startup.o floppy.o blkdev.o prt.o zeromem.o nvram.o prtblk.o ikbdclk.o chardev.o keytbl.o sounds.o
 # TOS 1.00 and 1.02 use these modules from here, the rest from bios100/
-BIOS_100_OBJS=prtblk.o prt.o ikbdclk.o blkdev.o floppy.o
-BIOS_102_OBJS=prtblk.o prt.o zeromem.o ikbdclk.o blkdev.o floppy.o
+BIOS_100_OBJS=prtblk.o prt.o ikbdclk.o blkdev.o floppy.o chardev.o
+BIOS_102_OBJS=prtblk.o prt.o zeromem.o ikbdclk.o blkdev.o floppy.o chardev.o
 
 BIOS_OBJS=$(BIOS_$(TOSVERSION)_OBJS)
 
@@ -31,6 +31,9 @@ BIOS_ASRCS = \
 	chardev.S \
 	floppy.S \
 	flop100.S \
+	chr100.S \
+	keytbl.inc \
+	sounds.inc \
 	prt.S \
 	memtest.S \
 	${empty}

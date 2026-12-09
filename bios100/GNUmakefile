@@ -41,8 +41,6 @@ tosvars.o: $(top_srcdir)/common/tosvars.S $(top_srcdir)/common/config.h
 
 keytbl.o: $(top_srcdir)/common/config.h
 
-chardev.o: chardev.S chr100.S chr102.S $(top_srcdir)/common/config.h keytbl.inc sounds.inc
-
 ifeq ($(USE_CROSS_ALCYON),1)
 # sections.mak might have just been generated, make sure it is reread
 bios.o: tosvars.o $(VARS_OBJS) $(BIOS_OBJS) biosext.o $(top_srcdir)/common/sections.mak ${MAKEFILE}

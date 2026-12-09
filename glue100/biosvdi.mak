@@ -3,7 +3,7 @@ BIOSVDI_100_OBJS = \
 ../bios/blkdev.o,\
 ../bios/floppy.o,\
 ../bios/ikbdclk.o,\
-../bios100/chardev.o,\
+../bios/chardev.o,\
 ../bios/prtblk.o,\
 ../bios/prt.o,\
 \
@@ -72,7 +72,7 @@ BIOSVDI_102_OBJS = \
 ../bios/blkdev.o,\
 ../bios/floppy.o,\
 ../bios/ikbdclk.o,\
-../bios100/chardev.o,\
+../bios/chardev.o,\
 ../bios/prtblk.o,\
 ../bios/prt.o,\
 \

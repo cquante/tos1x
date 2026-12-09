@@ -78,3 +78,5 @@ clean:
 
 distclean: clean
 	$(RM) $(top_srcdir)/common/sections.mak
+
+chardev.o: chardev.S chr100.S keytbl.inc sounds.inc $(top_srcdir)/common/config.h

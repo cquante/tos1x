@@ -46,11 +46,6 @@ nvram.o: nvram.S
 	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
 	$(AM_V_at)${RM} $*.i
 
-chardev.o: chardev.S
-	$(AM_V_AS)$(CPP) $< $*.i
-	$(AM_V_at)${BIN}as68${EXEEXT} ${ASFLAGS} ${$*_ASFLAGS} $*.i
-	$(AM_V_at)${RM} $*.i
-
 
 
 biosext.o: biosext.S $(top_srcdir)/common/config.h $(top_srcdir)/common/sections.inc

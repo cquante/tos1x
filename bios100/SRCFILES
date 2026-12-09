@@ -1,4 +1,4 @@
-BIOS_100_OBJS=startup.o chardev.o gemstart.o
+BIOS_100_OBJS=startup.o gemstart.o
 
 BIOS_OBJS=$(BIOS_$(TOSVERSION)_OBJS)
 
@@ -17,15 +17,10 @@ BIOS_HEADERS=\
 BIOS_INCLUDES=\
 	linea.inc \
 	scrdmp.inc \
-	keytbl.inc \
-	sounds.inc \
 	${empty}
 
 BIOS_ASRCS = \
 	startup.S \
-	chardev.S \
-	chr100.S \
-	chr102.S \
 	gemstart.S \
 	${empty}
 

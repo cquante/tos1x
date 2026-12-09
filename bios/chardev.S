@@ -1,7 +1,31 @@
+/*
+ * chardev.S - character device handling (console, aux, printer, midi, ikbd)
+ *
+ * TOS 1.00 has its own version, see chr100.S. From 1.02 on, this file is used;
+ * the differences of 1.02 are under #if TOSVERSION (merged with
+ * tools/rev/vmerge.py).
+ * Note: the Alcyon preprocessor also scans excluded parts for quotes,
+ * so comments must not contain apostrophes.
+ */
+
+#include "config.h"
+
+#if TOSVERSION < 0x102
+#include "chr100.S"
+#else
+
 #include "config.h"
 #include "asmdefs.h"
 #include "tosvars.inc"
 #include "biosdefs.h"
+/* ABSW_OLDL: like ABSW for TOSVERSION >= 0x104, ABSW2 otherwise */
+#if TOSVERSION >= 0x104
+#define ABSW_OLDL(x) ABSW(x)
+#else
+#define ABSW_OLDL(x) ABSW2(x)
+#endif
+
+/* 1.02 uses absolute long addressing in some places where 1.04 uses ABSW */
 
 #ifndef PRNTIMEOUT
 #define PRNTIMEOUT 30
@@ -84,7 +108,7 @@ BCONMAP_START_HANDLE equ 6
 	xdef _bco3stat
 _bco3stat:
         moveq.l   #-1,d0
-        move.b    ABSW(ACIA_MIDI_BASE+ACIA_CTRL),d2
+        move.b    ABSW_OLDL(ACIA_MIDI_BASE+ACIA_CTRL),d2
         btst      #1,d2
         bne.s     bco3sret
         xdef retzero
@@ -110,7 +134,7 @@ bco3sret:
 _bcon3out:
         move.w    6(a7),d1
 bcon3o1:
-        lea.l     ABSW(ACIA_MIDI_BASE),a1
+        lea.l     ABSW_OLDL(ACIA_MIDI_BASE),a1
 bcon3o2:
         move.b    ACIA_CTRL(a1),d2
         btst      #1,d2
@@ -161,12 +185,12 @@ midiws1:
 	xdef _bcon3stat
 _bcon3stat:
         lea.l     ABSW(midiiorec),a0            /* point to midi i/o bufrec */
-        lea.l     ABSW(ACIA_MIDI_BASE),a1       /* point to midi register base */
+        lea.l     ABSW_OLDL(ACIA_MIDI_BASE),a1       /* point to midi register base */
         moveq.l   #-1,d0                        /* set result to true */
         lea.l     head(a0),a2
         lea.l     tail(a0),a3
         cmpm.w    (a3)+,(a2)+                   /* atomic buffer empty test ??? what the hell is atomic here? */
-        bne.s     bcon3s1                       /* branch if not, assume d0 is "clr.w"'ed */
+        bne.s     bcon3s1                       /* branch if not, assume d0 is "clr.w"ed */
         moveq.l   #0,d0                         /* set result to false */
 bcon3s1:
         rts
@@ -210,8 +234,12 @@ _bcon3in:
         moveq.l   #0,d1                         /* wrap pointer */
 bcon3i1:
         movea.l   buf(a0),a1                    /* get base address of buffer */
+#if TOSVERSION >= 0x104
         and.l     #$0000FFFF,d1
         move.b    0(a1,d1.l),d0                 /* get character */
+#else
+        move.b    0(a1,d1.w),d0                 /* get character */
+#endif
         move.w    d1,head(a0)                   /* store new head pointer to buffer record */
 bcon3i2:
         move.w    (a7)+,sr
@@ -278,12 +306,16 @@ bcon0o3:
         move.w    6(a7),d0                      /* retrieve byte to be sent and... */
         moveq     #-113,d1                      /* write out byte to parallel port */
         bsr       gientry
+#if TOSVERSION >= 0x104
         move.w    sr,-(a7)
         ori.w     #$0700,sr
+#endif
         bsr.s     strobeon
         bsr.s     strobeon
         bsr.s     strobeoff
+#if TOSVERSION >= 0x104
         move.w    (a7)+,sr
+#endif
         moveq.l   #-1,d0                        /* set d0=-1 for good transfer status */
         rts
 
@@ -581,8 +613,12 @@ _bcon2in:
         moveq.l   #0,d1                         /* wrap pointer */
 bcon2in1:
         movea.l   buf(a0),a1                    /* get base address of buffer */
+#if TOSVERSION >= 0x104
         and.l     #$0000FFFF,d1
         move.l    0(a1,d1.l),d0                 /* get character */
+#else
+        move.l    0(a1,d1.w),d0                 /* get character */
+#endif
         move.w    d1,head(a0)                   /* store new head pointer to buffer */
 bcon2in2:
         move.w    (a7)+,sr
@@ -605,6 +641,7 @@ _bco2stat:
  * VT52 emulator callback for the bell sound
  *********************************************************/
 /* 104de: 00fc34e4 */
+#if TOSVERSION >= 0x104
 #if !BINEXACT
 		xdef ringbell
 #endif
@@ -615,6 +652,33 @@ ringbell:
         move.b    #0,ABSW(_snddelay)            /* enable sound timer */
 soundir8:
         rts
+#else
+#if !BINEXACT | (TOSVERSION < 0x104)
+		xdef ringbell
+#endif
+ringbell:
+        btst      #2,ABSW(_conterm)             /* console bell enabled? */
+        beq.s     soundir8                      /* (no sound) */
+        move.l    #_bellsnd,ABSW(_sndtable)     /* sound data for console bell */
+        move.b    #0,ABSW(_snddelay)            /* enable sound timer */
+soundir8:
+        rts
+#endif
+#if !(TOSVERSION >= 0x104)
+
+/*
+ * 1.02: keyboard tables still part of this module.
+ * In the later builds (SG, SE: 09/1987) they are in the data segment.
+ */
+#define KEYTBL_IN_DATA ((TOSVERSION == 0x102) & ((OS_COUNTRY == CTRY_SG) | (OS_COUNTRY == CTRY_SE)))
+#if KEYTBL_IN_DATA
+		data
+#endif
+#include "keytbl.inc"
+#if KEYTBL_IN_DATA
+		text
+#endif
+#endif
 #endif
 
 /***********************************************************************************
@@ -668,7 +732,9 @@ initmfp:
         moveq.l   #1,d1                         /* init for /4 for 9600 baud */
         moveq.l   #2,d2                         /* init for 9600 baud */
         bsr       settimer                      /* branch to out timer initialier... */
+#if TOSVERSION >= 0x104
         move.w    #1,ABSW2(baudrate)            /* baudrate = 9600 */
+#endif
 
 /* now init the 3 rs232 chip registers */
         move.l    #$00880101,d0
@@ -745,7 +811,7 @@ initmfp2:
 /* rts low, transmitting interrupt disabled, receiving interrupt enabled */
         move.b    #$96,ABSW2(ACIA_IKBD_BASE+ACIA_CTRL)
 
-        movea.l   #mfpvectr,a3                  /* point to initializing array of exception vec's */
+        movea.l   #mfpvectr,a3                  /* point to initializing array of exception vecs */
         moveq.l   #3,d1                         /* init branch counter/index */
 initmfp3:
         move.l    d1,d2
@@ -796,7 +862,7 @@ rs232table:
         dc.b      0,0,0,0,1,0
 
 /* array of exception vector addresses for the above interrupts, including */
-/* dummy vectors that point to "rte's". */
+/* dummy vectors that point to "rtes". */
 mfpvectr:
         dc.l txerror
         dc.l txrint
@@ -809,18 +875,18 @@ mfpvectr:
  *                                                                                 *
  *                algorithm to init a timer                                        *
  *                                                                                 *
- *                1.  determine which timer and set d0.b = to timer's index value  *
+ *                1.  determine which timer and set d0.b = to timers index value  *
  *                    as shown below                                               *
  *                2.  disable the associated interrupt                             *
- *                3.  disable the timer itself via it's timer control register     *
- *                4.  initialize the timer's data register                         *
- *                5.  repeat step #4 until the data register's contents are        *
+ *                3.  disable the timer itself via its timer control register     *
+ *                4.  initialize the timers data register                         *
+ *                5.  repeat step #4 until the data registers contents are        *
  *                    verified, per the errata sheet to the 68901 description      *
  *                6.  turn on the timer by using the value that you previously     *
  *                    stored in d1                                                 *
  *                                                                                 *
  *                note:    the interrupt vector for the associated timer           *
- *                         is not set in this routine, so it is the user's         *
+ *                         is not set in this routine, so it is the users         *
  *                         responsiblity to set it if so desired!                  *
  *                                                                                 *
  *                                                                                 *
@@ -832,8 +898,8 @@ mfpvectr:
  *                                1 - timer b                                      *
  *                                2 - timer c                                      *
  *                                3 - timer d                                      *
- *                        d1.b - timer's new control setting                       *
- *                        d2.b - timer's data register data                        *
+ *                        d1.b - timers new control setting                       *
+ *                        d2.b - timers data register data                        *
  *                                                                                 *
  *                exit:   no values to pass                                        *
  *                                                                                 *
@@ -852,23 +918,23 @@ settimer:
         movem.l   d0-d4/a0-a3,-(a7)             /* save all registers to be messed with!! */
         movea.l   #MFP_REGS,a0                  /* set mfp chip address pointer */
 
-        movea.l   #imrt,a3                      /* mask off the timer's interrupt maskable bit */
+        movea.l   #imrt,a3                      /* mask off the timers interrupt maskable bit */
         movea.l   #imrmt,a2
         bsr.s     mskreg
 
-        movea.l   #iert,a3                      /* mask off the timer's interrupt enable bit */
+        movea.l   #iert,a3                      /* mask off the timers interrupt enable bit */
         movea.l   #imrmt,a2
         bsr.s     mskreg
 
-        movea.l   #iprt,a3                      /* mask off the timer's interrupt pending bit */
+        movea.l   #iprt,a3                      /* mask off the timers interrupt pending bit */
         movea.l   #imrmt,a2
         bsr.s     mskreg
 
-        movea.l   #isrt,a3                      /* mask off the timer's interrupt inservice bit */
+        movea.l   #isrt,a3                      /* mask off the timers interrupt inservice bit */
         movea.l   #imrmt,a2
         bsr.s     mskreg
 
-        movea.l   #tcrtab,a3                    /* mask off the timer's control bits */
+        movea.l   #tcrtab,a3                    /* mask off the timers control bits */
         movea.l   #tcrmsk,a2
         bsr.s     mskreg
 
@@ -931,7 +997,7 @@ tdrtab:  dc.b $1e,$20,$22,$24
  *                word    numint                                                   *
  *                long    intvec                                                   *
  *                                                                                 *
- * Set the MFP interrupt number 'interno' (0 to 15) to 'vector'.                   *
+ * Set the MFP interrupt number interno (0 to 15) to vector.                   *
  * The old vector is written over (and thus unrecoverable).                        *
  *                                                                                 *
  ***********************************************************************************/
@@ -951,13 +1017,13 @@ _mfpint:
  *                                                                                 *
  *                algorithm                                                        *
  *                                                                                 *
- *                1.  block the interrupt via it's mask bit                        *
- *                2.  disable the interrupt's enable and pending bits              *
- *                3.  check the interrupt's in-service register and loop till      *
+ *                1.  block the interrupt via its mask bit                        *
+ *                2.  disable the interrupts enable and pending bits              *
+ *                3.  check the interrupts in-service register and loop till      *
  *                    clear                                                        *
- *                4.  init the interrupt's associated vector                       *
- *                5.  set the interrupt's enable bit                               *
- *                6.  set the interrupt's mask bit                                 *
+ *                4.  init the interrupts associated vector                       *
+ *                5.  set the interrupts enable bit                               *
+ *                6.  set the interrupts mask bit                                 *
  *                                                                                 *
  *                entry                                                            *
  *                         d0 - contains interrupt # to aff                        *
@@ -970,13 +1036,13 @@ initint:
         asl.w     #2,d2                         /* place the a2 address into the int. vector */
         addi.l    #$00000100,d2                 /* interrupt vector addr = (4 * int) + $000100 */
         movea.l   d2,a1                         /* transfer the calculated address to a register */
-        move.l    a2,(a1)                       /* ...that can act upon it thus<--vector init'ed */
+        move.l    a2,(a1)                       /* ...that can act upon it thus<--vector inited */
         bsr.s     jenabin1                      /* enable interrupts */
         movem.l   (a7)+,d0-d2/a0-a2             /* restore affected registers */
         rts
 
 /*************************************************************************
- * XBIOS #26 - Jdisint - Disable interrupt number 'intno' on the 68901   *
+ * XBIOS #26 - Jdisint - Disable interrupt number intno on the 68901   *
  *                                                                       *
  *                entry                                                  *
  *                                                                       *
@@ -1016,7 +1082,7 @@ jdisint1:
         rts
 
 /*************************************************************************
- * XBIOS #27 - Jenabint - Enable interrupt number 'intno' on the 68901,  *
+ * XBIOS #27 - Jenabint - Enable interrupt number intno on the 68901,  *
  *                                                                       *
  *                entry                                                  *
  *                                                                       *
@@ -1051,7 +1117,7 @@ jenabin1:
 /*************************************************************************
  *                                                                       *
  *       the following routine generates the appropriate bset/bclr #     *
- *       for the interrupt # specified in d0.    valid interrupt #'s are *
+ *       for the interrupt # specified in d0.    valid interrupt #s are *
  *       0 --> 15 as shown in the 68901 chip specification.  It also     *
  *       selects between the ixra and the ixrb version of the register   *
  *       as is appropriate.                                              *
@@ -1065,7 +1131,7 @@ jenabin1:
 bselect:
         move.b    d0,d1                         /* copy d0 to d1 for scratch work */
         cmpi.b    #$08,d1                       /* see if desired int # >= 8... */
-        blt.s     bselect1                      /* ...and branch if it ain't... */
+        blt.s     bselect1                      /* ...and branch if it aint... */
         subq.w    #8,d1                         /* adjust for using ixrb instead */
         rts
 bselect1:
@@ -1125,7 +1191,7 @@ rcvrint4:
         move.b    #-1,highwater(a0)             /* set high-water flag */
         btst      #0,ctr(a0)                    /* are we using xon/xoff flow control? */
         bne.s     rcvrint5                      /* yes... */
-        bsr       rtsoff                        /* we're ready now for more data...yum! yum! */
+        bsr       rtsoff                        /* were ready now for more data...yum! yum! */
         bra.s     rcvrint7
 rcvrint5:
         move.b    #$13,xonoffc(a0)              /* xoff */
@@ -1262,8 +1328,12 @@ iorecp1:
         cmp.w     head(a0),d1                   /* = head-index? */
         beq.s     iorecp1                       /* buffer full...wait... */
         movea.l   buf(a0),a1                    /* ptr to send buffer */
+#if TOSVERSION >= 0x104
         and.l     #$0000FFFF,d1                 /* byte into the send buffer */
         move.b    d0,0(a1,d1.l)                 /* update tail-index */
+#else
+        move.b    d0,0(a1,d1.w)                 /* update tail-index */
+#endif
         move.w    d1,tail(a0)
         rts
 
@@ -1280,8 +1350,12 @@ iorecget:
         bsr.s     wrapin
         movea.l   buf(a0),a1                    /* ptr to receive buffer */
         moveq.l   #0,d0
+#if TOSVERSION >= 0x104
         and.l     #$0000FFFF,d1
         move.b    0(a1,d1.l),d0                 /* byte from the receive buffer */
+#else
+        move.b    0(a1,d1.w),d0                 /* byte from the receive buffer */
+#endif
         move.w    d1,head(a0)                   /* update head-index */
         rts
 
@@ -1333,7 +1407,7 @@ wrapin1:
 
 
 /*
- * XBIOS #14 - Iorec - Returns pointer to a serial device's input buffer record.
+ * XBIOS #14 - Iorec - Returns pointer to a serial devices input buffer record.
  */
 /* 306de: 00e02a40 */
 /* 206de: 00e0270a */
@@ -1357,7 +1431,7 @@ iorectab:
  * If any parameter is -1 ($FFFF), the corresponding hardware register
  * is not set.
  *
- * speed  - the port's baud rate
+ * speed  - the ports baud rate
  * flow   - the flow control
  * ucr    - 68901 register
  * rsr    - 68901 register
@@ -1373,10 +1447,12 @@ _rsconf:
 /*
  * Rsconf function for device 6 (rs232 driven by MFP)
  */
+#if TOSVERSION >= 0x104
         cmpi.w    #-2,4(a7)                     /* -2 = return last baudrate */
         bne.s     rs6conf2
         move.w    ABSW2(baudrate),d0            /* last baudrate */
         rts
+#endif
 rs6conf2:
         ori.w     #$0700,sr                     /* no interrupts for now */
         lea.l     ABSW2(rs232iorec),a0          /* point to current output buffer record */
@@ -1386,7 +1462,8 @@ rs6conf2:
  *      first we grab the old ucs,rsr,tsr,scr contents
  */
         movep.l   MFP_UCR-MFP_REGS(mfpareg),d7
-        move.w    6(a7),d0                      /* if -1 then don't change */
+#if TOSVERSION >= 0x104
+        move.w    6(a7),d0                      /* if -1 then dont change */
 #if TOSVERSION >= 0x106
         cmp.w     #3,d0
         bhi.s     rs6conf6
@@ -1422,7 +1499,7 @@ rs6conf5:
 #endif
 rs6conf6:
 /*  set timer baud rate */
-        tst.w     4(a7)                         /* if -1 then don't change */
+        tst.w     4(a7)                         /* if -1 then dont change */
         bmi.s     rs6conf7
 #if TP_71
 		moveq.l   #4,d0
@@ -1432,7 +1509,31 @@ rs6conf6:
         move.b    d0,MFP_RSR-MFP_REGS(mfpareg)  /* disable receiver */
         move.b    d0,MFP_TSR-MFP_REGS(mfpareg)  /* disable transmitter */
         move.w    4(a7),d1                      /* new baudrate */
+#else
+        tst.w     6(a7)                         /* if negative then dont change */
+        bmi.s     rs6conf6
+        move.b    7(a7),ctr(a0)                 /* set new handshake state */
+        move.b    ctr(a0),d0
+        beq.s     rs6conf6
+		and.b     #$FD,d0
+        beq.s     rs6conf6
+		move.b    #1,ctr(a0)                    /* RTS/CTS + XON/XOFF -> XON/XOFF only */
+rs6conf6:
+/*  set timer baud rate */
+        tst.w     4(a7)                         /* if -1 then dont change */
+        bmi.s     rs6conf7
+#if TP_71
+		moveq.l   #4,d0
+#else
+		moveq.l   #0,d0
+#endif
+        move.b    d0,MFP_RSR-MFP_REGS(mfpareg)  /* disable receiver */
+        move.b    d0,MFP_TSR-MFP_REGS(mfpareg)  /* disable transmitter */
+        move.w    4(a7),d1                      /* new baudrate */
+#endif
+#if TOSVERSION >= 0x104
         move.w    d1,baudrate                   /* store for later */
+#endif
         lea       baudctrl,a2
         move.b    0(a2,d1.w),d0                 /* get baudrate control register settings mask */
         lea       bauddata,a2
@@ -1448,19 +1549,19 @@ rs6conf6:
         move.b    d0,MFP_RSR-MFP_REGS(mfpareg)  /* enable receiver */
         move.b    d0,MFP_TSR-MFP_REGS(mfpareg)  /* enable transmitter */
 rs6conf7:
-        tst.w     8(a7)                         /* if -1 then don't change */
+        tst.w     8(a7)                         /* if -1 then dont change */
         bmi.s     rs6conf8
         move.b    9(a7),MFP_UCR-MFP_REGS(mfpareg) /* set ucr */
 rs6conf8:
-        tst.w     10(a7)                        /* if -1 then don't change */
+        tst.w     10(a7)                        /* if -1 then dont change */
         bmi.s     rs6conf9
         move.b    11(a7),MFP_RSR-MFP_REGS(mfpareg) /* set rsr */
 rs6conf9:
-        tst.w     12(a7)                        /* if -1 then don't change */
+        tst.w     12(a7)                        /* if -1 then dont change */
         bmi.s     rs6con10
         move.b    13(a7),MFP_TSR-MFP_REGS(mfpareg) /* set tsr */
 rs6con10:
-        tst.w     14(a7)                        /* if -1 then don't change */
+        tst.w     14(a7)                        /* if -1 then dont change */
         bmi.s     rs6con11
         move.b    15(a7),MFP_SCR-MFP_REGS(mfpareg) /* set scr */
 rs6con11:
@@ -1490,21 +1591,25 @@ bauddata: dc.b $01,$02,$04,$05,$08,$0a,$0b,$10,$20,$40,$60,$80,$8f,$af,$40,$60
 /* 162de: 00e03ca0 */
 _int_acia:
         movem.l   d0-d3/a0-a3/a5,-(a7)
+#if TOSVERSION >= 0x104
         SETBASEREG
+#else
+        lea.l     (0).l,a5
+#endif
 intacia1:
         movea.l   ABSW(midisys),a2
         jsr       (a2)
         movea.l   ABSW(ikbdsys),a2
         jsr       (a2)
-        btst      #4,ABSW(MFP_GPIP)    /* ACIA receiver buffer empty? */
+        btst      #4,ABSW_OLDL(MFP_GPIP)   /* ACIA receiver buffer empty? */
         beq.s     intacia1             /* no, read more bytes */
-        bclr      #6,ABSW(MFP_ISRB)    /* clear in-service bit */
+        bclr      #6,ABSW_OLDL(MFP_ISRB)   /* clear in-service bit */
         movem.l   (a7)+,d0-d3/a0-a3/a5
         rte
 
 _midisys:
         lea.l     ABSW(midiiorec),a0
-        lea.l     ABSW(ACIA_MIDI_BASE),a1
+        lea.l     ABSW_OLDL(ACIA_MIDI_BASE),a1
         movea.l   ABSW(vmiderr),a2
         bra.s     _aciasys
 _ikbdsys:
@@ -1709,15 +1814,31 @@ kbdvec10:
 kbdvec11:
         btst      #7,d0                         /* was key released? */
         bne.s     kbdvec12
+#if !(TOSVERSION >= 0x104)
+        /* 1.02: still the key repeat logic of 1.00 */
+        tst.b      ABSW(kb_key_last)
+        bne.s      kbdvec90
+#endif
         move.b    d0,ABSW(kb_key_last)          /* save for key repeat */
         move.b    kb_initial,ABSW(kb_ticks)
         move.b    kb_repeat,ABSW(kb_delay)
         bra.s     kbdvec15
+#if !(TOSVERSION >= 0x104)
+kbdvec90:
+        move.b     #0,ABSW(kb_ticks)
+        move.b     #0,ABSW(kb_delay)
+        bra.s      kbdvec15
+#endif
 kbdvec12:
+#if TOSVERSION >= 0x104
         move.b    d0,d1
         bclr      #7,d1
         cmp.b     ABSW(kb_key_last),d1
         bne.s     kbdvec13
+#else
+        tst.b      ABSW(kb_key_last)
+        beq.s      kbdvec13
+#endif
         moveq.l   #0,d1
         move.b    d1,ABSW(kb_key_last)
         move.b    d1,ABSW(kb_ticks)
@@ -1769,7 +1890,11 @@ kbdvec19:
 kbdvec20:
         move.b    0(a0,d0.w),d0                 /* get ascii code from key table */
         btst      #2,ABSW(_shifty)              /* control active? */
+#if TOSVERSION >= 0x104
         beq.s     kbdvec27
+#else
+        beq.s     kbdvec28
+#endif
         cmpi.b    #$0D,d0                       /* control-CR, convert to LF */
         bne.s     kbdvec21
         moveq.l   #10,d0
@@ -1807,6 +1932,11 @@ kbdvec26:
         moveq.l   #$1f,d0
         bra       kbdvec44
 kbdvec27:
+#if !(TOSVERSION >= 0x104)
+        andi.w    #31,d0
+        bra       kbdvec44
+kbdvec28:
+#endif
         btst      #3,ABSW(_shifty)              /* is alt active? */
         beq       kbdvec42
 
@@ -1985,7 +2115,7 @@ kbdfr4:
 #endif
 
 #if OS_COUNTRY == CTRY_ES
-        cmpi.b    #$1A,d1                       /* convert ALT-' to [ or { */
+        cmpi.b    #$1A,d1                       /* convert ALT- to [ or { */
         bne.s     kbdes1
         move.b    #$5B,d0
         move.b    ABSW(_shifty),d2
@@ -2226,16 +2356,18 @@ kbdvec37:
         move.b    #$01,d2
         bra       keymous4
 kbdvec38:
+#if TOSVERSION >= 0x104
         btst      #2,ABSW(_shifty)              /* is control active? */
         bne.s     kbdvec43                      /* yes, skip */
-        cmpi.b    #$02,d1                       /* is scancode between '1' key and '=' key? */
+#endif
+        cmpi.b    #$02,d1                       /* is scancode between 1 key and = key? */
         bcs.s     kbdvec39
         cmpi.b    #$0D,d1
         bhi.s     kbdvec39
         addi.b    #$76,d1
         bra.s     kbdvec40
 kbdvec39:
-        cmpi.b    #$41,d0                       /* is it an ascii character 'A' -'Z'? */
+        cmpi.b    #$41,d0                       /* is it an ascii character A -Z? */
         bcs.s     kbdvec41
         cmpi.b    #$5A,d0
         bhi.s     kbdvec41
@@ -2243,16 +2375,18 @@ kbdvec40:
         moveq.l   #0,d0
         bra.s     kbdvec44
 kbdvec41:
-        cmpi.b    #$61,d0                       /* is it an ascii character 'a' -'z'? */
+        cmpi.b    #$61,d0                       /* is it an ascii character a -z? */
         bcs.s     kbdvec44
         cmpi.b    #$7A,d0
         bhi.s     kbdvec44
         bra.s     kbdvec40
 kbdvec42:
+#if TOSVERSION >= 0x104
         btst      #2,ABSW(_shifty)
         beq.s     kbdvec44
 kbdvec43:
         andi.w    #$001F,d0
+#endif
 kbdvec44:
         asl.w     #8,d1                         /* put scancode to high byte */
         add.w     d1,d0                         /* insert ascii code */
@@ -2272,6 +2406,7 @@ kbdvec45:
         swap      d0
         lsl.l     #8,d0
         lsr.w     #8,d0
+#if TOSVERSION >= 0x104
         move.l    d0,d2                         /* save keycode for tests */
         bclr      #28,d2                        /* clear capslock state */
         swap      d2
@@ -2279,12 +2414,17 @@ kbdvec45:
         beq       _main                         /* yes, reset */
         cmp.w     #$0D53,d2                     /* control+alt+leftshift-delete? */
         beq       coldboot
+#endif
         btst      #3,ABSW(_conterm)
         bne.s     kbdvec46
         andi.l    #$00FFFFFF,d0
 kbdvec46:
+#if TOSVERSION >= 0x104
         and.l     #$0000FFFF,d1
         move.l    d0,0(a2,d1.l)
+#else
+        move.l    d0,0(a2,d1.w)
+#endif
         move.w    d1,tail(a0)
 kbdvec47:
         rts
@@ -2323,8 +2463,12 @@ midivec1:
         cmp.w     head(a0),d1                   /* head=tail? */
         beq.s     midivec2                      /* yes */
         movea.l   buf(a0),a2                    /* get buffer pointer */
+#if TOSVERSION >= 0x104
         and.l     #$0000FFFF,d1
         move.b    d0,0(a2,d1.l)                 /* store the data */
+#else
+        move.b    d0,0(a2,d1.w)
+#endif
         move.w    d1,tail(a0)                   /* store the new buftail pointer */
 midivec2:
         rts
@@ -2335,15 +2479,15 @@ midivec2:
 keymouse:
         moveq.l   #5,d3                         /* pre-init to "keyboard" right mouse button */
         btst      #4,d1                         /* see if it is a left or right button... */
-        beq.s     keymous1                      /* it's a right button ($47/$c7) */
-        moveq.l   #6,d3                         /* it's a left button ($52/$d2) */
+        beq.s     keymous1                      /* its a right button ($47/$c7) */
+        moveq.l   #6,d3                         /* its a left button ($52/$d2) */
 keymous1:
         btst      #7,d1                         /* see if it is a make or break action */
-        beq.s     keymous2                      /* it's a set button action (make code) */
-        bclr      d3,ABSW(_shifty)              /* it's a clear button action (break code) */
+        beq.s     keymous2                      /* its a set button action (make code) */
+        bclr      d3,ABSW(_shifty)              /* its a clear button action (break code) */
         bra.s     keymous3                      /* go to further pre-init action... */
 keymous2:
-        bset      d3,ABSW(_shifty)              /* it's a set button action (set code) */
+        bset      d3,ABSW(_shifty)              /* its a set button action (set code) */
 keymous3:
         moveq.l   #0,d1
         moveq.l   #0,d2
@@ -2353,7 +2497,7 @@ keymous4:
         movea.l   ABSW(mousevec),a2             /* grab mouse interrupt vector */
         clr.l     d0
         move.b    ABSW(_shifty),d0              /* get current button status */
-        lsr.b     #5,d0                         /* shift right button bit to 'd0' */
+        lsr.b     #5,d0                         /* shift right button bit to d0 */
         addi.b    #$F8,d0                       /* add relative mouse header */
         move.b    d0,0(a0)                      /* store in first byte of record header */
         move.b    d1,1(a0)                      /* store x value in second byte of record buffer */
@@ -2366,6 +2510,7 @@ keymous4:
 mousekey:  dc.b      $47,$c7,$52,$d2
 
 
+#if TOSVERSION >= 0x104
 /* 306de: 00e0380c */
 /* 206de: 00e03466 */
 /* 404: 00e0398c */
@@ -2398,6 +2543,7 @@ coldbool:	movem.l   d0-d7,(a0)
 coldbooe:   move.l    ABSW(4),a0
             jmp       (a0)
 coldbend:   dc.w 0
+#endif
 
 
 /*************************************************************************
@@ -2407,7 +2553,7 @@ coldbend:   dc.w 0
  *       protocol for accessing a gi sound chip register                 *
  *                                                                       *
  *       this bios call must be accessed in supervisor state             *
- *       because it affects the 'sr' register                            *
+ *       because it affects the sr register                            *
  *                                                                       *
  *       entry                                                           *
  *                                                                       *
@@ -2663,15 +2809,15 @@ setmouse:
  *       long    intvec                                                  *
  *                                                                       *
  *               intvec - timer interrupt vector                         *
- *               control - timer's control setting                       *
- *               data - timer's data register setting                    *
+ *               control - timers control setting                       *
+ *               data - timers data register setting                    *
  *               id - timer id   a-0, b-1, c-2, d-3                      *
  *                                                                       *
  *       Special Note:                                                   *
  *                                                                       *
  *       In the interest of preserving as many features for the user     *
  *       in the future, timer A should be reserved for the end-user      *
- *       or independent software vendor's application program.  System   *
+ *       or independent software vendors application program.  System   *
  *       software or those application needing just a "tick" should      *
  *       constrain themselves to timer C, which is adequate for delay    *
  *       and other timing uses.  Future hardware may or may not bring    *
@@ -2704,7 +2850,11 @@ _xbtimer:
         bmi.s     imrts
         movea.l   10(a7),a2                     /* setup for initint call */
         moveq.l   #0,d1                         /* clear long */
+#if TOSVERSION >= 0x104
         lea.l     xbtimtab(pc),a1               /* point to timer -> interrupt # translation tab */
+#else
+        lea.l     xbtimtab,a1
+#endif
         andi.l    #$000000FF,d0                 /* mask off the highest three bytes in register */
         move.b    0(a1,d0.w),d0                 /* setup for initint call */
         bsr       initint
@@ -2775,9 +2925,15 @@ _keytbl3:
 /* 106de: 00e043f6 */
 	xdef _bioskeys
 _bioskeys:
+#if TOSVERSION >= 0x104
         move.l    #_keytblnorm,ABSW(_curkeytbl)
         move.l    #_keytblshift,ABSW(_curkeytbl+4)
         move.l    #_keytblcaps,ABSW(_curkeytbl+8)
+#else
+        move.l    #keytblnorm,ABSW(_curkeytbl)
+        move.l    #keytblshift,ABSW(_curkeytbl+4)
+        move.l    #keytblcaps,ABSW(_curkeytbl+8)
+#endif
         rts
 
 /*************************************************************************
@@ -2826,8 +2982,8 @@ dosound1:
 	xdef _setprt
 _setprt:
         move.w    ABSW(_prtconfig),d0           /* get current config word before we change it */
-        tst.w     4(a7)                         /* see if we don't change the word */
-        bmi.s     setprt1                       /* don't set printer word */
+        tst.w     4(a7)                         /* see if we dont change the word */
+        bmi.s     setprt1                       /* dont set printer word */
         move.w    4(a7),ABSW(_prtconfig)        /* set printer config word */
 setprt1:
         rts
@@ -2856,12 +3012,12 @@ setprt1:
 	xdef _kbrate
 _kbrate:
         move.w    ABSW(kb_initial),d0           /* get current initial/repeat values */
-        tst.w     4(a7)                         /* see if we don't change the word */
-        bmi.s     kbrate1                       /* don't set key repeat values */
+        tst.w     4(a7)                         /* see if we dont change the word */
+        bmi.s     kbrate1                       /* dont set key repeat values */
         move.w    4(a7),d1                      /* set key repeat values */
         move.b    d1,ABSW(kb_initial)           /* set initial delay */
-        tst.w     6(a7)                         /* see if we don't change the word */
-        bmi.s     kbrate1                       /* don't set key repeat values */
+        tst.w     6(a7)                         /* see if we dont change the word */
+        bmi.s     kbrate1                       /* dont set key repeat values */
         move.w    6(a7),d1                      /* set key repeat values */
         move.b    d1,ABSW(kb_repeat)            /* set subsequent delay */
 kbrate1:
@@ -2934,7 +3090,11 @@ timercint:
         rol.w     _tim_c_sieve                  /* rotate divisor bits */
         bpl.s     timerci3                      /* if not 4th interrupt, then return */
         movem.l   d0-d7/a0-a6,-(a7)
+#if TOSVERSION >= 0x104
 		SETBASEREG
+#else
+		lea.l     (0).l,a5
+#endif
 		
         bsr.s     soundirq                      /* process sounds */
 
@@ -2942,7 +3102,7 @@ timercint:
         beq.s     timerci2                      /* not enabled */
 
 /* process for repeat key function first because it can affect the sound */
-/* table if enabled and the user is 'using'... */
+/* table if enabled and the user is using... */
         tst.b     ABSW(kb_key_last)
         beq.s     timerci2
         tst.b     ABSW(kb_ticks)
@@ -2999,7 +3159,11 @@ timerci3:
 soundirq:
         movem.l   d0-d1/a0,-(a7)
         move.l    ABSW(_sndtable),d0            /* get current sound ptr */
+#if TOSVERSION >= 0x104
         beq.s     soundir7                      /* br to exit if zero, inactive */
+#else
+        beq       soundir7
+#endif
         movea.l   d0,a0                         /* ptr to a0 */
         move.b    ABSW(_snddelay),d0            /* check delay timer */
         beq.s     soundir1                      /* br over delay timer update if not on */
@@ -3011,20 +3175,20 @@ soundir1:
         move.b    (a0)+,d0                      /* pick up next sound command */
         bmi.s     soundir3                      /* if minus, go do special */
 
-        move.b    d0,ABSW(psgsel)               /* else, register load command--select this */
+        move.b    d0,ABSW_OLDL(psgsel)               /* else, register load command--select this */
         cmpi.b    #$07,d0                       /* reg. 7 selected? */
         bne.s     soundir2                      /* br if no */
 
         move.b    (a0)+,d1                      /* get data to write to reg 7 */
         andi.b    #$3F,d1                       /* always leave i/o port settings alone */
-        move.b    ABSW(psgsel),d0               /* get mixer contents */
+        move.b    ABSW_OLDL(psgsel),d0               /* get mixer contents */
         andi.b    #$C0,d0                       /* mask off non-useful info... */
         or.b      d1,d0                         /* generate new setting */
-        move.b    d0,ABSW(psgwr)                /* write data */
+        move.b    d0,ABSW_OLDL(psgwr)                /* write data */
         bra.s     soundir1                      /* go for next command */
 
 soundir2:
-        move.b    (a0)+,ABSW(psgwr)             /* write next byte as data directly to reg */
+        move.b    (a0)+,ABSW_OLDL(psgwr)             /* write next byte as data directly to reg */
         bra.s     soundir1                      /* go for next command */
 /*  special case command */
 soundir3:
@@ -3041,11 +3205,11 @@ soundir4:
         cmpi.b    #$82,d0                       /* command greater than 129 */
         bne.s     soundir5                      /* br if yes--must be set timer */
 /*  command 129 */
-        move.b    (a0)+,ABSW(psgsel)            /* 129--select register */
+        move.b    (a0)+,ABSW_OLDL(psgsel)            /* 129--select register */
         move.b    (a0)+,d0                      /* get increment step (signed) */
         add.b     d0,ABSW(_sndtmp)              /* add to aux data */
         move.b    (a0)+,d0                      /* terminating value */
-        move.b    ABSW(_sndtmp),ABSW(psgwr)     /* load reg from data in auxd */
+        move.b    ABSW(_sndtmp),ABSW_OLDL(psgwr)     /* load reg from data in auxd */
         cmp.b     ABSW(_sndtmp),d0              /* reached end of cycle? */
         beq.s     soundir6                      /* br if so */
 /*  still within loop, reset sound pointer to iterate for next irq */
@@ -3094,7 +3258,16 @@ soundir8:
         rts
 #endif
 
+#if !(TOSVERSION >= 0x104)
+#if KEYTBL_IN_DATA
+		data
+#endif
+#include "sounds.inc"
+
+#endif
 		bss
 		
 		xdef baudrate
 		comm baudrate,2
+
+#endif /* TOSVERSION < 0x102 */
