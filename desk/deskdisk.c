@@ -56,9 +56,16 @@
 
 #include "../bios/bpb.h"
 
+#if TOSVERSION == 0x102
+/* global in deskstr102.c */
+extern char const s_fmterr[];
+extern char const s_notsame[];
+extern char const s_freespace[];
+#else
 static char const s_fmterr[] = S_FMTERR;
 static char const s_notsame[] = S_NOTSAME;
 static char const s_freespace[] = S_FREESPACE;
+#endif
 
 
 /* The DSB location is returned by getbpb (Xbios 7) and is defined in

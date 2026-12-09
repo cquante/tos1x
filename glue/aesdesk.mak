@@ -82,6 +82,7 @@ AESDESK_102_OBJS = \
 ../desk/deskapp3.o,\
 ../desk/deskact.o,\
 ../desk/deskdir.o,\
+../desk/deskstr102.o,\
 ../desk/deskif.o,\
 ../desk/deskinf.o,\
 ../desk/deskins.o,\

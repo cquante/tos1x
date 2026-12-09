@@ -18,8 +18,6 @@
 
 #if TOSVERSION == 0x102
 
-#include "deskstr.h"
-
 BUFSIZE equ $1000
 
 	text
@@ -201,7 +199,7 @@ sfd_6:
  * show the "more" prompt, and wait for a key
  */
 sf_more:
-	pea	sf_moremsg
+	pea	_s_more
 	bsr	cconws
 	addq.l	#4,a7
 sfm_1:
@@ -260,7 +258,7 @@ sfn_4:
 	jsr	_rawcon
 	move.w	#$000A,-(a7)
 	jsr	_rawcon
-	pea	sf_eofmsg
+	pea	_s_eof
 	bsr.s	cconws
 	addq.l	#8,a7
 	move.w	#$FFFF,_sf_pos
@@ -347,11 +345,6 @@ _dos_fclose equ 0
 _desk_wwait equ 0
 
 	data
-sf_moremsg: dc.b S_MORE,0
-	even
-sf_eofmsg: dc.b S_EOF,0
-	even
-	/* FIXME: these are in another place in 1.02 */
 sf_clrline: dc.b 27,'l',0
 sf_wrapon: dc.b 27,'v',0
 	even
