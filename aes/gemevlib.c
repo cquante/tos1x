@@ -163,7 +163,7 @@ PP(int16_t *lrets;)
 
 	ret = ev_block(AMOUSE, (intptr_t)ADDR(pmo));
 	ev_rets(lrets);
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 	lrets[2] = button;
 #endif
 	return ret;
@@ -372,7 +372,7 @@ PP(int16_t *prets;)
 	
 	/* get the returns  */
 	ev_rets(&prets[0]);
-#if AESVERSION >= 0x140
+#if (AESVERSION >= 0x140) | (TOSVERSION >= 0x102)
 	if (!(flags & MU_BUTTON))
 		prets[2] = button;
 #endif
