@@ -5,11 +5,33 @@ Branch `tos102`, based on `TOS_100`.
 ## State
 
 - `make TOSVERSION=102 COUNTRY=de` builds all components; the final
-  padding step still fails because AES/desktop are 1586 bytes too big.
-- BIOS/GEMDOS/VDI (glue/tos1.img): 1185 of 1474 located functions are
-  identical to 1.02de on instruction level (91 % of all instructions).
-- AES/desktop (glue/tos2.img): 191 of 339 located functions identical.
+  padding step still fails because AES/desktop are too big.
+- OSHEADER and RAM layout of BIOS/GEMDOS/VDI match the ROM
+  (except 94 unknown bytes at the end of the VDI bss, see vars.S).
+- Code layout identical to 1.02de from $FC0000 up to the keyboard
+  handler (~$FC2EFA): startup, XBIOS table, floppy driver, printer,
+  MIDI, RS232, ACIA interrupts, keyboard tables.
+- BIOS/GEMDOS/VDI: 1241 of 1502 located functions identical on
+  instruction level.
 - TOS 1.00 (all 7 countries) still builds binary exact.
+
+## How 1.02 relates to 1.00 and 1.04
+
+Almost every routine is either already at the 1.04 state or still at the
+1.00 state; the ROM decides which. Some guesses in the TOS_100 branch
+(`>= 0x102`) turned out to be wrong and were changed to `>= 0x104`.
+
+- like 1.04: startup (stack, memval3, auto vectors, device vectors,
+  IKBD reset), instoshdr/oshdr, Mega ST RTC, floprd/flopwr/flopfmt/flopver
+  with skew tables, RS232 driver with handshake, iorec layout, blitter VDI
+- like 1.00: floppy vbl/floplock/mediach, key repeat, no Ctrl-Alt-Del,
+  ring buffer index as word, nearly all of GEMDOS
+- 1.02 only: absolute long addressing in many places where 1.04 uses
+  a5 relative (HWABS/VECADR macros), position of rtcbufa/b, RTC time at
+  boot without IKBD fallback, simpler Rsconf
+
+Files that differ too much are split: bios/floppy.S -> flop100.S/flop102.S,
+bios/chardev.S -> chr100.S/chr102.S, vdi104/ for the VDI.
 
 ## Reference image
 
@@ -68,15 +90,24 @@ Similarity of 1.02de (instruction sequences, addresses masked):
 
 ## Next steps
 
-1. BSS/RAM layout (`common/vars.S`): os_end, root, kbshift, run in the ROM
-   header differ (+0xbe, +0x60, +0x46).
+1. Continue with drift.py from the keyboard handler on (mousekey, gientry,
+   xbtimer, sounds, VT52 emulator, ...), then GEMDOS and VDI.
 2. `common/sections.inc`: real section lengths for 1.02 (currently the 1.00 values).
-3. Desktop resource header for 1.02.
-4. Work through the differing functions (`tools/rev/cmpfunc.py ... -v`),
-   biggest blocks: BIOS start, VDI text output (text/textblt/hbtxtblt).
-5. Then other countries (us, fr, uk, es, se, sg: resources already present).
+3. AES/desktop: RAM layout (rammap.py on tos2.img), desktop resource
+   header for 1.02, then the code.
+4. Then other countries (us, fr, uk, sg, se).
 
 ## Tools
+
+Workflow: `drift.py` shows where the build drifts away from the ROM,
+`regdiff.py` shows the instruction diff of a region, `bytediff.py` finds
+encoding differences (e.g. abs.w/abs.l/a5 relative, bra.s/bra.w),
+`rammap.py` derives bss addresses from matching code.
+
+    python3 tools/rev/drift.py glue/tos1.img 102de.map
+    python3 tools/rev/regdiff.py glue/tos1.img 102de.map roms/tos102de.img SYM_FROM SYM_TO
+    python3 tools/rev/bytediff.py glue/tos1.img 102de.map roms/tos102de.img SYM_FROM SYM_TO
+    python3 tools/rev/rammap.py glue/tos1.img listings/tos102de.s 102de.map roms/tos102de.img
 
     # locate symbols of 1.00/1.04 builds in the 1.02 listing
     python3 tools/rev/match.py listings/tos102de.s 102de.map -- \
