@@ -667,8 +667,8 @@ _endvdibss: ds.b 0
  * FIXME: new AES/DESKTOP variables of 1.02, the layout of the
  * AES+DESKTOP area still is the one of 1.00
  */
-#if (OS_COUNTRY == CTRY_SG) | (OS_COUNTRY == CTRY_SE)
-	/* nothing; later builds (09/1987) */
+#if OS_COUNTRY == CTRY_SG
+	/* nothing in the SG build */
 #else
 	ds.b 182 /* FIXME: unknown, makes _endgembss match */
 #endif
