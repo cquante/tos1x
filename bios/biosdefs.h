@@ -22,7 +22,7 @@
 
 #define NCOOKIES 8
 
-#define MSTECLK (TOSVERSION >= 0x104)
+#define MSTECLK (TOSVERSION >= 0x102)
 
 /*
  * used to mark some strange looking code segments

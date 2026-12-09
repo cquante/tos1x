@@ -497,7 +497,7 @@ gemok:
         move.l    #_os_entry,ABSW(_sysbase)          /* unnessary; will be overwritten by instoshdr below */
         move.l    #save_beg+save_siz,ABSW(_savptr)   /* register-save pointer for traps 13&14 */
         move.l    #bios_unimpl,ABSW(_swv_vec)        /* ignore monitor changes for now */
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
         clr.l     ABSW(_drvbits)                     /* remove all drives */
 #endif
 #if TOSVERSION >= 0x106
@@ -580,6 +580,8 @@ cooVDO:	move.l    #$5F56444F,(a0)+
 #else
 #if TOSVERSION >= 0x104
         clr.w     ABSW(_longframe)
+#endif
+#if TOSVERSION >= 0x102
         bsr       instoshdr
 #endif
 #endif
@@ -2435,7 +2437,7 @@ run_res2:
 run_res3:
         rts
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 /*
  * copy sysbase into memory and patch it
  */

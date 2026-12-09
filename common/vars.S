@@ -47,7 +47,7 @@ name: ds.t size
 	V(save_beg,b,238)
 	V(_trap_save_area,b,0)         /* End of Save storage */
 
-#if TOSVERSION >= 0x104
+#if TOSVERSION >= 0x102
 	V(oshdr,b,6+64)
 #endif
 
@@ -93,8 +93,10 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 	V(dsb,b,4*NUMFLOPPIES)
 	
 #if MSTECLK
+#if TOSVERSION >= 0x104
 	V(rtcbufa,b,13)
 	V(rtcbufb,b,13)
+#endif
 #endif
 
 #if TOSVERSION >= 0x104
@@ -154,6 +156,12 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 	INT(_prtconfig)
 
 	INT(iclk_ready)
+#if MSTECLK
+#if TOSVERSION < 0x104
+	V(rtcbufa,b,13)  /* 1.02: located here */
+	V(rtcbufb,b,13)
+#endif
+#endif
 	ds.b 2
 
 	PTR(biosav)
@@ -305,6 +313,15 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 	INT(_prtbink)
 	V(_bcbx,b,4*20) /* 4*sizeof(BCB) */
 	V(_beptr,l,3)
+
+#if TOSVERSION == 0x102
+/*
+ * FIXME: 1.02 has 94 more bytes here; os_end in the OSHEADER and all
+ * AES variables are $5e higher than in 1.00. No code in the 1.02de ROM
+ * references this area by absolute address, so its contents are unknown.
+ */
+	ds.b 94
+#endif
 
 /* This label is referenced by the OSHEADER */
 	xdef _endvdibss
