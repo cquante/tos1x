@@ -47,14 +47,14 @@ F080 gsx_xcbox
 F084 gsx_xbox
 F088 gr_xor
 F08C gr_setup
-F090 gsx_aclip unused
-F094 ob_factxywh unused
-F098 ob_mchange unused
-F09C ev_mmulti unused
+F090 gsx_aclip
+F094 ob_factxywh
+F098 ob_mchange
+F09C ev_mmulti
 F0A0 unknown_0a0 unused
 F0A4 unknown_0a4 unused
 F0A8 unknown_0a8 unused
-F0AC rc_fequal unused
+F0AC rc_fequal
 F0B0 gr_stilldn
 F0B4 unknown_0b4 unused
 F0B8 unknown_0b8 unused
@@ -71,11 +71,11 @@ F0E0 unknown_0e0 unused
 F0E4 unknown_0e4 unused
 F0E8 unknown_0e8 unused
 F0EC ob_relxywh
-F0F0 gr_ddragbox unused
+F0F0 gr_fdragbox
 F0F4 mul_div
 F0F8 gsx_fix
-F0FC dos_falloc unused
-F100 unknown_100 unused
+F0FC dos_falloc
+F100 dos_ffree
 F104 gsx_start
 F108 unknown_108 unused
 F10C strlen
@@ -96,21 +96,21 @@ F144 gr_gicon
 F148 ob_user
 F14C gsx_cline
 F150 get_par
-F154 ob_foffset unused
-F158 feveryobj unused
+F154 ob_foffset
+F158 feveryobj
 F15C r_set
 F160 inside
 F164 get_prev
-F168 ob_ddelete unused
+F168 ob_ddelete
 F16C just_draw
 F170 LWCOPY
 F174 fs_sset
-F178 inf_fgindex unused
-F17C dos_fopen unused
+F178 inf_fgindex
+F17C dos_fopen
 F180 trp14
 F184 rawcon
 F188 toupper
-F18C dos_fclose unused
+F18C dos_fclose
 F190 unknown_190 unused
 F194 dos_read
 F198 trap
@@ -118,7 +118,7 @@ F19C unknown_19c unused
 F1A0 trp13
 F1A4 unknown_1a4 unused
 F1A8 fm_show
-F1AC desk_wwait unused
+F1AC desk_wwait
 F1B0 unknown_1b0 unused
 F1B4 ap_rdwr
 F1B8 ap_find
@@ -200,7 +200,7 @@ F2E4 gr_extent
 F2E8 gr_obalign
 F2EC gsx_fattr
 F2F0 graf_mkstate
-F2F4 rc_fconstrain unused
+F2F4 rc_fconstrain
 F2F8 gr_bwait
 F2FC wind_find
 F300 win_find
@@ -556,7 +556,7 @@ F874 fs_active
 F878 gsx_fmxmy
 F87C fs_pspec
 F880 fs_newdir
-F884 fs_fsget unused
+F884 fs_fsget
 F888 fs_nscroll
 F88C ini_dlongs
 F890 hcli
@@ -598,7 +598,7 @@ F91C pxl_rect
 F920 instr
 F924 find_pos
 F928 ob_getsp
-F92C ob_fformat unused
+F92C ob_fformat
 F930 ob_stfn
 F934 curfld
 F938 ob_delit

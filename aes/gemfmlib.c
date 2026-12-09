@@ -249,7 +249,11 @@ PP(int16_t *pnew_obj;)
 	register int16_t tobj;
 	int16_t orword;
 	int16_t parent, state, flags;
+#if TOSVERSION >= 0x102
+	int16_t cont, tstate, tflags;
+#else
 	int16_t cont, junk, tstate, tflags;
+#endif
 	int16_t lrets[6];
 
 	cont = TRUE;
@@ -271,7 +275,11 @@ PP(int16_t *pnew_obj;)
 		if (flags & RBUTTON)
 		{
 			/* check siblings to find and turn off the old RBUTTON */
+#if TOSVERSION >= 0x102
+			parent = get_par(tree, new_obj);
+#else
 			parent = get_par(tree, new_obj, &junk);
+#endif
 			tobj = LWGET(OB_HEAD(parent));
 			while (tobj != parent)
 			{

@@ -4468,7 +4468,7 @@
 "216": "gsx_mxmy",
 "220": "rc_constrain",
 "236": "ob_relxywh",
-"240": "gr_ddragbox",
+"240": "gr_fdragbox",
 "248": "gsx_fix",
 "252": "dos_falloc",
 "260": "gsx_start",
@@ -4580,7 +4580,8 @@
 "1816": "err_trap",
 "1820": "fc_swp68",
 "788": "objc_change",
-"2088": "get_ctrl"
+"2088": "get_ctrl",
+"256": "dos_ffree"
 },
 "alias": {
 "756": "rc_constrain",
@@ -4599,6 +4600,7 @@
 "376": "inf_gindex",
 "380": "dos_open",
 "396": "dos_close",
-"428": "desk_wait"
+"428": "desk_wait",
+"256": "dos_free"
 }
 }

@@ -122,7 +122,9 @@ _gsx_malloc:
 	pea	_gl_tmp
 	jsr	_gsx_fix
 
+#if TOSVERSION >= 0x104
 	move.l	#$00003400,_gl_mlen
+#endif
 	pea	 $3400
 	jsr	_dos_alloc
 	move.l	 d0,_gl_tmp

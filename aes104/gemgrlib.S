@@ -1501,7 +1501,11 @@ _gr_slidebox:
         add.w     (a6)+,d0
         move.l    d0,-(a7)
         move.l    (a5),-(a7)
+#if TOSVERSION < 0x104
+        jsr       _gr_fdragbox  ; Line-F, second entry
+#else
         bsr       _gr_fdragbox
+#endif
         moveq.l   #0,d0
         moveq.l   #0,d1
         tst.w     d6

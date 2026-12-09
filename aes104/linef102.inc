@@ -59,11 +59,11 @@
 		dc.l 0                     ; F0E4 FIXME: unknown, target $fec6d2 in 1.02de
 		dc.l 0                     ; F0E8 FIXME: unknown, target $fe86be in 1.02de
 		dc.l _ob_relxywh           ; F0EC
-		dc.l _gr_dragbox           ; F0F0 (gr_ddragbox, second entry)
+		dc.l _gr_dragbox           ; F0F0 (gr_fdragbox, second entry)
 		dc.l _mul_div              ; F0F4
 		dc.l _gsx_fix              ; F0F8
 		dc.l _dos_alloc            ; F0FC (dos_falloc, second entry)
-		dc.l 0                     ; F100 FIXME: unknown, target $fe3890 in 1.02de
+		dc.l _dos_free             ; F100 (dos_ffree, second entry)
 		dc.l _gsx_start            ; F104
 		dc.l 0                     ; F108 FIXME: unknown, target $fda624 in 1.02de
 		dc.l _strlen               ; F10C

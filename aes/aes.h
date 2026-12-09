@@ -611,7 +611,11 @@ int16_t ob_edit PROTO((LPTREE tree, int16_t obj, int16_t in_char, int16_t *idx, 
 char ob_sst PROTO((LPTREE tree, int16_t obj, intptr_t *pspec, int16_t *pstate, int16_t *ptype, int16_t *pflags, GRECT *pt, int16_t *pth));
 typedef VOID (*EVERYOBJ_CALLBACK) PROTO((LPTREE tree, int16_t obj, int16_t sx, int16_t sy));
 VOID everyobj PROTO((LPTREE tree, int16_t this, int16_t last, EVERYOBJ_CALLBACK routine, int16_t startx, int16_t starty, int16_t maxdep));
+#if TOSVERSION >= 0x102
+int16_t get_par PROTO((LPTREE tree, int16_t obj));
+#else
 int16_t get_par PROTO((LPTREE tree, int16_t obj, int16_t *pnobj));
+#endif
 
 
 /*
