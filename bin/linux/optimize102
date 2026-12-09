@@ -61,25 +61,4 @@ for k, (tag, i1, i2, j1, j2) in enumerate(ops):
     else:
         out.extend(orig[i1:i2])
 
-# The older optimizer merged a run of word pushes from the first one,
-# the newer one from the last one:
-#   move 4(Rn),-(sp); move.l (Rn),-(sp)  ->  move.l 2(Rn),-(sp); move (Rn),-(sp)
-def operand(o):
-    m = re.match(r'^(-?[0-9]*)\((R[0-9]+)\)$', o)
-    if m:
-        return (int(m.group(1) or 0), m.group(2))
-    return None
-def fmt(off, reg):
-    return '%s(%s)' % (off if off else '', reg)
-k = 0
-while k + 1 < len(out):
-    a = re.match(r'^move (\S+),-\(sp\)$', out[k])
-    b = re.match(r'^move\.l (\S+),-\(sp\)$', out[k + 1])
-    if a and b:
-        oa = operand(a.group(1)); ob = operand(b.group(1))
-        if oa and ob and oa[1] == ob[1] and oa[0] == ob[0] + 4 and \
-           ('move %s,-(sp)\nmove %s,-(sp)\nmove %s,-(sp)' % (a.group(1), fmt(ob[0] + 2, ob[1]), b.group(1))) in origtext:
-            out[k] = 'move.l %s,-(sp)' % fmt(ob[0] + 2, ob[1])
-            out[k + 1] = 'move %s,-(sp)' % fmt(ob[0], ob[1])
-    k += 1
 open(path, 'w').write('\n'.join(out))
