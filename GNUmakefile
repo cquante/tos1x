@@ -32,8 +32,11 @@ dist::
 all dist::
 	for i in $(SUBDIRS); do $(MAKE) -C $$i $(FLAGSTOPASS) $@ || exit 1; done
 
+# clean all directories that may have been used by any version
+CLEANDIRS = $(sort $(SUBDIRS) aes aes104 vdi vdi104)
+
 clean distclean::
-	for i in $(SUBDIRS); do $(MAKE) -C $$i $(FLAGSTOPASS) $@; done
+	for i in $(CLEANDIRS); do $(MAKE) -C $$i $(FLAGSTOPASS) $@; done
 
 dist::
 	for i in $(EXTRA_SUBDIRS); do $(MAKE) -C $$i $@; done

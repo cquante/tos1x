@@ -671,7 +671,7 @@ _endvdibss: ds.b 0
 #else
 	ds.b 52 /* unused */
 #endif
-#if OLD_SFCODE | (OS_COUNTRY == CTRY_FR)
+#if (OLD_SFCODE | (OS_COUNTRY == CTRY_FR)) & (TOSVERSION != 0x102)
 	ds.b 4 /* unused */
 #endif
 
