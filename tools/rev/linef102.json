@@ -4578,7 +4578,9 @@
 "1328": "rsrc_free",
 "1812": "fc_rwtracks",
 "1816": "err_trap",
-"1820": "fc_swp68"
+"1820": "fc_swp68",
+"788": "objc_change",
+"2088": "get_ctrl"
 },
 "alias": {
 "756": "rc_constrain",

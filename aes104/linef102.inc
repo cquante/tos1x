@@ -196,7 +196,7 @@
 		dc.l _act_chg              ; F308
 		dc.l _i_find               ; F30C
 		dc.l _rc_intersect         ; F310
-		dc.l 0                     ; F314 FIXME: unknown, target $fddfa0 in 1.02de
+		dc.l _objc_change          ; F314
 		dc.l _rc_union             ; F318
 		dc.l _act_allchg           ; F31C
 		dc.l _graf_rubbox          ; F320
@@ -521,7 +521,7 @@
 		dc.l _bb_save              ; F81C
 		dc.l _ctlmouse             ; F820
 		dc.l _bb_restore           ; F824
-		dc.l 0                     ; F828 FIXME: unknown, target $fe4c86 in 1.02de
+		dc.l _get_ctrl             ; F828
 		dc.l _get_mown             ; F82C
 		dc.l _ct_chgown            ; F830
 		dc.l _find_obj             ; F834

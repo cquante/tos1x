@@ -208,7 +208,7 @@ F304 gr_obfind
 F308 act_chg
 F30C i_find
 F310 rc_intersect
-F314 unknown_314 unused
+F314 objc_change
 F318 rc_union
 F31C act_allchg
 F320 graf_rubbox
@@ -533,7 +533,7 @@ F818 fm_build
 F81C bb_save
 F820 ctlmouse
 F824 bb_restore
-F828 unknown_828 unused
+F828 get_ctrl
 F82C get_mown
 F830 ct_chgown
 F834 find_obj

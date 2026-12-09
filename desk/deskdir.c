@@ -71,7 +71,9 @@ VOID do_namecon(NOTHING)
 	register THEDSK *d;
 	
 	d = thedesk;
+#if TOSVERSION < 0x102
 	desk_wait(FALSE);
+#endif
 	if (d->ml_havebox)
 	{
 		fm_draw((LPTREE)d->g_atree[SAMENAME]);
