@@ -15,11 +15,21 @@ merged tree the directories are named: `bios` -> merged into `bios`
 sources (`make TOSVERSION=102 COUNTRY=xx`, xx = de, fr, us, uk, sg, se).
 TOS 1.00 (all 7 countries) still builds binary exact.
 
-Open points (do not affect the result, but are not understood):
+Unnamed bss areas (do not affect the result):
 
-- 94 unknown bytes at the end of the VDI bss, 182 at the end of the
-  AES/desktop bss (not in the SG build), 12 + 4 unknown bytes inside the
-  AES bss (vars.S, FIXME).
+| 1.02de address | size | where | in 1.04 |
+|---|---|---|---|
+| $88A2 | 94 | end of VDI/BIOS bss, after `_beptr` | gone |
+| $955C | 4 | before `_maddr`/`mform` | still there (`ds.l 1 /* unused */`) |
+| $9BF4 | 12 | between `fph` and `gl_rfs` | 12 unknown bytes after `gl_adacc` |
+| $C94A | 182 | end of AES/desktop bss (not in SG) | gone |
+
+A scan of the whole 1.02de ROM found no access to any of them: no
+absolute address, no base register plus displacement, no pointer stored
+in the ROM, and no indexed array nearby that reaches them. They are most
+likely variables that were still defined but no longer used; the 182
+bytes disappeared already in the later SG build. Only a run-time check
+(e.g. write watchpoints in Hatari) could prove this.
 - Names of some Line-F entries that are never called (taken from their
   addresses, `unused` in tools/rev/linef102.json).
 

@@ -335,9 +335,11 @@ __sbss:	ds.b 0 /* end of "base" BSS; start of the BSS area that is zeroed by BIO
 
 #if TOSVERSION == 0x102
 /*
- * FIXME: 1.02 has 94 more bytes here; os_end in the OSHEADER and all
+ * 1.02 has 94 more bytes here; os_end in the OSHEADER and all
  * AES variables are $5e higher than in 1.00. No code in the 1.02de ROM
- * references this area by absolute address, so its contents are unknown.
+ * accesses this area (checked: absolute addresses, base register plus
+ * displacement, pointers stored in the ROM, indexed arrays nearby).
+ * Probably unused; 1.04 no longer has it.
  */
 	ds.b 94
 #endif
@@ -394,7 +396,7 @@ _endvdibss: ds.b 0
 	INT(_sf_pos)
 	INT(_sf_eof)
 	INT(_sf_len)
-	ds.l 1 /* unknown */
+	ds.l 1 /* unused; also in 1.04 at the same place */
 	PTR(_maddr)
 	V(mform,w,37) /* MFORM */
 #else
@@ -513,7 +515,7 @@ _endvdibss: ds.b 0
 	MFDB(_gl_dst)
 	INT(_fph)
 #if TOSVERSION == 0x102
-	ds.b 12 /* FIXME: unknown, not referenced by absolute address */
+	ds.b 12 /* unused, no access found; 1.04 still has 12 unknown bytes (after gl_adacc) */
 	GRECT(_gl_rfs)
 #else
 	GRECT(_gl_rfs)
@@ -664,13 +666,14 @@ _endvdibss: ds.b 0
 	
 #if TOSVERSION == 0x102
 /*
- * FIXME: end of the AES+DESKTOP area in 1.02; no code references
- * these bytes by absolute address, so their contents are unknown.
+ * End of the AES+DESKTOP area in 1.02: no code accesses these bytes
+ * (same checks as for the VDI area above). Probably unused: the later
+ * SG build no longer has them, and neither has 1.04.
  */
 #if OS_COUNTRY == CTRY_SG
 	/* nothing in the SG build */
 #else
-	ds.b 182 /* FIXME: unknown, makes _endgembss match */
+	ds.b 182 /* unused, makes _endgembss match */
 #endif
 #else
 	ds.b 52 /* unused */
