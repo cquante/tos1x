@@ -1,3 +1,19 @@
+# About this repository
+
+tos1x was created by **Thorsten Otto** (th-otto), who rebuilt the sources of
+Atari TOS 1.04, 1.06 and 1.62 so that they produce the original ROM images
+byte for byte, and started the work on TOS 1.00. Thorsten passed away.
+This fork continues his project.
+
+- His original repository: [th-otto/tos1x](https://github.com/th-otto/tos1x)
+- The last states of his branches are kept as the tags
+  [`th-otto-master`](../../tree/th-otto-master) and [`th-otto-TOS_100`](../../tree/th-otto-TOS_100).
+- Since then, TOS 1.02 was reconstructed, and TOS 1.00 and 1.02 were merged
+  into the main tree. All 46 ROM images in `roms/` build binary exact
+  (see "Supported versions" below and NOTES-102.md).
+
+Maintained by Christian (cquante).
+
 # What is this?
 
 These are the sources used to build orginal ROM versions of TOS
