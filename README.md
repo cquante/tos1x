@@ -170,6 +170,14 @@ The directories used for each version are selected in config.mak.
 The final images of 1.00 and 1.02 are built in glue100. Only the GNU
 makefiles (cross-compiling) support these versions.
 
+The separate *100 directories are intentional, not unfinished work.
+In the BIOS, VDI and AES of 1.02 the differences to 1.04 are small enough
+to keep both versions readable in one file. In GEMDOS, the VDI of 1.00,
+the older AES modules and the desktop, the functions of 1.00 are spread
+over other source files than in 1.04; merging them would need either a
+large number of `#if` blocks or whole functions twice under conditionals,
+which is harder to read than two separate, consistent versions.
+
 See NOTES-102.md for details about the reconstruction of 1.02, and
 tools/rev for the tools used to compare a build with a ROM image.
 
