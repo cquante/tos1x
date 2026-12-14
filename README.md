@@ -14,6 +14,22 @@ This fork tries to keep his work available and to build on it.
 
 This fork is kept by Christian (cquante). Contributions are welcome.
 
+# Copyright notice
+
+Atari TOS is copyrighted by Atari Corp. and its successors. This applies to
+the ROM images in `roms/` and also to the sources in this
+repository, which are derived from Atari's original code. None of it is under
+a free license, and as far as is known, no permission to redistribute it
+has been granted.
+
+This repository is kept without commercial interest, to preserve and document
+a piece of computer history and to allow research on it. If you hold rights to
+any of this material and object to it being here, please open an issue or
+contact the maintainer, and it will be removed.
+
+If you need a freely licensed operating system for Atari computers or
+emulators, have a look at [EmuTOS](https://emutos.sourceforge.io/).
+
 # What is this?
 
 These are the sources used to build orginal ROM versions of TOS
